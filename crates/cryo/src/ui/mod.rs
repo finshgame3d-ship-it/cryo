@@ -105,7 +105,7 @@ fn texte_valeur(id: &str, v: f32) -> String {
     match u {
         "°C" => format!("{v:.1} °C"),
         "W" => format!("{v:.1} W"),
-        "Go" => format!("{v:.1} Go"),
+        "Go" => format!("{v:.1} {}", cryo::langue::t("Go")),
         "tr/min" | "MHz" => {
             let n = v.round() as i64;
             let s = n.to_string();
@@ -116,7 +116,7 @@ fn texte_valeur(id: &str, v: f32) -> String {
                 }
                 r.push(ch);
             }
-            format!("{r} {u}")
+            format!("{r} {}", cryo::langue::t(u))
         }
         "%" => format!("{v:.0} %"),
         _ => format!("{v:.1}"),
@@ -138,7 +138,7 @@ fn lignes_capteurs(v: &ValeursCapteurs) -> Vec<LigneCapteur> {
     }
     ids.truncate(9);
     ids.iter().map(|id| LigneCapteur {
-        nom: editeur::nom_capteur(id).into(),
+        nom: cryo::langue::t(&editeur::nom_capteur(id)).into(),
         valeur: texte_valeur(id, v.0[id]).into(),
         barre: barre_ascii(id, v.0[id]).into(),
     }).collect()
@@ -292,6 +292,7 @@ pub fn lancer(service: Service, infos: Arc<Mutex<InfosCapteurs>>, ouvrir: bool) 
     appli.rendu_transparent = rendu_transparent;
     appli.charger_css();
     let discord = appli.cfg().discord_actif;
+    appliquer_langue(&appli.cfg().langue);
     if appli.cfg().premier_lancement == 0 {
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         appli.service.modifier_interface(|c| c.premier_lancement = t);
@@ -371,7 +372,10 @@ impl Appli {
 
     fn creer_plateau(&mut self) {
         let p = match Plateau::new() {
-            Ok(p) => p,
+            Ok(p) => {
+                let _ = slint::select_bundled_translation(cryo::langue::code_slint());
+                p
+            }
             Err(e) => {
                 log::warn!("icône de la zone de notification indisponible : {e}");
                 return;
@@ -443,7 +447,11 @@ impl Appli {
             return;
         }
         let w = match AppWindow::new() {
-            Ok(w) => w,
+            Ok(w) => {
+                // la traduction choisie avant que Slint existe n'avait pas pu s'appliquer
+                let _ = slint::select_bundled_translation(cryo::langue::code_slint());
+                w
+            }
             Err(e) => {
                 log::error!("fenêtre impossible à créer : {e}");
                 return;
@@ -522,7 +530,7 @@ impl Appli {
     }
 
     fn message(&mut self, texte: impl Into<String>, erreur: bool) {
-        let texte = texte.into();
+        let texte = cryo::langue::t(&texte.into());
         if erreur {
             log::warn!("{texte}");
         }
@@ -546,11 +554,11 @@ impl Appli {
         e.set_themes(ModelRc::from(self.m_themes.clone()));
         e.set_gifs(ModelRc::from(self.m_gifs.clone()));
         e.set_palettes(ModelRc::new(VecModel::from(cryo_rendu::palette::PALETTES.iter().map(|(nom, c)| PaletteVue {
-            nom: (*nom).into(), hex: c.en_hex().into(), couleur: slint::Color::from_rgb_u8(c.r, c.g, c.b),
+            nom: cryo::langue::t(nom).into(), hex: c.en_hex().into(), couleur: slint::Color::from_rgb_u8(c.r, c.g, c.b),
         }).collect::<Vec<_>>())));
         e.set_idees_gif(ModelRc::new(VecModel::from(idees_au_hasard(7))));
         e.set_ecrans_compatibles(ModelRc::new(VecModel::from(ecrans_compatibles())));
-        e.set_mises_en_page(ModelRc::new(VecModel::from(bibliotheque::MISES_EN_PAGE.iter().map(|m| SharedString::from(m.1)).collect::<Vec<_>>())));
+        e.set_mises_en_page(ModelRc::new(VecModel::from(bibliotheque::MISES_EN_PAGE.iter().map(|m| SharedString::from(cryo::langue::t(m.1))).collect::<Vec<_>>())));
         e.set_admin(demarrage::est_admin());
         e.set_luminosite(cfg.luminosite as i32);
         e.set_orientation(cfg.orientation as i32);
@@ -742,14 +750,14 @@ impl Appli {
         e.set_don_litecoin(cryo::dons::LITECOIN.trim().into());
         e.set_don_merci(cryo::dons::donateurs().join(", ").into());
         e.set_don_rappel(self.rappel_don_du(&cfg));
-        e.set_bib_filtres(ModelRc::new(VecModel::from(bibliotheque::FILTRES.iter().map(|f| SharedString::from(f.0)).collect::<Vec<_>>())));
+        e.set_bib_filtres(ModelRc::new(VecModel::from(bibliotheque::FILTRES.iter().map(|f| SharedString::from(cryo::langue::t(f.0))).collect::<Vec<_>>())));
         e.set_bib_filtre(self.bib_filtre as i32);
         let etat_discord = self.discord_etat.lock().unwrap().clone();
-        e.set_discord_etat(etat_discord.texte().into());
+        e.set_discord_etat(cryo::langue::t(&etat_discord.texte()).into());
         e.set_discord_connecte(matches!(etat_discord, cryo::discord::Etat::Connecte { .. }));
-        e.set_info_rendu(format!("Fenêtre : rendu {} · effet {} : {}",
+        e.set_info_rendu(cryo::langue::t(&format!("Fenêtre : rendu {} · effet {} : {}",
             if self.rendu_transparent { "GPU (OpenGL)" } else { "logiciel (léger)" },
-            cfg.apparence, if effet { "actif" } else { "inactif" }).into());
+            cfg.apparence, if effet { "actif" } else { "inactif" })).into());
         e.set_accent_mode(cfg.accent_mode.clone().into());
         e.set_accent_windows(windows.map(|c| apparence::accent_lisible(c, clair).0).unwrap_or(apparence::accent_par_defaut()));
     }
@@ -809,7 +817,12 @@ impl Appli {
         e.on_ed_glisser(|dx, dy| avec(move |a| a.ed(|e| e.glisser(dx, dy))));
         e.on_ed_relacher(|| avec(|a| a.ed(|e| { e.relacher(); false })));
         e.on_ed_deplacer_clavier(|dx, dy| avec(move |a| a.ed(|e| e.deplacer(dx, dy))));
-        e.on_ed_modifier(|c, v| avec(move |a| a.ed(|e| e.modifier(&c, &v))));
+        e.on_ed_modifier(|c, v| avec(move |a| {
+            // Un choix affiché en anglais revient en français (valeur du thème)
+            let choix = a.m_props.iter().any(|p| p.cle == c && p.genre == "choix");
+            let v = if choix { cryo::langue::vers_fr(&v) } else { v.to_string() };
+            a.ed(|e| e.modifier(&c, &v))
+        }));
         e.on_ed_modifier_couleur(|c, v| avec(move |a| a.ed(|e| e.modifier_couleur(&c, apparence::vers_couleur(v)))));
         e.on_ed_renommer(|n| avec(move |a| a.ed(|e| { e.renommer(&n); true })));
         e.on_ed_annuler(|| avec(|a| a.ed(|e| { let r = e.annuler(); r })));
@@ -956,7 +969,18 @@ impl Appli {
         e.on_pipette(|cible| avec(move |a| a.pipette(cible.to_string())));
         e.on_choisir_langue(|l| avec(move |a| {
             a.service.modifier_interface(|c| c.langue = l.to_string());
+            appliquer_langue(&l);
             if let Some(w) = &a.fenetre { w.global::<Etat>().set_langue(l); }
+            // Tout ce qui vient du code Rust est reconstruit dans la nouvelle langue
+            a.remplir();
+            a.props_pour = None;
+            a.maj_editeur();
+            a.rafraichir_themes(true);
+            a.maj_menus_plateau();
+            let (cfg, etat) = (a.cfg(), a.service.etat());
+            a.maj_statut(&etat, &cfg);
+            a.maj_info_capteurs();
+            a.appliquer_apparence();
         }));
         e.on_basculer_demarrage(|| avec(|a| a.basculer_demarrage()));
         e.on_basculer_admin(|| avec(|a| a.basculer_admin()));
@@ -1104,20 +1128,20 @@ impl Appli {
             Statut::Connexion => ("Connexion…".to_string(), "attente"),
             Statut::Demarrage => ("Démarrage…".to_string(), "attente"),
         };
-        e.set_statut(texte.into());
+        e.set_statut(cryo::langue::t(&texte).into());
         e.set_statut_genre(genre.into());
         let modele = match etat.statut {
             Statut::Connecte => etat.modele.clone().unwrap_or_default(),
             Statut::Introuvable => "Branché ? Câble USB interne du ventirad".to_string(),
             _ => String::new(),
         };
-        e.set_modele(modele.into());
-        let admin = if demarrage::est_admin() { "admin ✓" } else { "sans admin" };
-        e.set_details_ecran(if etat.statut == Statut::Connecte {
+        e.set_modele(cryo::langue::t(&modele).into());
+        let admin = cryo::langue::t(if demarrage::est_admin() { "admin ✓" } else { "sans admin" });
+        e.set_details_ecran(cryo::langue::t(&if etat.statut == Statut::Connecte {
             format!("{:.0} img/s · {admin}", etat.ips)
         } else {
             admin.to_string()
-        }.into());
+        }).into());
         e.set_pause(cfg.pause);
         let avertissement = if etat.statut == Statut::Conflit {
             format!("{} utilise l'écran : ferme-le pour que Cryo reprenne la main.", etat.detail)
@@ -1128,7 +1152,7 @@ impl Appli {
         } else {
             String::new()
         };
-        e.set_avertissement(avertissement.into());
+        e.set_avertissement(cryo::langue::t(&avertissement).into());
     }
 
     fn maj_info_capteurs(&mut self) {
@@ -1142,7 +1166,7 @@ impl Appli {
         } else {
             "Auxiliaire des capteurs en cours de démarrage…".to_string()
         };
-        w.global::<Etat>().set_info_capteurs(texte.into());
+        w.global::<Etat>().set_info_capteurs(cryo::langue::t(&texte).into());
     }
 
     fn maj_apercu(&mut self, cfg: &Config, etat: &EtatService) {
@@ -1175,7 +1199,9 @@ impl Appli {
             e.set_theme_actif_nom(nom.clone().into());
             let ips = if anime { cfg.ips_anime } else { cfg.ips_fixe };
             let ips = if ips == 0 { "max".to_string() } else { ips.to_string() };
-            e.set_theme_actif_details(format!("{nom} · {} · {ips} img/s", if anime { "fond animé" } else { "fond fixe" }).into());
+            let fond = cryo::langue::t(if anime { "fond animé" } else { "fond fixe" });
+            let img = cryo::langue::t("{} img/s").replace("{}", &ips);
+            e.set_theme_actif_details(format!("{nom} · {fond} · {img}").into());
         }
     }
 
@@ -1526,7 +1552,7 @@ impl Appli {
             Some(c) => format!("{} · {}, {}", e.titre_selection(), c.x.round(), c.y.round()),
             None => e.titre_selection(),
         };
-        et.set_ed_titre_selection(titre.into());
+        et.set_ed_titre_selection(cryo::langue::t(&titre).into());
     }
 
     fn maj_editeur(&mut self) {
@@ -1546,7 +1572,7 @@ impl Appli {
 
         let n = e.theme.calques.len();
         let calques: Vec<CalqueVue> = e.theme.calques.iter().enumerate().rev().map(|(i, c)| CalqueVue {
-            nom: editeur::nom_calque(c).into(),
+            nom: cryo::langue::t(&editeur::nom_calque(c)).into(),
             icone: chemin_icone(editeur::icone_calque(c)).into(),
             visible: c.visible,
             choisi: e.est_selectionne(i),
@@ -1750,7 +1776,7 @@ impl Appli {
     fn maj_discord(&mut self, e: &cryo::discord::Etat) {
         if let Some(w) = &self.fenetre {
             let et = w.global::<Etat>();
-            et.set_discord_etat(e.texte().into());
+            et.set_discord_etat(cryo::langue::t(&e.texte()).into());
             et.set_discord_connecte(matches!(e, cryo::discord::Etat::Connecte { .. }));
         }
     }
@@ -2108,13 +2134,23 @@ fn fichier_css() -> PathBuf {
     config::dossier().join("interface.css")
 }
 
+/// Langue de l'interface : textes Rust, textes Slint et dates des thèmes.
+fn appliquer_langue(code: &str) {
+    cryo::langue::choisir(code);
+    cryo_rendu::horloge::definir_anglais(code == "en");
+    if let Err(e) = slint::select_bundled_translation(cryo::langue::code_slint()) {
+        log::warn!("traduction {code} : {e:?}");
+    }
+}
+
 fn vers_propriete(p: Prop) -> Propriete {
     Propriete {
         cle: p.cle.into(),
-        libelle: p.libelle.into(),
+        libelle: cryo::langue::t(&p.libelle).into(),
         genre: p.genre.into(),
-        valeur: p.valeur.into(),
-        choix: ModelRc::new(VecModel::from(p.choix.into_iter().map(SharedString::from).collect::<Vec<_>>())),
+        // Les choix sont affichés traduits ; on retraduit en français au retour
+        valeur: if p.genre == "choix" { cryo::langue::t(&p.valeur) } else { p.valeur }.into(),
+        choix: ModelRc::new(VecModel::from(p.choix.iter().map(|c| SharedString::from(cryo::langue::t(c))).collect::<Vec<_>>())),
         indice: p.indice,
         couleur: apparence::depuis_couleur(p.couleur),
     }
@@ -2259,7 +2295,7 @@ fn ecrans_compatibles() -> Vec<EcranCompatible> {
     let mut v: Vec<EcranCompatible> = MODELES.iter().map(|m| EcranCompatible {
         nom: format!("{} · {} ({})", m.marque, m.nom, m.definition).into(),
         ids: format!("{:04X}:{:04X}", m.vid, m.pid).into(),
-        etat: match m.statut { S::Teste => "Compatible", S::Experimental => "À l'essai", S::Prevu => "Pas encore" }.into(),
+        etat: cryo::langue::t(match m.statut { S::Teste => "Compatible", S::Experimental => "À l'essai", S::Prevu => "Pas encore" }).into(),
         pris_en_charge: m.statut != S::Prevu,
     }).collect();
     // Les écrans pris en charge en premier
@@ -2287,7 +2323,7 @@ fn idees_au_hasard(n: usize) -> Vec<SharedString> {
         x ^= x << 17;
         v.swap(i, (x % (i as u64 + 1)) as usize);
     }
-    v.into_iter().take(n).map(SharedString::from).collect()
+    v.into_iter().take(n).map(|x| SharedString::from(cryo::langue::t(x))).collect()
 }
 
 fn choisir_enregistrement(fenetre: &slint::Weak<AppWindow>, titre: &str, nom: &str) -> Option<PathBuf> {

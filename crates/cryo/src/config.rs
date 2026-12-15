@@ -62,7 +62,7 @@ impl Default for Config {
         Self { theme: "givre".into(), orientation: 0, luminosite: 100, pause: false,
                ips_anime: 12, ips_fixe: 4, periode_capteurs_ms: 1000,
                apparence: "acrylique".into(), opacite_fond: 45, niveau_flou: 1, source_flou: "fenetres".into(), barre_reduite: false, discord_actif: false, premier_lancement: 0, rappel_don_vu: false, accent_mode: "windows".into(), accent: "#7fd8ff".into(),
-               langue: "fr".into(), maj_auto: true, alerte_conflit: true,
+               langue: langue_systeme().into(), maj_auto: true, alerte_conflit: true,
                id_klipy: String::new() }
     }
 }
@@ -74,6 +74,24 @@ impl Config {
 }
 
 /// Dossier de Cryo.
+/// Langue par défaut : celle de Windows (français si Windows est en
+/// français, anglais sinon). Choisie ensuite dans les Paramètres.
+pub fn langue_systeme() -> &'static str {
+    #[cfg(windows)]
+    {
+        // LANGID : les 10 bits du bas donnent la langue, 0x0c = français
+        let id = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() };
+        if id & 0x3ff == 0x0c { "fr" } else { "en" }
+    }
+    #[cfg(not(windows))]
+    {
+        match std::env::var("LANG") {
+            Ok(l) if !l.starts_with("fr") && !l.is_empty() && l != "C" && l != "C.UTF-8" => "en",
+            _ => "fr",
+        }
+    }
+}
+
 pub fn dossier() -> PathBuf {
     if let Some(d) = std::env::var_os("CRYO_DOSSIER") {
         return PathBuf::from(d);

@@ -482,12 +482,7 @@ export component PageParametres inherits VerticalLayout {
                         largeur-bouton: 100px;
                         choisi(i) => { Etat.choisir-langue(i == 1 ? "en" : "fr"); }
                     }
-                    if Etat.langue == "en": Text {
-                        text: "English translation is coming with the installer. The interface stays in French for now.";
-                        color: Cryo.texte3;
-                        font-size: 12px;
-                        wrap: word-wrap;
-                    }
+
                 }
 
                 Carte {

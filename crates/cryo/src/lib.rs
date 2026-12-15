@@ -11,6 +11,7 @@
 pub mod config;
 pub mod demarrage;
 pub mod dons;
+pub mod langue;
 pub mod musique;
 #[cfg(feature = "interface")]
 pub mod discord;

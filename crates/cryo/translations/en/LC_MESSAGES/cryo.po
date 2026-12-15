@@ -1,0 +1,1420 @@
+# Traduction anglaise de Cryo.
+# msgid : texte français (tel qu'écrit dans le code) ; msgstr : anglais.
+# {} = valeur insérée. Servi à l'interface (Slint) et aux textes venus du code Rust.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Acrylique"
+msgstr "Acrylic"
+
+msgid "Acrylique rend la fenêtre translucide : on voit les fenêtres derrière. Mica reprend la matière de Windows 11 (ton fond d'écran, teinté). Les deux suivent le mode clair ou sombre de Windows."
+msgstr "Acrylic makes the window translucent: you can see the windows behind it. Mica uses the Windows 11 material (your tinted wallpaper). Both follow Windows light or dark mode."
+
+msgid "Afficher"
+msgstr "Show"
+
+msgid "Afficher sur l'écran"
+msgstr "Show on the screen"
+
+msgid "Aimant"
+msgstr "Snap"
+
+msgid "Ajouter un élément"
+msgstr "Add an element"
+
+msgid "Aperçu en direct"
+msgstr "Live preview"
+
+msgid "Apparence de la fenêtre"
+msgstr "Window appearance"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Aucun thème dans cette catégorie."
+msgstr "No theme in this category."
+
+msgid "Avatars du salon vocal, anneau vert quand on parle"
+msgstr "Voice channel avatars, green ring when someone speaks"
+
+msgid "Avec une apparence opaque, Cryo dessine sa fenêtre sans le GPU pour économiser la mémoire. Redémarre-le pour activer l'effet."
+msgstr "With an opaque appearance, Cryo draws its window without the GPU to save memory. Restart it to enable the effect."
+
+msgid "Bibliothèque"
+msgstr "Library"
+
+msgid "CSS personnalisé"
+msgstr "Custom CSS"
+
+msgid "Cadre"
+msgstr "Frame"
+
+msgid "Calques"
+msgstr "Layers"
+
+msgid "Capteurs"
+msgstr "Sensors"
+
+msgid "Capteurs (températures, charge, ventilateurs…)"
+msgstr "Sensors (temperatures, load, fans…)"
+
+msgid "Ce que montre l'écran, maintenant"
+msgstr "What the screen shows right now"
+
+msgid "Change les couleurs, arrondis et police de la fenêtre, comme userChrome.css dans Zen. Fichier : "
+msgstr "Changes the window colors, corner radius and font, like userChrome.css in Zen. File: "
+
+msgid "Changer"
+msgstr "Change"
+
+msgid "Choisir…"
+msgstr "Choose…"
+
+msgid "Choisis un GIF"
+msgstr "Pick a GIF"
+
+msgid "Clair"
+msgstr "Light"
+
+msgid "Clique n'importe où… (Échap)"
+msgstr "Click anywhere… (Esc)"
+
+msgid "Code couleur"
+msgstr "Color code"
+
+msgid "Connecté"
+msgstr "Connected"
+
+msgid "Connexions"
+msgstr "Connections"
+
+msgid "Copier l'adresse"
+msgstr "Copy address"
+
+msgid "Couleur d'accent"
+msgstr "Accent color"
+
+msgid "Couleur de Windows"
+msgstr "Windows color"
+
+msgid "Cryo est gratuit et libre. Un don, même petit, aide à acheter d'autres écrans AIO pour les rendre compatibles. Rien n'est débloqué en échange : c'est juste un merci."
+msgstr "Cryo is free and open source. A donation, even a small one, helps buy more AIO screens to support them. Nothing is unlocked in return: it's just a thank-you."
+
+msgid "Cryo te plaît ? Il est fait sur du temps libre : pour soutenir le projet, c'est dans Paramètres › Soutenir Cryo."
+msgstr "Enjoying Cryo? It's made in spare time: to support the project, go to Settings › Support Cryo."
+
+msgid "Créer un thème avec ce GIF"
+msgstr "Create a theme with this GIF"
+
+msgid "Créer une copie en…"
+msgstr "Create a copy in…"
+
+msgid "Ctrl+G pour grouper · Ctrl+Maj+G pour dégrouper · Suppr pour effacer"
+msgstr "Ctrl+G to group · Ctrl+Shift+G to ungroup · Delete to remove"
+
+msgid "Ctrl+clic : plusieurs · ZQSD/WASD ou flèches : déplacer · Ctrl+↑↓ : calque voisin"
+msgstr "Ctrl+click: several · WASD/ZQSD or arrows: move · Ctrl+↑↓: next layer"
+
+msgid "Cœurs du CPU"
+msgstr "CPU cores"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Dossier"
+msgstr "Folder"
+
+msgid "Dossier de Cryo"
+msgstr "Cryo folder"
+
+msgid "Décor et connexions"
+msgstr "Decor and connections"
+
+msgid "Dégrouper"
+msgstr "Ungroup"
+
+msgid "Démarrage et service"
+msgstr "Startup and service"
+
+msgid "Démarrer avec Windows"
+msgstr "Start with Windows"
+
+msgid "Effacer"
+msgstr "Clear"
+
+msgid "Elle a été compilée sans clé KLIPY. Pour l'activer : crée une clé gratuite sur partner.klipy.com, colle-la dans un fichier cle-klipy.txt à la racine du projet, puis recompile. Tous ceux qui utilisent cette version partagent la clé."
+msgstr "It was built without a KLIPY key. To enable it: create a free key on partner.klipy.com, paste it into a cle-klipy.txt file at the project root, then rebuild. Everyone using this build shares the key."
+
+msgid "En attendant, « Importer vidéo, GIF ou image » fonctionne avec un GIF déjà sur ton PC."
+msgstr "Meanwhile, \"Import video, GIF or image\" works with a GIF already on your PC."
+
+msgid "En attente"
+msgstr "Waiting"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Enregistrer et afficher"
+msgstr "Save and show"
+
+msgid "Exemple"
+msgstr "Example"
+
+msgid "Flou des fenêtres d'arrière-plan"
+msgstr "Background window blur"
+
+msgid "Fond"
+msgstr "Background"
+
+msgid "Fort"
+msgstr "Strong"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "GitHub Sponsors"
+msgstr "GitHub Sponsors"
+
+msgid "Grosse heure en blocs, façon écran LED"
+msgstr "Big block clock, LED display style"
+
+msgid "Grouper"
+msgstr "Group"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "Heure et texte"
+msgstr "Time and text"
+
+msgid "Horloge pixel"
+msgstr "Pixel clock"
+
+msgid "Idées"
+msgstr "Ideas"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Images par seconde (fond animé)"
+msgstr "Frames per second (animated background)"
+
+msgid "Images par seconde (fond fixe)"
+msgstr "Frames per second (still background)"
+
+msgid "Importer"
+msgstr "Import"
+
+msgid "Jauge en barre"
+msgstr "Bar gauge"
+
+msgid "Jauge ronde"
+msgstr "Round gauge"
+
+msgid "Jauge verticale"
+msgstr "Vertical gauge"
+
+msgid "Journal"
+msgstr "Log"
+
+msgid "Juste le chiffre, ex. 46°"
+msgstr "Just the number, e.g. 46°"
+
+msgid "Ko-fi"
+msgstr "Ko-fi"
+
+msgid "L'heure qui tourne, ex. 14:30"
+msgstr "The running time, e.g. 14:30"
+
+msgid "La pipette prend la couleur sous la souris, même en dehors de Cryo."
+msgstr "The eyedropper picks the color under the mouse, even outside Cryo."
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Le jour, ex. sam. 12 décembre"
+msgstr "The day, e.g. Sat 12 December"
+
+msgid "Lecture des capteurs"
+msgstr "Sensor reading"
+
+msgid "Lecture des capteurs…"
+msgstr "Reading sensors…"
+
+msgid "Lignes avec valeurs en direct, style console"
+msgstr "Lines with live values, console style"
+
+msgid "Luminosité"
+msgstr "Brightness"
+
+msgid "Léger"
+msgstr "Light"
+
+msgid "Max : aussi vite que possible."
+msgstr "Max: as fast as possible."
+
+msgid "Merci à "
+msgstr "Thanks to "
+
+msgid "Mettre en fond du thème édité"
+msgstr "Use as background of the edited theme"
+
+msgid "Mica"
+msgstr "Mica"
+
+msgid "Mises à jour automatiques"
+msgstr "Automatic updates"
+
+msgid "Modifier le thème"
+msgstr "Edit theme"
+
+msgid "Modifié"
+msgstr "Modified"
+
+msgid "Montre sur l'écran qui est avec toi en vocal, et qui parle. Passe par StreamKit, l'overlay de Discord."
+msgstr "Shows on the screen who is with you in voice chat, and who is speaking. Uses StreamKit, Discord's overlay."
+
+msgid "Moyen"
+msgstr "Medium"
+
+msgid "Musique en cours"
+msgstr "Now playing"
+
+msgid "Musique et vidéo en cours"
+msgstr "Now playing (music and video)"
+
+msgid "Noir"
+msgstr "Black"
+
+msgid "Nom du thème"
+msgstr "Theme name"
+
+msgid "Normal : léger pour le processeur."
+msgstr "Normal: light on the CPU."
+
+msgid "Nouveau thème"
+msgstr "New theme"
+
+msgid "Opacité"
+msgstr "Opacity"
+
+msgid "Opacité du fond"
+msgstr "Background opacity"
+
+msgid "Orientation"
+msgstr "Orientation"
+
+msgid "Oublier l'autorisation"
+msgstr "Forget authorization"
+
+msgid "Ouvrir Cryo"
+msgstr "Open Cryo"
+
+msgid "Ouvrir le dossier des thèmes"
+msgstr "Open themes folder"
+
+msgid "Ouvrir le fichier"
+msgstr "Open file"
+
+msgid "Paramètres"
+msgstr "Settings"
+
+msgid "Partager tout"
+msgstr "Share all"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "PayPal"
+msgstr "PayPal"
+
+msgid "Personnalisée"
+msgstr "Custom"
+
+msgid "Pipette"
+msgstr "Eyedropper"
+
+msgid "Plus de résultats"
+msgstr "More results"
+
+msgid "Plus haut pour des valeurs rapides."
+msgstr "Higher for faster values."
+
+msgid "Pour vérifier le tien : Gestionnaire de périphériques › ton écran › Propriétés › Détails › « ID du matériel » (VID_xxxx&PID_xxxx)."
+msgstr "To check yours: Device Manager › your screen › Properties › Details › \"Hardware Ids\" (VID_xxxx&PID_xxxx)."
+
+msgid "Propriétés"
+msgstr "Properties"
+
+msgid "Préréglages"
+msgstr "Presets"
+
+msgid "Prévenir en cas de conflit"
+msgstr "Warn on conflict"
+
+msgid "Quitter"
+msgstr "Quit"
+
+msgid "Quitter Cryo"
+msgstr "Quit Cryo"
+
+msgid "Rapide : plus fluide, un peu plus de processeur."
+msgstr "Fast: smoother, a bit more CPU."
+
+msgid "Recherche de GIF indisponible dans cette copie de Cryo"
+msgstr "GIF search unavailable in this copy of Cryo"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Rechercher un GIF (ex. "
+msgstr "Search for a GIF (e.g. "
+
+msgid "Rectangle translucide derrière d'autres éléments"
+msgstr "Translucent rectangle behind other elements"
+
+msgid "Redémarrer Cryo"
+msgstr "Restart Cryo"
+
+msgid "Redémarrer en administrateur (températures CPU)"
+msgstr "Restart as administrator (CPU temperatures)"
+
+msgid "Relancer en administrateur"
+msgstr "Restart as administrator"
+
+msgid "Relancer en administrateur (températures CPU, ventilateurs)"
+msgstr "Restart as administrator (CPU temperatures, fans)"
+
+msgid "Reprendre"
+msgstr "Resume"
+
+msgid "Réglages rapides"
+msgstr "Quick settings"
+
+msgid "Résultats fournis par KLIPY · le GIF choisi est converti pour l'écran (320×240, 12 img/s)"
+msgstr "Results by KLIPY · the chosen GIF is converted for the screen (320×240, 12 fps)"
+
+msgid "Sans demande à chaque lancement (températures CPU)."
+msgstr "No prompt at each launch (CPU temperatures)."
+
+msgid "Sans demande à chaque lancement. Actif maintenant."
+msgstr "No prompt at each launch. Active now."
+
+msgid "Si TRCC, Vitral ou un autre logiciel prend l'écran."
+msgstr "If TRCC, Vitral or other software takes the screen."
+
+msgid "Sombre"
+msgstr "Dark"
+
+msgid "Soutenir Cryo"
+msgstr "Support Cryo"
+
+msgid "Sur l'écran"
+msgstr "On screen"
+
+msgid "Sélection"
+msgstr "Selection"
+
+msgid "Texte"
+msgstr "Text"
+
+msgid "Texte terminal"
+msgstr "Terminal text"
+
+msgid "Thème"
+msgstr "Theme"
+
+msgid "Thème actif"
+msgstr "Active theme"
+
+msgid "Thèmes"
+msgstr "Themes"
+
+msgid "Titre, artiste et avancement (Spotify, Deezer, navigateur…)"
+msgstr "Title, artist and progress (Spotify, Deezer, browser…)"
+
+msgid "Titre, chaîne et avancement (YouTube, Netflix, VLC…)"
+msgstr "Title, channel and progress (YouTube, Netflix, VLC…)"
+
+msgid "Toujours actif : lu dans les contrôles média de Windows (Spotify, Deezer, YouTube…), sans compte."
+msgstr "Always on: read from Windows media controls (Spotify, Deezer, YouTube…), no account."
+
+msgid "Toujours ouvrir en administrateur"
+msgstr "Always open as administrator"
+
+msgid "Très rapide : courbes fluides, mais Cryo et l'auxiliaire des capteurs utilisent plus de processeur."
+msgstr "Very fast: smooth curves, but Cryo and the sensor helper use more CPU."
+
+msgid "Tâche planifiée en administrateur : une seule autorisation, une fois."
+msgstr "Scheduled task as administrator: a single authorization, once."
+
+msgid "Un PNG (logo, icône…) à poser sur l'écran"
+msgstr "A PNG (logo, icon…) to place on the screen"
+
+msgid "Un cercle qui se remplit, ex. température CPU"
+msgstr "A circle that fills up, e.g. CPU temperature"
+
+msgid "Un texte libre, que tu écris"
+msgstr "Free text that you write"
+
+msgid "Une barre horizontale, ex. RAM utilisée"
+msgstr "A horizontal bar, e.g. RAM used"
+
+msgid "Une colonne par cœur, façon spectre audio"
+msgstr "One column per core, audio spectrum style"
+
+msgid "Une colonne qui monte et descend"
+msgstr "A column that goes up and down"
+
+msgid "Valeur seule"
+msgstr "Value only"
+
+msgid "Vidéo en cours"
+msgstr "Now playing (video)"
+
+msgid "Vocal Discord"
+msgstr "Discord voice"
+
+msgid "Voir"
+msgstr "View"
+
+msgid "Vérifie au démarrage et installe sans rien demander."
+msgstr "Checks at startup and installs without asking."
+
+msgid "accueil"
+msgstr "home"
+
+msgid "animé"
+msgstr "animated"
+
+msgid "aucun"
+msgstr "none"
+
+msgid "bibliothèque"
+msgstr "library"
+
+msgid "glisser · coins = taille (Maj : proportions) · flèches · Ctrl+Z"
+msgstr "drag · corners = size (Shift: keep ratio) · arrows · Ctrl+Z"
+
+msgid "paramètres"
+msgstr "settings"
+
+msgid "sur l'écran"
+msgstr "on screen"
+
+msgid "À propos"
+msgstr "About"
+
+msgid "Écran"
+msgstr "Screen"
+
+msgid "Écrans compatibles"
+msgstr "Compatible screens"
+
+msgid "Éditeur"
+msgstr "Editor"
+
+msgid "éditeur"
+msgstr "editor"
+
+msgid " (sans température CPU)"
+msgstr " (no CPU temperature)"
+
+msgid "Redémarrage impossible : relance Cryo à la main"
+msgstr "Restart failed: start Cryo again by hand"
+
+msgid "interface.css non enregistré : {}"
+msgstr "interface.css not saved: {}"
+
+msgid "CSS personnalisé effacé"
+msgstr "Custom CSS cleared"
+
+msgid "CSS appliqué"
+msgstr "CSS applied"
+
+msgid "CSS appliqué, {} ligne(s) ignorée(s)"
+msgstr "CSS applied, {} line(s) ignored"
+
+msgid "Fenêtre : rendu {} · effet {} : {}"
+msgstr "Window: {} rendering · {} effect: {}"
+
+msgid "logiciel (léger)"
+msgstr "software (light)"
+
+msgid "actif"
+msgstr "on"
+
+msgid "inactif"
+msgstr "off"
+
+msgid "Code couleur invalide (ex. #3ddc84)"
+msgstr "Invalid color code (e.g. #3ddc84)"
+
+msgid "Thème créé en {}"
+msgstr "Theme created in {}"
+
+msgid "Impossible : {}"
+msgstr "Failed: {}"
+
+msgid "Image non ajoutée : {}"
+msgstr "Image not added: {}"
+
+msgid "Image, GIF ou vidéo"
+msgstr "Image, GIF or video"
+
+msgid "Copie créée : {}"
+msgstr "Copy created: {}"
+
+msgid "Copie impossible : {}"
+msgstr "Copy failed: {}"
+
+msgid "Création impossible : {}"
+msgstr "Creation failed: {}"
+
+msgid "Vidéo, GIF, image ou thème .cryo"
+msgstr "Video, GIF, image or .cryo theme"
+
+msgid "Partager le thème"
+msgstr "Share theme"
+
+msgid "Partager toute la bibliothèque"
+msgstr "Share the whole library"
+
+msgid "Adresse Litecoin copiée"
+msgstr "Litecoin address copied"
+
+msgid "Copie impossible : sélectionne l'adresse à la main"
+msgstr "Copy failed: select the address by hand"
+
+msgid "Autorisation Discord oubliée : elle sera redemandée"
+msgstr "Discord authorization forgotten: it will be asked again"
+
+msgid "Écris une durée en secondes, entre 0,1 et 10 (ex. 0,5)"
+msgstr "Enter a duration in seconds, between 0.1 and 10 (e.g. 0.5)"
+
+msgid "Écran connecté"
+msgstr "Screen connected"
+
+msgid "En pause"
+msgstr "Paused"
+
+msgid "Écran pris par {}"
+msgstr "Screen taken by {}"
+
+msgid "Écran introuvable"
+msgstr "Screen not found"
+
+msgid "Connexion…"
+msgstr "Connecting…"
+
+msgid "Démarrage…"
+msgstr "Starting…"
+
+msgid "Branché ? Câble USB interne du ventirad"
+msgstr "Plugged in? Internal USB cable of the cooler"
+
+msgid "admin ✓"
+msgstr "admin ✓"
+
+msgid "sans admin"
+msgstr "no admin"
+
+msgid "{} img/s · {}"
+msgstr "{} fps · {}"
+
+msgid "{} img/s"
+msgstr "{} fps"
+
+msgid "{} utilise l'écran : ferme-le pour que Cryo reprenne la main."
+msgstr "{} is using the screen: close it so Cryo can take over."
+
+msgid "Températures CPU et ventilateurs indisponibles sans droits administrateur."
+msgstr "CPU temperatures and fans unavailable without administrator rights."
+
+msgid "Thème : {}"
+msgstr "Theme: {}"
+
+msgid "Auxiliaire des capteurs absent (outils\\lhm\\cryo-capteurs.exe) : seules la charge CPU et la RAM sont lues."
+msgstr "Sensor helper missing (outils\\lhm\\cryo-capteurs.exe): only CPU load and RAM are read."
+
+msgid "LibreHardwareMonitor {} · administrateur : {} · pilote PawnIO : {} · {} capteurs lus."
+msgstr "LibreHardwareMonitor {} · administrator: {} · PawnIO driver: {} · {} sensors read."
+
+msgid "oui"
+msgstr "yes"
+
+msgid "non"
+msgstr "no"
+
+msgid "Auxiliaire des capteurs en cours de démarrage…"
+msgstr "Sensor helper starting…"
+
+msgid "{} · {} · {} img/s"
+msgstr "{} · {} · {} fps"
+
+msgid "fond animé"
+msgstr "animated background"
+
+msgid "fond fixe"
+msgstr "still background"
+
+msgid "Lancement en administrateur : {}"
+msgstr "Launch as administrator: {}"
+
+msgid "Cryo s'ouvrira en administrateur, sans demande, à chaque lancement"
+msgstr "Cryo will open as administrator, without prompting, at every launch"
+
+msgid "Cryo s'ouvrira de nouveau en mode normal"
+msgstr "Cryo will open in normal mode again"
+
+msgid "Démarrage automatique : {}"
+msgstr "Automatic startup: {}"
+
+msgid "Cryo démarrera avec Windows"
+msgstr "Cryo will start with Windows"
+
+msgid "Démarrage automatique désactivé"
+msgstr "Automatic startup disabled"
+
+msgid "Relance en administrateur annulée ou impossible"
+msgstr "Restart as administrator cancelled or impossible"
+
+msgid "La pipette n'est disponible que sous Windows"
+msgstr "The eyedropper is only available on Windows"
+
+msgid "Pipette : clique sur la couleur voulue, n'importe où à l'écran (clic droit ou Échap pour annuler)"
+msgstr "Eyedropper: click the color you want, anywhere on screen (right-click or Esc to cancel)"
+
+msgid "Fond d'écran flouté. Cryo reste visible dans les enregistrements."
+msgstr "Blurred wallpaper. Cryo stays visible in recordings."
+
+msgid "Fenêtres floutées par la Loupe de Windows. Cryo reste visible dans les enregistrements."
+msgstr "Windows blurred by the Windows Magnifier. Cryo stays visible in recordings."
+
+msgid "Windows 10 : Cryo est caché des captures pendant ce flou ; il passe au fond d'écran quand OBS, Streamlabs… tournent."
+msgstr "Windows 10: Cryo is hidden from captures during this blur; it switches to the wallpaper when OBS, Streamlabs… are running."
+
+msgid "Acrylique de Windows 11 : force fixe (la Loupe ne marche pas sur ce PC). Cryo reste visible dans les enregistrements."
+msgstr "Windows 11 Acrylic: fixed strength (the Magnifier does not work on this PC). Cryo stays visible in recordings."
+
+msgid "Accent : {}"
+msgstr "Accent: {}"
+
+msgid "« {} » enregistré"
+msgstr "\"{}\" saved"
+
+msgid "« {} » non enregistré : {}"
+msgstr "\"{}\" not saved: {}"
+
+msgid "Thème illisible : {}"
+msgstr "Unreadable theme: {}"
+
+msgid "Enregistrement impossible : {}"
+msgstr "Save failed: {}"
+
+msgid "« {} » enregistré et affiché sur l'écran"
+msgstr "\"{}\" saved and shown on the screen"
+
+msgid "Conversion pour l'écran…"
+msgstr "Converting for the screen…"
+
+msgid "Fond animé prêt"
+msgstr "Animated background ready"
+
+msgid "Conversion impossible : {}"
+msgstr "Conversion failed: {}"
+
+msgid "C'est le thème affiché : choisis-en un autre avant de le supprimer"
+msgstr "This is the theme on screen: pick another one before deleting it"
+
+msgid "Clique encore sur la corbeille pour supprimer définitivement ce thème"
+msgstr "Click the trash again to delete this theme for good"
+
+msgid "Thème supprimé"
+msgstr "Theme deleted"
+
+msgid "Suppression impossible : {}"
+msgstr "Delete failed: {}"
+
+msgid "{} thème(s) partagé(s) dans {}"
+msgstr "{} theme(s) shared in {}"
+
+msgid "Partage impossible : {}"
+msgstr "Sharing failed: {}"
+
+msgid "{} thème(s) ajouté(s) à la bibliothèque"
+msgstr "{} theme(s) added to the library"
+
+msgid "Import impossible : {}"
+msgstr "Import failed: {}"
+
+msgid "Import de « {} »…"
+msgstr "Importing \"{}\"…"
+
+msgid "Thème « {} » créé"
+msgstr "Theme \"{}\" created"
+
+msgid "Pas d'autres résultats"
+msgstr "No more results"
+
+msgid "Recherche…"
+msgstr "Searching…"
+
+msgid "Aucun résultat"
+msgstr "No results"
+
+msgid "Ouvre d'abord un thème dans l'éditeur"
+msgstr "Open a theme in the editor first"
+
+msgid "Téléchargement du GIF…"
+msgstr "Downloading GIF…"
+
+msgid "Téléchargement impossible : {}"
+msgstr "Download failed: {}"
+
+msgid "Thème « {} » créé : à toi de le personnaliser"
+msgstr "Theme \"{}\" created: now make it yours"
+
+msgid "Conversion pour l'écran… {} images ({} s)"
+msgstr "Converting for the screen… {} frames ({} s)"
+
+msgid "Compatible"
+msgstr "Compatible"
+
+msgid "À l'essai"
+msgstr "Experimental"
+
+msgid "Pas encore"
+msgstr "Not yet"
+
+msgid "Gauche"
+msgstr "Left"
+
+msgid "Centre"
+msgstr "Center"
+
+msgid "Droite"
+msgstr "Right"
+
+msgid "Normale"
+msgstr "Regular"
+
+msgid "Grasse"
+msgstr "Bold"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Pixel"
+msgstr "Pixel"
+
+msgid "Anneau"
+msgstr "Ring"
+
+msgid "Barre"
+msgstr "Bar"
+
+msgid "Colonne"
+msgstr "Column"
+
+msgid "Couleur"
+msgstr "Color"
+
+msgid "Dégradé"
+msgstr "Gradient"
+
+msgid "Animation (GIF ou vidéo)"
+msgstr "Animation (GIF or video)"
+
+msgid "Couleurs de la pochette"
+msgstr "Album art colors"
+
+msgid "Dégradé de sa couleur"
+msgstr "Gradient of its color"
+
+msgid "Pochette floutée"
+msgstr "Blurred album art"
+
+msgid "Musique"
+msgstr "Music"
+
+msgid "Vidéo"
+msgstr "Video"
+
+msgid "Paysage 320 × 240"
+msgstr "Landscape 320 × 240"
+
+msgid "Portrait 240 × 320"
+msgstr "Portrait 240 × 320"
+
+msgid "samedi 12 décembre"
+msgstr "Saturday 12 December"
+
+msgid "sam. 12 décembre"
+msgstr "Sat 12 December"
+
+msgid "12 décembre 2026"
+msgstr "12 December 2026"
+
+msgid "samedi"
+msgstr "Saturday"
+
+msgid "Charge cœur {}"
+msgstr "Core {} load"
+
+msgid "Ventilateur {}"
+msgstr "Fan {}"
+
+msgid "Image · {}"
+msgstr "Image · {}"
+
+msgid "GIF / vidéo"
+msgstr "GIF / video"
+
+msgid "Miniature de la vidéo"
+msgstr "Video thumbnail"
+
+msgid "Pochette de l'album"
+msgstr "Album art"
+
+msgid "Panneau"
+msgstr "Panel"
+
+msgid "Texte · {}"
+msgstr "Text · {}"
+
+msgid "Valeur"
+msgstr "Value"
+
+msgid "{} · pochette"
+msgstr "{} · art"
+
+msgid "{} · titre"
+msgstr "{} · title"
+
+msgid "{} · avancement"
+msgstr "{} · progress"
+
+msgid "{} éléments{}"
+msgstr "{} elements{}"
+
+msgid " (groupe)"
+msgstr " (group)"
+
+msgid "Nom du calque"
+msgstr "Layer name"
+
+msgid "Opacité (%)"
+msgstr "Opacity (%)"
+
+msgid "Taille du texte"
+msgstr "Text size"
+
+msgid "Couleur du texte"
+msgstr "Text color"
+
+msgid "Police"
+msgstr "Font"
+
+msgid "Alignement"
+msgstr "Alignment"
+
+msgid "Texte (plusieurs lignes ; {cpu.temperature}, {cpu.charge:1}, {heure:HH:mm}, {musique.titre}, {musique.titre:20} (coupé), {video.titre}, {musique.temps} sont remplacés)"
+msgstr "Text (several lines; {cpu.temperature}, {cpu.charge:1}, {heure:HH:mm}, {musique.titre}, {musique.titre:20} (cut), {video.titre}, {musique.temps} are replaced)"
+
+msgid "Heure et date"
+msgstr "Time and date"
+
+msgid "Modèle"
+msgstr "Template"
+
+msgid "Format (HH mm ss · d dd ddd dddd · MM MMMM · yyyy)"
+msgstr "Format (HH mm ss · d dd ddd dddd · MM MMMM · yyyy)"
+
+msgid "Largeur"
+msgstr "Width"
+
+msgid "Hauteur"
+msgstr "Height"
+
+msgid "Arrondi des coins"
+msgstr "Corner radius"
+
+msgid "Couleur (l'opacité du calque règle la transparence)"
+msgstr "Color (the layer's opacity sets transparency)"
+
+msgid "Épaisseur du contour (0 = aucun)"
+msgstr "Border width (0 = none)"
+
+msgid "Couleur du contour"
+msgstr "Border color"
+
+msgid "Disposition"
+msgstr "Layout"
+
+msgid "Grille"
+msgstr "Grid"
+
+msgid "Liste"
+msgstr "List"
+
+msgid "Largeur d'une ligne"
+msgstr "Row width"
+
+msgid "Taille des avatars"
+msgstr "Avatar size"
+
+msgid "Colonnes"
+msgstr "Columns"
+
+msgid "Membres affichés au plus"
+msgstr "Maximum members shown"
+
+msgid "Espacement"
+msgstr "Spacing"
+
+msgid "Anneau quand on parle"
+msgstr "Ring when speaking"
+
+msgid "Pseudos"
+msgstr "Names"
+
+msgid "Affichés"
+msgstr "Shown"
+
+msgid "Cachés"
+msgstr "Hidden"
+
+msgid "Taille des pseudos"
+msgstr "Name size"
+
+msgid "Couleur des pseudos"
+msgstr "Name color"
+
+msgid "Image en direct"
+msgstr "Live image"
+
+msgid "Fichier"
+msgstr "File"
+
+msgid "Largeur (vide = taille réelle)"
+msgstr "Width (empty = actual size)"
+
+msgid "Hauteur (vide = proportionnelle)"
+msgstr "Height (empty = proportional)"
+
+msgid "Capteur"
+msgstr "Sensor"
+
+msgid "Valeur affichée"
+msgstr "Displayed value"
+
+msgid "Style"
+msgstr "Style"
+
+msgid "Rayon"
+msgstr "Radius"
+
+msgid "Épaisseur"
+msgstr "Thickness"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Décimales"
+msgstr "Decimals"
+
+msgid "Après la valeur (ex. °, %, tr/min)"
+msgstr "After the value (e.g. °, %, RPM)"
+
+msgid "Libellé (ex. CPU)"
+msgstr "Label (e.g. CPU)"
+
+msgid "Couleur de la jauge"
+msgstr "Gauge color"
+
+msgid "Couleur du fond de jauge"
+msgstr "Gauge track color"
+
+msgid "Couleur selon la valeur"
+msgstr "Color by value"
+
+msgid "Seuil {} (vide = aucun)"
+msgstr "Threshold {} (empty = none)"
+
+msgid "Couleur à partir du seuil {}"
+msgstr "Color from threshold {}"
+
+msgid "Forme de l'écran"
+msgstr "Screen shape"
+
+msgid "Palette de couleurs"
+msgstr "Color palette"
+
+msgid "Teinte du thème"
+msgstr "Theme hue"
+
+msgid "Ou ta couleur (pipette, code)"
+msgstr "Or your color (eyedropper, code)"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Couleur du haut"
+msgstr "Top color"
+
+msgid "Couleur du bas"
+msgstr "Bottom color"
+
+msgid "Pochette de"
+msgstr "Album art of"
+
+msgid "Animation (.cryoanim)"
+msgstr "Animation (.cryoanim)"
+
+msgid "Charge CPU"
+msgstr "CPU load"
+
+msgid "Température CPU"
+msgstr "CPU temperature"
+
+msgid "Fréquence CPU"
+msgstr "CPU clock"
+
+msgid "Puissance CPU"
+msgstr "CPU power"
+
+msgid "Charge GPU"
+msgstr "GPU load"
+
+msgid "Température GPU"
+msgstr "GPU temperature"
+
+msgid "Point chaud GPU"
+msgstr "GPU hot spot"
+
+msgid "Température mémoire GPU"
+msgstr "GPU memory temperature"
+
+msgid "Fréquence GPU"
+msgstr "GPU clock"
+
+msgid "Ventilateur GPU"
+msgstr "GPU fan"
+
+msgid "Puissance GPU"
+msgstr "GPU power"
+
+msgid "RAM utilisée"
+msgstr "RAM used"
+
+msgid "RAM totale"
+msgstr "Total RAM"
+
+msgid "Pompe"
+msgstr "Pump"
+
+msgid "Ventilateur 1"
+msgstr "Fan 1"
+
+msgid "Ventilateur 2"
+msgstr "Fan 2"
+
+msgid "Ventilateur 3"
+msgstr "Fan 3"
+
+msgid "Température carte mère"
+msgstr "Motherboard temperature"
+
+msgid "Température VRM"
+msgstr "VRM temperature"
+
+msgid "Température chipset"
+msgstr "Chipset temperature"
+
+msgid "Avancement de la musique"
+msgstr "Music progress"
+
+msgid "Avancement de la vidéo"
+msgstr "Video progress"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Artiste"
+msgstr "Artist"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Application (Spotify…)"
+msgstr "App (Spotify…)"
+
+msgid "Lecture / pause"
+msgstr "Play / pause"
+
+msgid "Temps écoulé"
+msgstr "Elapsed time"
+
+msgid "Durée"
+msgstr "Duration"
+
+msgid "Chaîne / auteur"
+msgstr "Channel / author"
+
+msgid "Application (YouTube, Netflix…)"
+msgstr "App (YouTube, Netflix…)"
+
+msgid "Lecteur multimédia"
+msgstr "Media Player"
+
+msgid "Aucune musique"
+msgstr "No music"
+
+msgid "Aucune vidéo"
+msgstr "No video"
+
+msgid "En lecture"
+msgstr "Playing"
+
+msgid "En pause."
+msgstr "Paused."
+
+msgid "GIF seul"
+msgstr "GIF only"
+
+msgid "Horloge"
+msgstr "Clock"
+
+msgid "Températures"
+msgstr "Temperatures"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "{} (copie)"
+msgstr "{} (copy)"
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Capteurs "
+msgstr "Sensors "
+
+msgid "Mes thèmes"
+msgstr "My themes"
+
+msgid "Discord"
+msgstr "Discord"
+
+msgid "Bleu"
+msgstr "Blue"
+
+msgid "Cyan"
+msgstr "Cyan"
+
+msgid "Vert"
+msgstr "Green"
+
+msgid "Citron"
+msgstr "Lime"
+
+msgid "Jaune"
+msgstr "Yellow"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Rouge"
+msgstr "Red"
+
+msgid "Rose"
+msgstr "Pink"
+
+msgid "Violet"
+msgstr "Purple"
+
+msgid "Lavande"
+msgstr "Lavender"
+
+msgid "Non connecté"
+msgstr "Not connected"
+
+msgid "Discord n'est pas ouvert : Cryo réessaie toutes les 10 secondes"
+msgstr "Discord is not open: Cryo retries every 10 seconds"
+
+msgid "Accepte la demande « StreamKit » dans Discord"
+msgstr "Accept the \"StreamKit\" request in Discord"
+
+msgid "Connecté : pas en vocal"
+msgstr "Connected: not in voice"
+
+msgid "Connecté : {} ({} en vocal)"
+msgstr "Connected: {} ({} in voice)"
+
+msgid "Erreur : {}"
+msgstr "Error: {}"
+
+msgid "Discord a fermé la connexion"
+msgstr "Discord closed the connection"
+
+msgid "Discord ne répond pas"
+msgstr "Discord is not responding"
+
+msgid "autorisation refusée"
+msgstr "authorization denied"
+
+msgid "pas de jeton reçu"
+msgstr "no token received"
+
+msgid "Discord n'a pas répondu"
+msgstr "Discord did not answer"
+
+msgid "Connexion à l'écran…"
+msgstr "Connecting to the screen…"
+
+msgid "En attente : {}"
+msgstr "Waiting: {}"
+
+msgid "aucun thème à partager"
+msgstr "no theme to share"
+
+msgid "ce n'est pas un fichier .cryo valide"
+msgstr "this is not a valid .cryo file"
+
+msgid "aucun thème valide dans ce fichier"
+msgstr "no valid theme in this file"
+
+msgid "KLIPY refuse la clé intégrée à Cryo"
+msgstr "KLIPY rejects Cryo's built-in key"
+
+msgid "trop de recherches pour le moment : réessaie dans une minute"
+msgstr "too many searches right now: try again in a minute"
+
+msgid "KLIPY a répondu {}"
+msgstr "KLIPY answered {}"
+
+msgid "pas de connexion à KLIPY ({})"
+msgstr "no connection to KLIPY ({})"
+
+msgid "réponse illisible : {}"
+msgstr "unreadable answer: {}"
+
+msgid "recherche refusée"
+msgstr "search refused"
+
+msgid "le démarrage automatique n'existe que sous Windows"
+msgstr "automatic startup only exists on Windows"
+
+msgid "le lancement en administrateur n'existe que sous Windows"
+msgstr "launching as administrator only exists on Windows"
+
+msgid "schtasks a échoué (code {}) — autorisation refusée ?"
+msgstr "schtasks failed (code {}) — authorization denied?"
+
+msgid "océan"
+msgstr "ocean"
+
+msgid "néon"
+msgstr "neon"
+
+msgid "forêt"
+msgstr "forest"
+
+msgid "coucher de soleil"
+msgstr "sunset"
+
+msgid "étoiles"
+msgstr "stars"
+
+msgid "désert"
+msgstr "desert"
+
+msgid "méduse"
+msgstr "jellyfish"
+
+msgid "pixel art"
+msgstr "pixel art"
+
+msgid "rétro"
+msgstr "retro"
+
+msgid "fumée"
+msgstr "smoke"
+
+msgid "kaléidoscope"
+msgstr "kaleidoscope"
+
+msgid "géométrie"
+msgstr "geometry"
+
+msgid "ville la nuit"
+msgstr "city at night"
+
+msgid "métro"
+msgstr "subway"
+
+msgid "fusée"
+msgstr "rocket"
+
+msgid "planète"
+msgstr "planet"
+
+msgid "trou noir"
+msgstr "black hole"
+
+msgid "jeu vidéo"
+msgstr "video game"
+
+msgid "8 bit"
+msgstr "8 bit"
+
+msgid "café"
+msgstr "coffee"
+
+msgid "lumière"
+msgstr "light"
+
+msgid "feux d'artifice"
+msgstr "fireworks"
+
+msgid "pluie de néons"
+msgstr "neon rain"
+
+msgid "sombre"
+msgstr "dark"
+
+msgid "clair"
+msgstr "light"
+
+msgid "noir"
+msgstr "black"
+
+msgid "acrylique"
+msgstr "acrylic"
+
+msgid "selon le modèle"
+msgstr "depending on model"
+
+msgid "lecture"
+msgstr "playing"
+
+msgid "pause"
+msgstr "paused"
+
+msgid "Go"
+msgstr "GB"
+
+msgid "tr/min"
+msgstr "RPM"

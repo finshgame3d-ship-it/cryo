@@ -106,8 +106,8 @@ pub fn publier(m: Option<&Morceau>) {
 /// Publie une musique (`musique.*`) ou une vidéo (`video.*`).
 pub fn publier_genre(genre: Genre, m: Option<&Morceau>) {
     let (p, vide) = match genre {
-        Genre::Musique => ("musique", "Aucune musique"),
-        Genre::Video => ("video", "Aucune vidéo"),
+        Genre::Musique => ("musique", crate::langue::t("Aucune musique")),
+        Genre::Video => ("video", crate::langue::t("Aucune vidéo")),
     };
     let id = |n: &str| format!("{p}.{n}");
     let Some(m) = m else {
@@ -123,7 +123,7 @@ pub fn publier_genre(genre: Genre, m: Option<&Morceau>) {
     externes::definir_texte(&id("chaine"), m.artiste.clone());
     externes::definir_texte(&id("album"), m.album.clone());
     externes::definir_texte(&id("appli"), m.appli.clone());
-    externes::definir_texte(&id("etat"), if m.en_lecture { "lecture" } else { "pause" });
+    externes::definir_texte(&id("etat"), crate::langue::t(if m.en_lecture { "lecture" } else { "pause" }));
     externes::definir_texte(&id("temps"), minutes(m.position));
     externes::definir_texte(&id("duree"), minutes(m.duree));
     externes::definir_nombre(&id("progression"),

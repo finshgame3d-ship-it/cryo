@@ -381,7 +381,7 @@ fn dessiner_vocal(pm: &mut Pixmap, polices: &Polices, c: &Calque,
             dessin::rectangle(pm, x + taille - p, y + taille - p, p, p, p / 2.0, Couleur::rgb(0xf2, 0x3f, 0x43).avec_opacite(op));
         }
         if *noms {
-            let nom = if fictifs { ["Toi", "Ami", "Ami 2"][i as usize % 3].to_string() } else {
+            let nom = if fictifs { (if crate::horloge::anglais() { ["You", "Friend", "Friend 2"] } else { ["Toi", "Ami", "Ami 2"] })[i as usize % 3].to_string() } else {
                 crate::externes::texte(&format!("discord.membre.{i}.nom")).unwrap_or_default()
             };
             if *liste {

@@ -29,6 +29,8 @@ zip = { version = "2", optional = true, default-features = false, features = ["d
 
 [build-dependencies]
 slint-build = { version = "1.19", optional = true }
+# Icône et informations de version dans cryo.exe (Windows seulement)
+winresource = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
@@ -36,6 +38,7 @@ windows-sys = { version = "0.59", features = [
     "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi",
     "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader",
     "Win32_UI_Magnification", "Win32_UI_Controls", "Win32_System_Diagnostics_ToolHelp",
+    "Win32_Globalization",
 ] }
 
 # Musique en cours (contrôles média de Windows)
