@@ -1,0 +1,98 @@
+{
+  "nom": "Vidéo · YouTube",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#0f0f0f"
+  },
+  "calques": [
+    {
+      "nom": "Lecteur",
+      "x": 16,
+      "y": 8,
+      "type": "rectangle",
+      "largeur": 288,
+      "hauteur": 162,
+      "couleur": "#272727",
+      "rayon": 10
+    },
+    {
+      "nom": "Miniature",
+      "x": 16,
+      "y": 8,
+      "type": "pochette",
+      "source": "video.pochette",
+      "largeur": 288,
+      "hauteur": 162,
+      "rayon": 10
+    },
+    {
+      "nom": "Avancement",
+      "x": 16,
+      "y": 166,
+      "type": "capteur",
+      "capteur": "video.progression",
+      "style": "barre",
+      "largeur": 288,
+      "hauteur": 4,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#ff0000",
+      "couleur_piste": "#ffffff33",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Titre",
+      "x": 16,
+      "y": 178,
+      "type": "texte",
+      "texte": "{video.titre:30}",
+      "taille": 15,
+      "couleur": "#f1f1f1",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Chaîne",
+      "x": 16,
+      "y": 200,
+      "type": "texte",
+      "texte": "{video.chaine:26}",
+      "taille": 12,
+      "couleur": "#aaaaaa",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Temps",
+      "x": 304,
+      "y": 200,
+      "type": "texte",
+      "texte": "{video.temps} / {video.duree}",
+      "taille": 12,
+      "couleur": "#f1f1f1",
+      "police": "grasse",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Appli",
+      "x": 16,
+      "y": 220,
+      "type": "texte",
+      "texte": "{video.appli}",
+      "taille": 10,
+      "couleur": "#717171",
+      "police": "normale",
+      "alignement": "gauche"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "nom": "Pixel",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#22304a",
+    "bas": "#7a5b6b"
+  },
+  "calques": [
+    {
+      "nom": "Cadre",
+      "x": 6,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 308,
+      "hauteur": 228,
+      "couleur": "#0c121e30",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Titre",
+      "x": 16,
+      "y": 13,
+      "type": "texte",
+      "texte": "~/horloge",
+      "taille": 10,
+      "couleur": "#9fb3d6",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 62,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 72,
+      "couleur": "#dce6f8",
+      "alignement": "centre",
+      "police": "pixel"
+    },
+    {
+      "nom": "Date",
+      "x": 160,
+      "y": 154,
+      "type": "horloge",
+      "format": "ddd d MMMM",
+      "taille": 13,
+      "couleur": "#9fb3d6",
+      "alignement": "centre",
+      "police": "mono"
+    },
+    {
+      "nom": "Infos",
+      "x": 160,
+      "y": 196,
+      "type": "texte",
+      "texte": "cpu {cpu.temperature}°  ·  gpu {gpu.temperature}°  ·  ram {ram.pourcentage}%",
+      "taille": 10,
+      "couleur": "#8fe0e6",
+      "alignement": "centre",
+      "police": "mono"
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, Segments, TitrePage } from "style.slint";
+import { Etat, ThemeVue } from "etat.slint";
+
+component CarteTheme inherits Rectangle {
+    in property <ThemeVue> t;
+    border-radius: 12px;
+    background: zone.has-hover ? Cryo.carte-survol : Cryo.carte;
+    border-width: t.actif ? 2px : 1px;
+    border-color: t.actif ? Cryo.accent : Cryo.bord;
+    zone := TouchArea { double-clicked => { Etat.editer-theme(t.dossier); } }
+    // Copie du thème dans une autre couleur
+    couleurs := PopupWindow {
+        x: 8px;
+        y: root.height - 150px;
+        width: root.width - 16px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Cryo.clair ? #f8fafc : #141922;
+            border-radius: Cryo.rayon;
+            border-width: 1px;
+            border-color: Cryo.bord;
+            drop-shadow-blur: 18px;
+            drop-shadow-color: #00000080;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 8px;
+                Text { text: @tr("Créer une copie en…"); color: Cryo.texte2; font-size: 12px; font-weight: 700; }
+                HorizontalLayout {
+                    spacing: 4px;
+                    for p in Etat.palettes: Rectangle {
+                        height: 22px;
+                        horizontal-stretch: 1;
+                        border-radius: 11px;
+                        background: p.couleur;
+                        border-width: zp.has-hover ? 2px : 0px;
+                        border-color: Cryo.texte;
+                        zp := TouchArea { mouse-cursor: pointer; clicked => { couleurs.close(); Etat.colorer-theme(t.dossier, p.hex, p.nom); } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    hex := LineEdit { placeholder-text: "#7fd8ff"; horizontal-stretch: 1;
+                        accepted(v) => { couleurs.close(); Etat.colorer-theme(t.dossier, v, v); } }
+                    Bouton { texte: "OK"; clic => { couleurs.close(); Etat.colorer-theme(t.dossier, hex.text, hex.text); } }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        Rectangle {
+            border-radius: 8px;
+            clip: true;
+            height: (parent.width - 20px) * 0.75;
+            background: #05070c;
+            Image { source: t.vignette; width: parent.width; height: parent.height; image-fit: contain; }
+            if t.anime: Rectangle {
+                x: 6px;
+                y: 6px;
+                width: anim.preferred-width + 12px;
+                height: 20px;
+                border-radius: 5px;
+                background: #000000a0;
+                anim := Text { text: @tr("animé"); color: #ffffff; font-size: 11px; font-weight: 600; }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            Text { text: t.nom; color: Cryo.texte; font-size: 14px; font-weight: 600; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
+            if t.actif: Text { text: @tr("sur l'écran"); color: Cryo.accent; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Bouton { texte: @tr("Afficher"); principal: !t.actif; actif: !t.actif; horizontal-stretch: 1; clic => {
+                Etat.appliquer-theme(t.dossier);
+                if Etat.bib-retour-accueil { Etat.bib-retour-accueil = false; Etat.page = 0; }
+            } }
+            Bouton { icone: Icones.editeur; width: 32px; clic => { Etat.editer-theme(t.dossier); } }
+            Bouton { icone: Icones.copier; width: 32px; clic => { Etat.dupliquer-theme(t.dossier); } }
+            Bouton { icone: Icones.palette; width: 32px; clic => { couleurs.show(); } }
+            Bouton { icone: Icones.partager; width: 32px; clic => { Etat.partager-theme(t.dossier); } }
+            Bouton { icone: Icones.corbeille; width: 32px; actif: !t.actif; clic => { Etat.supprimer-theme(t.dossier); } }
+        }
+    }
+}
+
+component Grille inherits Rectangle {
+    in property <int> n;
+    in property <length> largeur-min: 220px;
+    in property <length> ratio-hauteur: 0px;
+    out property <int> colonnes: max(1, floor((self.width + 14px) / (largeur-min + 14px)));
+    out property <length> l: (self.width - (colonnes - 1) * 14px) / colonnes;
+}
+
+export component PageBibliotheque inherits VerticalLayout {
+    spacing: 16px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        TitrePage { nom: @tr("bibliothèque"); }
+        Segments {
+            choix: [@tr("Thèmes"), @tr("GIF")];
+            courant: Etat.bib-onglet;
+            largeur-bouton: 90px;
+            choisi(i) => { Etat.bib-onglet = i; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if Etat.bib-onglet == 0: Bouton { texte: @tr("Dossier"); icone: Icones.dossier; clic => { Etat.ouvrir-dossier-themes(); } }
+        if Etat.bib-onglet == 0: Bouton { texte: @tr("Nouveau thème"); icone: Icones.plus; clic => { Etat.nouveau-theme(); } }
+        if Etat.bib-onglet == 0: Bouton { texte: @tr("Partager tout"); icone: Icones.partager; clic => { Etat.partager-bibliotheque(); } }
+        Bouton { texte: @tr("Importer"); icone: Icones.importer; principal: Etat.bib-onglet == 0; actif: !Etat.conv-active; clic => { Etat.importer-media(); } }
+    }
+
+    if Etat.conv-active: Carte {
+        espace: 8px;
+        HorizontalLayout {
+            Text { text: Etat.conv-texte; color: Cryo.texte; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
+            if Etat.conv-progression >= 0: Text { text: Math.round(Etat.conv-progression * 100) + " %"; color: Cryo.texte; font-size: 13px; font-weight: 700; }
+        }
+        Rectangle {
+            height: 8px;
+            border-radius: 4px;
+            clip: true;
+            background: Cryo.clair ? #0f1e321f : #ffffff1f;
+            barre := Rectangle {
+                x: Etat.conv-progression >= 0 ? 0 : (parent.width - self.width) * (animation-tick() / 1ms - floor(animation-tick() / 1400ms) * 1400) / 1400;
+                width: Etat.conv-progression >= 0 ? parent.width * Etat.conv-progression : parent.width * 0.3;
+                height: parent.height;
+                border-radius: 4px;
+                background: Cryo.accent;
+            }
+        }
+    }
+
+    // ---- Thèmes ----
+    if Etat.bib-onglet == 0: HorizontalLayout {
+        Segments {
+            choix: Etat.bib-filtres;
+            courant: Etat.bib-filtre;
+            choisi(i) => { Etat.bib-filtre = i; Etat.choisir-filtre(i); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+    }
+    if Etat.bib-onglet == 0 && Etat.themes.length == 0: Text {
+        text: @tr("Aucun thème dans cette catégorie.");
+        color: Cryo.texte2;
+        font-size: 13px;
+    }
+    if Etat.bib-onglet == 0: sv := ScrollView {
+        vertical-stretch: 1;
+        content-width: sv.visible-width;
+        content-height: g.height;
+        g := Grille {
+            x: 0;
+            y: 0;
+            width: sv.visible-width;
+            n: Etat.themes.length;
+            largeur-min: 290px;
+            height: ceil(Etat.themes.length / g.colonnes) * (g.l * 0.75 + 95px);
+            for t[i] in Etat.themes: CarteTheme {
+                t: t;
+                x: mod(i, g.colonnes) * (g.l + 14px);
+                y: floor(i / g.colonnes) * (g.l * 0.75 + 95px);
+                width: g.l;
+                height: g.l * 0.75 + 81px;
+            }
+        }
+    }
+
+    // ---- GIF ----
+    if Etat.bib-onglet == 1 && !Etat.klipy-pret: Carte {
+        vertical-stretch: 0;
+        marge: 24px;
+        espace: 12px;
+        Text { text: @tr("Recherche de GIF indisponible dans cette copie de Cryo"); color: Cryo.texte; font-size: 17px; font-weight: 700; }
+        Text {
+            text: @tr("Elle a été compilée sans clé KLIPY. Pour l'activer : crée une clé gratuite sur partner.klipy.com, colle-la dans un fichier cle-klipy.txt à la racine du projet, puis recompile. Tous ceux qui utilisent cette version partagent la clé.");
+            color: Cryo.texte2;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+        Text { text: @tr("En attendant, « Importer vidéo, GIF ou image » fonctionne avec un GIF déjà sur ton PC."); color: Cryo.texte3; font-size: 12px; wrap: word-wrap; }
+    }
+    if Etat.bib-onglet == 1 && !Etat.klipy-pret: Rectangle { vertical-stretch: 1; }
+
+    if Etat.bib-onglet == 1 && Etat.klipy-pret: HorizontalLayout {
+        spacing: 16px;
+        vertical-stretch: 1;
+
+        Carte {
+            horizontal-stretch: 1;
+            marge: 18px;
+            espace: 12px;
+            HorizontalLayout {
+                spacing: 10px;
+                recherche := LineEdit {
+                    horizontal-stretch: 1;
+                    placeholder-text: @tr("Rechercher un GIF (ex. ") + Etat.idees-gif[0] + ", " + Etat.idees-gif[1] + "…)";
+                    font-size: 14px;
+                    accepted(t) => { Etat.rechercher-gif(t); }
+                }
+                Bouton { texte: @tr("Rechercher"); icone: Icones.recherche; principal: true; clic => { Etat.rechercher-gif(recherche.text); } }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Text { text: @tr("Idées"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                for idee in Etat.idees-gif: Rectangle {
+                    height: 30px;
+                    width: ti.preferred-width + 24px;
+                    border-radius: 15px;
+                    border-width: 1px;
+                    border-color: Cryo.bord;
+                    background: zi.has-hover ? Cryo.carte-survol : transparent;
+                    ti := Text { text: idee; color: Cryo.texte; font-size: 12px; }
+                    zi := TouchArea { mouse-cursor: pointer; clicked => { recherche.text = idee; Etat.rechercher-gif(idee); } }
+                }
+            }
+            if Etat.gif-etat != "": Text { text: Etat.gif-etat; color: Cryo.texte2; font-size: 13px; }
+            svg := ScrollView {
+                vertical-stretch: 1;
+                // Sans ça, la liste réclame toute sa hauteur : la page est coupée
+                // en bas et il n'y a plus rien à faire défiler.
+                min-height: 120px;
+                preferred-height: 200px;
+                content-width: svg.visible-width;
+                content-height: gg.height;
+                vertical-scrollbar-policy: always-on;
+                gg := Grille {
+                    x: 0;
+                    y: 0;
+                    width: svg.visible-width;
+                    n: Etat.gifs.length;
+                    largeur-min: 150px;
+                    height: ceil(Etat.gifs.length / gg.colonnes) * (gg.l * 0.75 + 12px) + 52px;
+                    for gif[i] in Etat.gifs: Rectangle {
+                        x: mod(i, gg.colonnes) * (gg.l + 14px);
+                        y: floor(i / gg.colonnes) * (gg.l * 0.75 + 12px);
+                        width: gg.l;
+                        height: gg.l * 0.75;
+                        border-radius: 10px;
+                        clip: true;
+                        background: Cryo.clair ? #0f1e3214 : #ffffff10;
+                        border-width: Etat.gif-selection == i ? 3px : 0;
+                        border-color: Cryo.accent;
+                        Image { source: gif.vignette; width: parent.width; height: parent.height; image-fit: cover; }
+                        Rectangle {
+                            border-radius: 10px;
+                            border-width: Etat.gif-selection == i ? 3px : 0;
+                            border-color: Cryo.accent;
+                        }
+                        tg := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { Etat.choisir-gif(i); }
+                            // Aperçu animé au survol
+                            changed has-hover => { Etat.survol-gif(i, self.has-hover); }
+                        }
+                    }
+                    if Etat.gifs.length > 0: Bouton {
+                        width: 220px;
+                        height: 38px;
+                        x: (parent.width - self.width) / 2;
+                        y: parent.height - 44px;
+                        texte: @tr("Plus de résultats");
+                        clic => { Etat.gifs-suivants(); }
+                    }
+                }
+            }
+            Text { text: @tr("Résultats fournis par KLIPY · le GIF choisi est converti pour l'écran (320×240, 12 img/s)"); color: Cryo.texte3; font-size: 11px; }
+        }
+
+        Carte {
+            width: 320px;
+            espace: 12px;
+            Titre { text: @tr("Sélection"); }
+            Rectangle {
+                height: 216px;
+                border-radius: 10px;
+                clip: true;
+                background: #05070c;
+                border-width: 1px;
+                border-color: Cryo.bord;
+                Image { source: Etat.gif-apercu; width: parent.width; height: parent.height; image-fit: cover; }
+                if Etat.gif-selection < 0: Text { text: @tr("Choisis un GIF"); color: #a9b6c6; font-size: 13px; }
+            }
+            Text { text: Etat.gif-titre; color: Cryo.texte; font-size: 13px; wrap: word-wrap; }
+            Bouton {
+                texte: @tr("Créer un thème avec ce GIF");
+                principal: true;
+                actif: Etat.gif-selection >= 0 && !Etat.conv-active;
+                clic => { Etat.utiliser-gif(true); }
+            }
+            Bouton {
+                texte: @tr("Mettre en fond du thème édité");
+                actif: Etat.gif-selection >= 0 && !Etat.conv-active && Etat.ed-dossier != "";
+                clic => { Etat.utiliser-gif(false); }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+    }
+}

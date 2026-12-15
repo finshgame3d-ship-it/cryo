@@ -1,0 +1,50 @@
+[package]
+name = "cryo"
+description = "Cryo : affiche ton thème sur l'écran Thermalright, avec une interface pour le créer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[features]
+default = ["materiel", "interface"]
+materiel = ["cryo-core/materiel", "cryo-core/systeme"]
+# Fenêtre, icône de la zone de notification, recherche de GIF
+interface = ["dep:slint", "dep:slint-build", "dep:rfd", "dep:ureq", "dep:image", "dep:zip", "dep:tungstenite"]
+
+[dependencies]
+cryo-core = { path = "../cryo-core", default-features = false, features = ["faux"] }
+cryo-rendu = { path = "../cryo-rendu" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+slint = { version = "1.19", optional = true, features = ["raw-window-handle-06"] }
+rfd = { version = "0.18", optional = true }
+ureq = { version = "3", optional = true }
+# Vocal Discord : RPC local de Discord (WebSocket sur 127.0.0.1)
+tungstenite = { version = "0.24", optional = true, default-features = false, features = ["handshake"] }
+image = { version = "0.25", optional = true, default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+# Partage des thèmes en fichier .cryo (une archive zip)
+zip = { version = "2", optional = true, default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+slint-build = { version = "1.19", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization",
+    "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi",
+    "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader",
+    "Win32_UI_Magnification", "Win32_UI_Controls", "Win32_System_Diagnostics_ToolHelp",
+] }
+
+# Musique en cours (contrôles média de Windows)
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = ["Media_Control", "Foundation", "Storage_Streams"]
+
+[target.'cfg(windows)'.dependencies.raw-window-handle]
+version = "0.6"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,333 @@
+{
+  "nom": "Fenêtres",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#22304a",
+    "bas": "#7a5b6b"
+  },
+  "calques": [
+    {
+      "nom": "Terminal",
+      "x": 6,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 150,
+      "hauteur": 228,
+      "couleur": "#0c121e55",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Titre terminal",
+      "x": 14,
+      "y": 12,
+      "type": "texte",
+      "texte": "~ capteurs",
+      "taille": 10,
+      "couleur": "#9fb3d6",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Lignes",
+      "x": 14,
+      "y": 34,
+      "type": "texte",
+      "texte": "cpu\n {cpu.temperature}° {cpu.charge}%\n\ngpu\n {gpu.temperature}° {gpu.charge}%\n\nram\n {ram.pourcentage}%\n\npompe\n {pompe}",
+      "taille": 11,
+      "couleur": "#dce6f8",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Horloge",
+      "x": 162,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 152,
+      "hauteur": 110,
+      "couleur": "#0c121e40",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Heure",
+      "x": 238,
+      "y": 34,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 30,
+      "couleur": "#dce6f8",
+      "alignement": "centre",
+      "police": "pixel"
+    },
+    {
+      "nom": "Date",
+      "x": 238,
+      "y": 82,
+      "type": "horloge",
+      "format": "ddd d MMMM",
+      "taille": 10,
+      "couleur": "#9fb3d6",
+      "alignement": "centre",
+      "police": "mono"
+    },
+    {
+      "nom": "Spectre",
+      "x": 162,
+      "y": 122,
+      "type": "rectangle",
+      "largeur": 152,
+      "hauteur": 112,
+      "couleur": "#0c121e40",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Cœur 1",
+      "x": 170,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.1",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#8fe0e6",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 2",
+      "x": 182,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.2",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#92dce7",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 3",
+      "x": 194,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.3",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#96d8e9",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 4",
+      "x": 206,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.4",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#99d3ea",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 5",
+      "x": 218,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.5",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#9ccfec",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 6",
+      "x": 230,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.6",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#a0cbed",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 7",
+      "x": 242,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.7",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#a3c7ef",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 8",
+      "x": 254,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.8",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#a7c3f0",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 9",
+      "x": 266,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.9",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#aabff2",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 10",
+      "x": 278,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.10",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#adbaf3",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 11",
+      "x": 290,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.11",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#b1b6f5",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    },
+    {
+      "nom": "Cœur 12",
+      "x": 302,
+      "y": 134,
+      "type": "capteur",
+      "capteur": "cpu.coeur.12",
+      "style": "colonne",
+      "largeur": 8,
+      "hauteur": 92,
+      "min": 0,
+      "max": 100,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#b4b2f6",
+      "couleur_piste": "#ffffff12",
+      "texte": {
+        "taille": 10,
+        "police": "mono"
+      }
+    }
+  ]
+}

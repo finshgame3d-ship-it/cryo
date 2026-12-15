@@ -1,0 +1,232 @@
+import { Palette } from "std-widgets.slint";
+import { Cryo, Icones, Icone, Apparition } from "style.slint";
+import { Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue } from "etat.slint";
+import { PageAccueil } from "accueil.slint";
+import { PageEditeur } from "editeur.slint";
+import { PageBibliotheque } from "bibliotheque.slint";
+import { PageParametres } from "parametres.slint";
+
+export { Cryo, Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue }
+
+component Onglet inherits Rectangle {
+    in property <string> texte;
+    in property <string> icone;
+    in property <int> numero;
+    in property <bool> compact;
+    property <bool> choisi: Etat.page == numero;
+    height: 44px;
+    border-radius: 10px;
+    background: choisi ? Cryo.actif : (z.has-hover ? Cryo.carte-survol : transparent);
+    animate background { duration: 120ms; }
+    HorizontalLayout {
+        padding-left: compact ? 13px : 14px;
+        spacing: 12px;
+        Icone {
+            chemin: icone;
+            couleur: choisi ? Cryo.accent : Cryo.texte2;
+            y: (parent.height - self.height) / 2;
+        }
+        if !compact: Text {
+            text: texte;
+            font-size: 14px;
+            font-weight: choisi ? 600 : 500;
+            color: choisi ? Cryo.texte : Cryo.texte2;
+            vertical-alignment: center;
+        }
+    }
+    z := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { Etat.page = numero; Etat.bib-retour-accueil = false; }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Cryo";
+    preferred-width: 1240px;
+    preferred-height: 800px;
+    min-width: 1000px;
+    min-height: 660px;
+    default-font-family: Cryo.police;
+    background: Cryo.flou-maison ? transparent : Cryo.fond;
+    in property <image> icone-fenetre;
+
+    // Flou maison : l'écran derrière, flouté, puis le voile à l'opacité choisie
+    if Cryo.flou-maison: Image {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        source: Cryo.fond-flou;
+        image-fit: fill;
+        image-rendering: smooth;
+    }
+    if Cryo.flou-maison: Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        background: Cryo.fond;
+    }
+    icon: icone-fenetre;
+
+    // Les widgets standard (champs, listes) suivent le mode clair/sombre
+    property <bool> clair: Cryo.clair;
+    changed clair => { Palette.color-scheme = clair ? ColorScheme.light : ColorScheme.dark; }
+    init => { Palette.color-scheme = clair ? ColorScheme.light : ColorScheme.dark; }
+
+    // Icônes seules : au choix (bouton à côté du logo), et toujours dans l'éditeur
+    property <bool> compact: Etat.barre-reduite || Etat.page == 1;
+
+    HorizontalLayout {
+        // Barre latérale (réduite aux icônes dans l'éditeur, comme Zen)
+        Rectangle {
+          width: compact ? 70px : 224px;
+          animate width { duration: 180ms; easing: ease-out; }
+          background: Cryo.barre-laterale;
+          VerticalLayout {
+            padding: 12px;
+            padding-top: 14px;
+            spacing: 4px;
+
+            // Logo, et bouton pour ne garder que les icônes
+            HorizontalLayout {
+                height: 40px;
+                padding-left: compact ? 0 : 12px;
+                spacing: 10px;
+                if !compact: Path {
+                    width: 22px;
+                    height: 22px;
+                    y: (parent.height - self.height) / 2;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    commands: "M12 4 A8 8 0 1 0 12 20 A8 8 0 1 0 12 4 Z";
+                    stroke: Cryo.accent;
+                    stroke-width: 2.4px;
+                    fill: transparent;
+                }
+                if !compact: Text { text: "Cryo"; font-size: 17px; font-weight: 700; color: Cryo.texte; vertical-alignment: center; horizontal-stretch: 1; }
+                Rectangle {
+                    width: compact ? 46px : 34px;
+                    height: 34px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: Cryo.rayon-petit;
+                    background: zr.has-hover ? Cryo.carte-survol : transparent;
+                    Icone { chemin: compact ? Icones.deplier : Icones.replier; taille: 18px; couleur: Cryo.texte2; }
+                    zr := TouchArea { mouse-cursor: pointer; clicked => { Etat.basculer-barre(); } }
+                }
+            }
+            Rectangle { height: 10px; }
+            Onglet { texte: @tr("Accueil"); icone: Icones.accueil; numero: 0; compact: compact; }
+            Onglet { texte: @tr("Éditeur"); icone: Icones.editeur; numero: 1; compact: compact; }
+            Onglet { texte: @tr("Bibliothèque"); icone: Icones.bibliotheque; numero: 2; compact: compact; }
+            Rectangle { vertical-stretch: 1; }
+            // Paramètres en bas, comme SignalRGB
+            Onglet { texte: @tr("Paramètres"); icone: Icones.parametres; numero: 3; compact: compact; }
+          }
+        }
+
+        // Contenu
+        Rectangle {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                padding: 18px;
+                padding-left: 6px;
+                padding-top: 16px;
+                if Etat.page == 0: Apparition { vertical-stretch: 1; PageAccueil { width: parent.width; height: parent.height; } }
+                if Etat.page == 1: Apparition { vertical-stretch: 1; PageEditeur { width: parent.width; height: parent.height; } }
+                if Etat.page == 2: Apparition { vertical-stretch: 1; PageBibliotheque { width: parent.width; height: parent.height; } }
+                if Etat.page == 3: Apparition { vertical-stretch: 1; PageParametres { width: parent.width; height: parent.height; } }
+            }
+
+            // Message éphémère
+            if Etat.message != "": Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: parent.height - self.height - 22px;
+                width: min(parent.width - 40px, msg.preferred-width + 36px);
+                height: 40px;
+                border-radius: 20px;
+                background: Etat.message-erreur ? #5a1f24 : (Cryo.clair ? #1b2130 : #f2f5f9);
+                drop-shadow-blur: 16px;
+                drop-shadow-color: #00000055;
+                msg := Text {
+                    text: Etat.message;
+                    color: Etat.message-erreur ? #ffffff : (Cryo.clair ? #ffffff : #132032);
+                    font-size: 13px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}
+
+// Icône de la zone de notification (indépendante de la fenêtre)
+export struct ChoixMenu {
+    titre: string,
+    valeur: string,
+    coche: bool,
+}
+
+export component Plateau inherits SystemTrayIcon {
+    in property <image> image;
+    in property <string> statut;
+    in-out property <bool> pause;
+    in-out property <bool> demarrage-auto;
+    in property <bool> admin;
+    in property <[ChoixMenu]> themes;
+    in property <[ChoixMenu]> orientations;
+    in property <[ChoixMenu]> luminosites;
+    callback ouvrir();
+    callback basculer-pause();
+    callback choisir-theme(string);
+    callback choisir-orientation(string);
+    callback choisir-luminosite(string);
+    callback basculer-demarrage();
+    callback relancer-admin();
+    callback ouvrir-dossier-themes();
+    callback quitter();
+
+    icon: image;
+    tooltip: "Cryo — " + statut;
+    clicked => { ouvrir(); }
+
+    Menu {
+        MenuItem { title: statut; enabled: false; }
+        MenuSeparator { }
+        MenuItem { title: @tr("Ouvrir Cryo"); activated => { root.ouvrir(); } }
+        MenuItem { title: @tr("Pause"); checkable: true; checked <=> root.pause; activated => { root.basculer-pause(); } }
+        Menu {
+            title: @tr("Thème");
+            for t in root.themes: MenuItem {
+                title: t.titre;
+                checkable: true;
+                checked <=> t.coche;
+                activated => { root.choisir-theme(t.valeur); }
+            }
+        }
+        Menu {
+            title: @tr("Orientation");
+            for o in root.orientations: MenuItem {
+                title: o.titre;
+                checkable: true;
+                checked <=> o.coche;
+                activated => { root.choisir-orientation(o.valeur); }
+            }
+        }
+        Menu {
+            title: @tr("Luminosité");
+            for l in root.luminosites: MenuItem {
+                title: l.titre;
+                checkable: true;
+                checked <=> l.coche;
+                activated => { root.choisir-luminosite(l.valeur); }
+            }
+        }
+        MenuSeparator { }
+        MenuItem { title: @tr("Démarrer avec Windows"); checkable: true; checked <=> root.demarrage-auto; activated => { root.basculer-demarrage(); } }
+        if !root.admin: MenuItem { title: @tr("Redémarrer en administrateur (températures CPU)"); activated => { root.relancer-admin(); } }
+        MenuItem { title: @tr("Ouvrir le dossier des thèmes"); activated => { root.ouvrir-dossier-themes(); } }
+        MenuSeparator { }
+        MenuItem { title: @tr("Quitter"); activated => { root.quitter(); } }
+    }
+}

@@ -1,0 +1,171 @@
+{
+  "nom": "Terminal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#22304a",
+    "bas": "#7a5b6b"
+  },
+  "calques": [
+    {
+      "nom": "Fenêtre",
+      "x": 6,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 308,
+      "hauteur": 228,
+      "couleur": "#0c121e55",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Barre titre",
+      "x": 7,
+      "y": 7,
+      "type": "rectangle",
+      "largeur": 306,
+      "hauteur": 18,
+      "couleur": "#dce6f814",
+      "rayon": 5
+    },
+    {
+      "nom": "Titre",
+      "x": 14,
+      "y": 10,
+      "type": "texte",
+      "texte": "~ cryofetch",
+      "taille": 10,
+      "couleur": "#9fb3d6",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Logo",
+      "x": 14,
+      "y": 48,
+      "type": "texte",
+      "texte": "    \\  |  /\n  '. \\ | / .'\n----- (*) -----\n  .' / | \\ '.\n    /  |  \\",
+      "taille": 11,
+      "couleur": "#8fe0e6",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Bonjour",
+      "x": 150,
+      "y": 36,
+      "type": "texte",
+      "texte": "cryo@pc",
+      "taille": 12,
+      "couleur": "#b4b2f6",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Trait",
+      "x": 150,
+      "y": 52,
+      "type": "rectangle",
+      "largeur": 150,
+      "hauteur": 1,
+      "couleur": "#dce6f855",
+      "rayon": 0
+    },
+    {
+      "nom": "Infos",
+      "x": 150,
+      "y": 60,
+      "type": "texte",
+      "texte": "cpu  {cpu.charge}% {cpu.temperature}°\ngpu  {gpu.charge}% {gpu.temperature}°\nram  {ram.utilisee_go:1}/{ram.totale_go:0} Go\npompe {pompe} tr\nheure {heure:HH:mm:ss}",
+      "taille": 11,
+      "couleur": "#dce6f8",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Pastille 1",
+      "x": 150,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#8fe0e6",
+      "rayon": 0
+    },
+    {
+      "nom": "Pastille 2",
+      "x": 168,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#9fc9ee",
+      "rayon": 0
+    },
+    {
+      "nom": "Pastille 3",
+      "x": 186,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#b4b2f6",
+      "rayon": 0
+    },
+    {
+      "nom": "Pastille 4",
+      "x": 204,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#e3a7c8",
+      "rayon": 0
+    },
+    {
+      "nom": "Pastille 5",
+      "x": 222,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#f2c38f",
+      "rayon": 0
+    },
+    {
+      "nom": "Pastille 6",
+      "x": 240,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 14,
+      "hauteur": 8,
+      "couleur": "#dce6f8",
+      "rayon": 0
+    },
+    {
+      "nom": "Invite",
+      "x": 14,
+      "y": 206,
+      "type": "texte",
+      "texte": "> _",
+      "taille": 12,
+      "couleur": "#dce6f8",
+      "alignement": "gauche",
+      "police": "mono"
+    },
+    {
+      "nom": "Date",
+      "x": 306,
+      "y": 206,
+      "type": "horloge",
+      "format": "dddd d MMMM",
+      "taille": 11,
+      "couleur": "#9fb3d6",
+      "alignement": "droite",
+      "police": "mono"
+    }
+  ]
+}

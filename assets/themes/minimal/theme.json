@@ -1,0 +1,76 @@
+{
+  "nom": "Minimal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#000000"
+  },
+  "calques": [
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 46,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 92,
+      "couleur": "#ffffff",
+      "alignement": "centre",
+      "police": "grasse"
+    },
+    {
+      "nom": "Date",
+      "x": 160,
+      "y": 152,
+      "type": "horloge",
+      "format": "dddd d MMMM",
+      "taille": 18,
+      "couleur": "#8a94a3",
+      "alignement": "centre",
+      "police": "normale"
+    },
+    {
+      "nom": "Trait",
+      "x": 130,
+      "y": 190,
+      "type": "rectangle",
+      "largeur": 60,
+      "hauteur": 2,
+      "couleur": "#ffffff30",
+      "rayon": 1
+    },
+    {
+      "nom": "CPU",
+      "x": 150,
+      "y": 205,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "texte",
+      "suffixe": "°  CPU",
+      "libelle": "",
+      "decimales": 0,
+      "texte": {
+        "taille": 16,
+        "couleur": "#c8d2e0",
+        "alignement": "droite"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 170,
+      "y": 205,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "texte",
+      "suffixe": "°  GPU",
+      "libelle": "",
+      "decimales": 0,
+      "texte": {
+        "taille": 16,
+        "couleur": "#c8d2e0",
+        "alignement": "gauche"
+      }
+    }
+  ]
+}

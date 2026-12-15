@@ -1,0 +1,3 @@
+# Merci à ceux qui soutiennent Cryo !
+# Un nom par ligne (pseudo ou prénom), seulement avec l'accord de la personne.
+# Les lignes qui commencent par # sont ignorées.

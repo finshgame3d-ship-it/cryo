@@ -1,0 +1,64 @@
+{
+  "nom": "Discord · Liste",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#313338"
+  },
+  "calques": [
+    {
+      "nom": "Salon",
+      "x": 16,
+      "y": 10,
+      "type": "texte",
+      "texte": "{discord.salon:22}",
+      "taille": 14,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Nombre",
+      "x": 304,
+      "y": 12,
+      "type": "texte",
+      "texte": "{discord.nombre} en vocal",
+      "taille": 11,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Séparateur",
+      "x": 14,
+      "y": 34,
+      "type": "rectangle",
+      "largeur": 292,
+      "hauteur": 1,
+      "couleur": "#ffffff14",
+      "rayon": 0
+    },
+    {
+      "nom": "Membres",
+      "x": 16,
+      "y": 46,
+      "type": "vocal",
+      "taille": 30,
+      "colonnes": 2,
+      "max": 10,
+      "espacement": 8,
+      "couleur_parole": "#23a55a",
+      "noms": true,
+      "texte": {
+        "taille": 13,
+        "couleur": "#dbdee1",
+        "police": "grasse",
+        "alignement": "gauche"
+      },
+      "liste": true,
+      "largeur_ligne": 136
+    }
+  ]
+}

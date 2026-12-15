@@ -1,0 +1,215 @@
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, Segments, Glissiere, TitrePage } from "style.slint";
+import { Etat } from "etat.slint";
+
+// Cadre façon écran physique autour d'une image 320×240 (ou 240×320)
+export component Ecran inherits Rectangle {
+    in property <image> source;
+    in property <bool> portrait;
+    in property <float> echelle: 1.6;
+    property <length> l: (portrait ? 240px : 320px) * echelle;
+    property <length> h: (portrait ? 320px : 240px) * echelle;
+    width: l + 28px;
+    height: h + 28px;
+    border-radius: 22px;
+    background: #0a0c10;
+    border-width: 1px;
+    border-color: #ffffff14;
+    drop-shadow-blur: 30px;
+    drop-shadow-offset-y: 14px;
+    drop-shadow-color: Cryo.ombre;
+    Rectangle {
+        x: 14px;
+        y: 14px;
+        width: l;
+        height: h;
+        border-radius: 6px;
+        clip: true;
+        background: #05070c;
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: source;
+            image-fit: fill;
+            image-rendering: smooth;
+        }
+    }
+}
+
+export component PageAccueil inherits VerticalLayout {
+    spacing: 18px;
+
+    HorizontalLayout {
+        spacing: 10px;
+        TitrePage { nom: @tr("accueil"); horizontal-stretch: 1; }
+        Bouton {
+            texte: Etat.pause ? @tr("Reprendre") : @tr("Pause");
+            icone: Etat.pause ? Icones.lecture : Icones.pause;
+            clic => { Etat.basculer-pause(); }
+        }
+        Bouton {
+            texte: @tr("Modifier le thème");
+            principal: true;
+            clic => { Etat.editer-theme-actif(); }
+        }
+    }
+
+    if Etat.avertissement != "": Rectangle {
+        border-radius: Cryo.rayon-petit;
+        background: Cryo.alerte.with-alpha(0.14);
+        border-width: 1px;
+        border-color: Cryo.alerte.with-alpha(0.35);
+        HorizontalLayout {
+            padding: 10px;
+            padding-left: 14px;
+            spacing: 12px;
+            Icone { chemin: Icones.bouclier; couleur: Cryo.alerte; y: (parent.height - self.height) / 2; }
+            Text {
+                text: Etat.avertissement;
+                color: Cryo.texte;
+                font-size: 13px;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+            if !Etat.admin: Bouton {
+                texte: @tr("Relancer en administrateur");
+                clic => { Etat.relancer-admin(); }
+            }
+        }
+    }
+
+    // Rappel discret, montré une seule fois après une semaine d'utilisation
+    if Etat.don-rappel: Rectangle {
+        border-radius: Cryo.rayon-petit;
+        background: #ff5c8a1f;
+        border-width: 1px;
+        border-color: #ff5c8a55;
+        HorizontalLayout {
+            padding: 10px;
+            padding-left: 14px;
+            spacing: 12px;
+            Icone { chemin: Icones.coeur; couleur: #ff5c8a; y: (parent.height - self.height) / 2; }
+            Text {
+                text: @tr("Cryo te plaît ? Il est fait sur du temps libre : pour soutenir le projet, c'est dans Paramètres › Soutenir Cryo.");
+                color: Cryo.texte;
+                font-size: 13px;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+            Bouton { texte: @tr("Voir"); clic => { Etat.fermer-rappel-don(); Etat.page = 3; } }
+            Bouton { icone: Icones.fermer; discret: true; clic => { Etat.fermer-rappel-don(); } }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 18px;
+        vertical-stretch: 1;
+
+        Carte {
+            horizontal-stretch: 1;
+            marge: 20px;
+            espace: 16px;
+            HorizontalLayout {
+                Text { text: @tr("Aperçu en direct"); color: Cryo.texte; font-size: 13px; font-weight: 600; horizontal-stretch: 1; }
+                Text { text: @tr("Ce que montre l'écran, maintenant"); color: Cryo.texte2; font-size: 12px; }
+            }
+            zone := Rectangle {
+                vertical-stretch: 1;
+                min-height: 200px;
+                Ecran {
+                    source: Etat.apercu;
+                    portrait: Etat.apercu.height > Etat.apercu.width;
+                    echelle: clamp(min((zone.width - 40px) / (self.portrait ? 240px : 320px),
+                                       (zone.height - 40px) / (self.portrait ? 320px : 240px)), 0.5, 2.2);
+                    x: (zone.width - self.width) / 2;
+                    y: (zone.height - self.height) / 2;
+                }
+            }
+            Text {
+                text: Etat.theme-actif-details;
+                color: Cryo.texte2;
+                font-size: 12px;
+                horizontal-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            width: 330px;
+            spacing: 18px;
+
+            Carte {
+                vertical-stretch: 0;
+                Titre { text: @tr("Thème actif"); }
+                HorizontalLayout {
+                    spacing: 14px;
+                    Rectangle {
+                        width: 80px;
+                        height: 60px;
+                        border-radius: 8px;
+                        clip: true;
+                        border-width: 1px;
+                        border-color: Cryo.bord;
+                        Image { source: Etat.apercu; width: parent.width; height: parent.height; image-fit: cover; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text { text: Etat.theme-actif-nom; color: Cryo.texte; font-size: 17px; font-weight: 700; overflow: elide; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Bouton {
+                            texte: @tr("Changer");
+                            discret: true;
+                            clic => { Etat.page = 2; Etat.bib-onglet = 0; Etat.bib-retour-accueil = true; }
+                        }
+                    }
+                }
+            }
+
+            Carte {
+                vertical-stretch: 1;
+                espace: 2px;
+                Titre { text: @tr("Capteurs"); }
+                Rectangle { height: 6px; }
+                for c in Etat.capteurs: HorizontalLayout {
+                    min-height: 30px;
+                    spacing: 8px;
+                    Text { text: c.nom; color: Cryo.texte; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                    Text { text: c.barre; color: Cryo.accent; font-size: 11px; vertical-alignment: center; }
+                    Text { text: c.valeur; color: Cryo.texte; font-size: 13px; font-weight: 700; vertical-alignment: center; min-width: 78px; horizontal-alignment: right; }
+                }
+                if Etat.capteurs.length == 0: Text {
+                    text: @tr("Lecture des capteurs…");
+                    color: Cryo.texte2;
+                    font-size: 13px;
+                }
+                Rectangle { vertical-stretch: 1; }
+            }
+
+            Carte {
+                vertical-stretch: 0;
+                espace: 12px;
+                Titre { text: @tr("Réglages rapides"); }
+                HorizontalLayout {
+                    Text { text: @tr("Luminosité"); color: Cryo.texte; font-size: 13px; horizontal-stretch: 1; }
+                    Text { text: Etat.luminosite + " %"; color: Cryo.texte2; font-size: 13px; }
+                }
+                Glissiere {
+                    minimum: 10;
+                    maximum: 100;
+                    valeur: Etat.luminosite;
+                    relache(v) => { Etat.regler-luminosite(Math.round(v)); }
+                }
+                Text { text: @tr("Orientation"); color: Cryo.texte; font-size: 13px; }
+                Segments {
+                    choix: ["0°", "90°", "180°", "270°"];
+                    courant: Etat.orientation / 90;
+                    largeur-bouton: 66px;
+                    choisi(i) => { Etat.regler-orientation(i * 90); }
+                }
+            }
+        }
+    }
+}

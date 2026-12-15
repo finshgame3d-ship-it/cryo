@@ -1,0 +1,512 @@
+import { LineEdit, ComboBox, ScrollView, TextEdit } from "std-widgets.slint";
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, Interrupteur, LigneReglage, Segments, Pastille, Glissiere, TitrePage } from "style.slint";
+import { Etat } from "etat.slint";
+import { SelecteurCouleur } from "selecteur.slint";
+
+component CarteApparence inherits Rectangle {
+    in property <string> cle;
+    in property <string> nom;
+    in property <brush> apercu;
+    in property <color> barre;
+    in property <bool> choisie;
+    callback clic;
+    border-radius: 12px;
+    border-width: choisie ? 2px : 1px;
+    border-color: choisie ? Cryo.accent : Cryo.bord;
+    background: z.has-hover ? Cryo.carte-survol : transparent;
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        Rectangle {
+            height: 74px;
+            border-radius: 8px;
+            background: apercu;
+            border-width: 1px;
+            border-color: #8080802a;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                Rectangle { width: 16px; border-radius: 4px; background: barre; }
+                VerticalLayout {
+                    spacing: 6px;
+                    Rectangle { height: 14px; border-radius: 4px; background: barre; }
+                    Rectangle { border-radius: 4px; background: barre; }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            Text { text: nom; color: Cryo.texte; font-size: 13px; font-weight: 600; horizontal-stretch: 1; }
+            if choisie: Icone { chemin: Icones.coche; taille: 16px; couleur: Cryo.accent; }
+        }
+    }
+    z := TouchArea { mouse-cursor: pointer; clicked => { root.clic(); } }
+}
+
+component EditeurCss inherits TextEdit {
+    // Rechargé quand le code Rust remplace le texte (exemple, fichier modifié)
+    property <int> version: Etat.css-version;
+    changed version => { self.text = Etat.css-texte; }
+    init => { self.text = Etat.css-texte; }
+    font-size: 13px;
+    wrap: no-wrap;
+}
+
+export component PageParametres inherits VerticalLayout {
+    spacing: 16px;
+    TitrePage { nom: @tr("paramètres"); }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding-right: 14px;
+            padding-bottom: 8px;
+            spacing: 16px;
+            alignment: start;
+
+            Carte {
+                marge: 20px;
+                espace: 14px;
+                Text { text: @tr("Apparence de la fenêtre"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                Text {
+                    text: @tr("Acrylique rend la fenêtre translucide : on voit les fenêtres derrière. Mica reprend la matière de Windows 11 (ton fond d'écran, teinté). Les deux suivent le mode clair ou sombre de Windows.");
+                    color: Cryo.texte2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                if Etat.redemarrer-pour-effet: Rectangle {
+                    border-radius: Cryo.rayon-petit;
+                    background: Cryo.actif;
+                    HorizontalLayout {
+                        padding: 10px;
+                        padding-left: 14px;
+                        spacing: 12px;
+                        Text {
+                            text: @tr("Avec une apparence opaque, Cryo dessine sa fenêtre sans le GPU pour économiser la mémoire. Redémarre-le pour activer l'effet.");
+                            color: Cryo.texte;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Bouton { texte: @tr("Redémarrer Cryo"); principal: true; clic => { Etat.redemarrer(); } }
+                        }
+                    }
+                }
+                if Etat.apparence == "acrylique" && !Etat.redemarrer-pour-effet: HorizontalLayout {
+                    spacing: 24px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            Text { text: @tr("Opacité du fond"); color: Cryo.texte; font-size: 13px; font-weight: 600; horizontal-stretch: 1; }
+                            Text { text: Etat.opacite-fond + " %"; color: Cryo.texte2; font-size: 13px; }
+                        }
+                        Glissiere {
+                            minimum: 0;
+                            maximum: 95;
+                            valeur: Etat.opacite-fond;
+                            change(v) => { Etat.regler-opacite(Math.round(v)); }
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: 6px;
+                        Text { text: @tr("Flou des fenêtres d'arrière-plan"); color: Cryo.texte; font-size: 13px; font-weight: 600; }
+                        Segments {
+                            choix: [@tr("Aucun"), @tr("Léger"), @tr("Moyen"), @tr("Fort")];
+                            courant: Etat.niveau-flou;
+                            largeur-bouton: 64px;
+                            choisi(i) => { Etat.regler-flou(i); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    CarteApparence {
+                        horizontal-stretch: 1; nom: @tr("Acrylique"); choisie: Etat.apparence == "acrylique";
+                        apercu: @linear-gradient(135deg, #3c82be99 0%, #6e46a099 100%); barre: #ffffff29;
+                        clic => { Etat.choisir-apparence("acrylique"); }
+                    }
+                    CarteApparence {
+                        horizontal-stretch: 1; nom: @tr("Mica"); choisie: Etat.apparence == "mica";
+                        apercu: #232c3b; barre: #ffffff1a;
+                        clic => { Etat.choisir-apparence("mica"); }
+                    }
+                    CarteApparence {
+                        horizontal-stretch: 1; nom: @tr("Sombre"); choisie: Etat.apparence == "sombre";
+                        apercu: #161a21; barre: #262c36;
+                        clic => { Etat.choisir-apparence("sombre"); }
+                    }
+                    CarteApparence {
+                        horizontal-stretch: 1; nom: @tr("Noir"); choisie: Etat.apparence == "noir";
+                        apercu: #000000; barre: #15181d;
+                        clic => { Etat.choisir-apparence("noir"); }
+                    }
+                    CarteApparence {
+                        horizontal-stretch: 1; nom: @tr("Clair"); choisie: Etat.apparence == "clair";
+                        apercu: #eef1f5; barre: #d8dee6;
+                        clic => { Etat.choisir-apparence("clair"); }
+                    }
+                }
+            }
+
+            Carte {
+                marge: 20px;
+                espace: 14px;
+                Text { text: @tr("Couleur d'accent"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                Segments {
+                    largeur-bouton: 130px;
+                    logo-windows: 0;
+                    choix: [@tr("Couleur de Windows"), @tr("Personnalisée")];
+                    courant: Etat.accent-mode == "windows" ? 0 : 1;
+                    choisi(i) => { Etat.choisir-accent-mode(i == 0 ? "windows" : "perso"); }
+                }
+                if Etat.accent-mode == "windows": HorizontalLayout {
+                    spacing: 12px;
+                    Pastille { couleur: Etat.accent-windows; choisie: true; y: (parent.height - self.height) / 2; }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if Etat.accent-mode == "perso": HorizontalLayout {
+                    spacing: 24px;
+                    VerticalLayout {
+                        spacing: 12px;
+                        width: 280px;
+                        sel := SelecteurCouleur {
+                            depart: Etat.accent-perso;
+                            change(c) => { Etat.choisir-accent(c); }
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: 12px;
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        Text { text: @tr("Préréglages"); color: Cryo.texte2; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: start;
+                            for c in [#7fd8ff, #3ec7ff, #a98bff, #5ee3b0, #ffb454, #ff7eb6, #ff6b6b, #e8eef6]: Pastille {
+                                couleur: c;
+                                choisie: Etat.accent-perso == c;
+                                clic => { Etat.choisir-accent(c); sel.charger(c); }
+                            }
+                        }
+                        Text { text: @tr("Code couleur"); color: Cryo.texte2; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            hex := LineEdit {
+                                width: 140px;
+                                text: Etat.accent-hex;
+                                font-size: 14px;
+                                accepted(t) => { Etat.saisir-accent(t); }
+                                edited(t) => { if (t.character-count == 7) { Etat.saisir-accent(t); } }
+                            }
+                            Bouton {
+                                texte: Etat.pipette-active ? @tr("Clique n'importe où… (Échap)") : @tr("Pipette");
+                                icone: Icones.pipette;
+                                clic => { Etat.pipette("accent"); }
+                            }
+                            if Etat.pipette-active: Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 8px;
+                                background: Etat.pipette-couleur;
+                                border-width: 1px;
+                                border-color: Cryo.bord;
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Text {
+                            text: @tr("La pipette prend la couleur sous la souris, même en dehors de Cryo.");
+                            color: Cryo.texte3;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+
+            Carte {
+                marge: 20px;
+                espace: 12px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 4px;
+                        Text { text: @tr("CSS personnalisé"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                        Text {
+                            text: @tr("Change les couleurs, arrondis et police de la fenêtre, comme userChrome.css dans Zen. Fichier : ") + Etat.css-chemin;
+                            color: Cryo.texte2;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Bouton { texte: @tr("Exemple"); clic => { Etat.css-exemple(); } }
+                            Bouton { texte: @tr("Ouvrir le fichier"); icone: Icones.dossier; clic => { Etat.css-ouvrir(); } }
+                            Bouton { texte: @tr("Effacer"); discret: true; clic => { Etat.css-effacer(); } }
+                            Bouton { texte: @tr("Appliquer"); principal: true; clic => { Etat.css-appliquer(css.text); } }
+                        }
+                    }
+                }
+                css := EditeurCss { height: 220px; }
+                if Etat.css-erreurs != "": Text {
+                    text: Etat.css-erreurs;
+                    color: Cryo.alerte;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+
+                Carte {
+                    horizontal-stretch: 1;
+                    marge: 20px;
+                    espace: 4px;
+                    Text { text: @tr("Démarrage et service"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                    Rectangle { height: 6px; }
+                    LigneReglage {
+                        titre: @tr("Démarrer avec Windows");
+                        detail: @tr("Tâche planifiée en administrateur : une seule autorisation, une fois.");
+                        Interrupteur { active: Etat.demarrage-auto; y: (parent.height - self.height) / 2; bascule => { Etat.basculer-demarrage(); } }
+                    }
+                    LigneReglage {
+                        titre: @tr("Toujours ouvrir en administrateur");
+                        detail: Etat.admin
+                            ? @tr("Sans demande à chaque lancement. Actif maintenant.")
+                            : @tr("Sans demande à chaque lancement (températures CPU).");
+                        Interrupteur { active: Etat.admin-auto; y: (parent.height - self.height) / 2; bascule => { Etat.basculer-admin(); } }
+                    }
+                    LigneReglage {
+                        titre: @tr("Mises à jour automatiques");
+                        detail: @tr("Vérifie au démarrage et installe sans rien demander.");
+                        Interrupteur { active: Etat.maj-auto; y: (parent.height - self.height) / 2; bascule => { Etat.basculer-maj(); } }
+                    }
+                    LigneReglage {
+                        titre: @tr("Prévenir en cas de conflit");
+                        detail: @tr("Si TRCC, Vitral ou un autre logiciel prend l'écran.");
+                        Interrupteur { active: Etat.alerte-conflit; y: (parent.height - self.height) / 2; bascule => { Etat.basculer-alerte(); } }
+                    }
+                }
+
+                Carte {
+                    horizontal-stretch: 1;
+                    marge: 20px;
+                    espace: 10px;
+                    Text { text: @tr("Écran"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                    LigneReglage {
+                        titre: @tr("Images par seconde (fond animé)");
+                        detail: @tr("Max : aussi vite que possible.");
+                        VerticalLayout {
+                            alignment: center;
+                            Segments {
+                                choix: ["8", "12", "20", "30", "Max"];
+                                courant: Etat.ips-anime == 0 ? 4 : Etat.ips-anime >= 30 ? 3 : Etat.ips-anime >= 20 ? 2 : Etat.ips-anime >= 12 ? 1 : 0;
+                                largeur-bouton: 44px;
+                                choisi(i) => { Etat.regler-ips(i == 0 ? 8 : i == 1 ? 12 : i == 2 ? 20 : i == 3 ? 30 : 0, Etat.ips-fixe); }
+                            }
+                        }
+                    }
+                    LigneReglage {
+                        titre: @tr("Images par seconde (fond fixe)");
+                        detail: @tr("Plus haut pour des valeurs rapides.");
+                        VerticalLayout {
+                            alignment: center;
+                            Segments {
+                                choix: ["2", "4", "8", "15", "Max"];
+                                courant: Etat.ips-fixe == 0 ? 4 : Etat.ips-fixe >= 15 ? 3 : Etat.ips-fixe >= 8 ? 2 : Etat.ips-fixe >= 4 ? 1 : 0;
+                                largeur-bouton: 44px;
+                                choisi(i) => { Etat.regler-ips(Etat.ips-anime, i == 0 ? 2 : i == 1 ? 4 : i == 2 ? 8 : i == 3 ? 15 : 0); }
+                            }
+                        }
+                    }
+                    // Rythme de lecture des capteurs : curseur + champ + boutons
+                    VerticalLayout {
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: @tr("Lecture des capteurs"); color: Cryo.texte; font-size: 14px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                            Bouton { texte: "−"; clic => { Etat.regler-periode(max(100, Etat.periode-capteurs - 100)); } }
+                            champ-periode := LineEdit {
+                                width: 76px;
+                                horizontal-alignment: center;
+                                text: (Etat.periode-capteurs / 1000) + " s";
+                                accepted(t) => {
+                                    // Accepte « 0,5 », « 0.5 », « 0.5 s »
+                                    Etat.saisir-periode(t);
+                                }
+                            }
+                            Bouton { texte: "+"; clic => { Etat.regler-periode(min(10000, Etat.periode-capteurs + 100)); } }
+                        }
+                        Glissiere {
+                            minimum: 100;
+                            maximum: 5000;
+                            valeur: Etat.periode-capteurs;
+                            change(v) => { Etat.regler-periode(Math.round(v / 100) * 100); }
+                        }
+                        Text {
+                            text: Etat.periode-capteurs < 500
+                                ? @tr("Très rapide : courbes fluides, mais Cryo et l'auxiliaire des capteurs utilisent plus de processeur.")
+                                : Etat.periode-capteurs < 1000
+                                ? @tr("Rapide : plus fluide, un peu plus de processeur.")
+                                : @tr("Normal : léger pour le processeur.");
+                            color: Etat.periode-capteurs < 500 ? Cryo.alerte : Cryo.texte3;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+
+                Carte {
+                    horizontal-stretch: 1;
+                    marge: 20px;
+                    espace: 10px;
+                    Text { text: @tr("Capteurs"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                    Text { text: Etat.info-capteurs; color: Cryo.texte2; font-size: 13px; wrap: word-wrap; }
+                    if !Etat.admin: Bouton {
+                        texte: @tr("Relancer en administrateur (températures CPU, ventilateurs)");
+                        icone: Icones.bouclier;
+                        clic => { Etat.relancer-admin(); }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+
+            }
+
+            // Connexions : services extérieurs affichés sur l'écran
+            Carte {
+                horizontal-stretch: 1;
+                marge: 20px;
+                espace: 10px;
+                Text { text: @tr("Connexions"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                LigneReglage {
+                    titre: @tr("Vocal Discord");
+                    detail: Etat.discord-actif ? Etat.discord-etat
+                        : @tr("Montre sur l'écran qui est avec toi en vocal, et qui parle. Passe par StreamKit, l'overlay de Discord.");
+                    Interrupteur { active: Etat.discord-actif; y: (parent.height - self.height) / 2; bascule => { Etat.basculer-discord(); } }
+                }
+                if Etat.discord-actif: HorizontalLayout {
+                    spacing: 8px;
+                    Pastille { taille: 12px; couleur: Etat.discord-connecte ? #23a55a : #80848e; choisie: false; y: (parent.height - self.height) / 2; }
+                    Text { text: Etat.discord-connecte ? @tr("Connecté") : @tr("En attente"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+                    Bouton { texte: @tr("Oublier l'autorisation"); discret: true; clic => { Etat.oublier-discord(); } }
+                }
+                LigneReglage {
+                    titre: @tr("Musique et vidéo en cours");
+                    detail: @tr("Toujours actif : lu dans les contrôles média de Windows (Spotify, Deezer, YouTube…), sans compte.");
+                }
+            }
+
+            Carte {
+                horizontal-stretch: 1;
+                marge: 20px;
+                espace: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Icone { chemin: Icones.ecran; taille: 18px; couleur: Cryo.accent; y: (parent.height - self.height) / 2; }
+                    Text { text: @tr("Écrans compatibles"); color: Cryo.texte; font-size: 16px; font-weight: 700; vertical-alignment: center; }
+                }
+                Text {
+                    text: @tr("Pour vérifier le tien : Gestionnaire de périphériques › ton écran › Propriétés › Détails › « ID du matériel » (VID_xxxx&PID_xxxx).");
+                    color: Cryo.texte2;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                for e in Etat.ecrans-compatibles: HorizontalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        width: 86px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 6px;
+                        background: e.pris-en-charge ? #3ad29f33 : #ffffff10;
+                        Text { text: e.etat; color: e.pris-en-charge ? #6fe3b8 : Cryo.texte3; font-size: 11px; font-weight: 700; }
+                    }
+                    Text { text: e.nom; color: e.pris-en-charge ? Cryo.texte : Cryo.texte2; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                    Text { text: e.ids; color: Cryo.texte3; font-size: 12px; vertical-alignment: center; }
+                }
+            }
+
+            if Etat.don-configure: Carte {
+                horizontal-stretch: 1;
+                marge: 20px;
+                espace: 10px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Icone { chemin: Icones.coeur; couleur: #ff5c8a; y: (parent.height - self.height) / 2; }
+                    Text { text: @tr("Soutenir Cryo"); color: Cryo.texte; font-size: 16px; font-weight: 700; vertical-alignment: center; }
+                }
+                Text {
+                    text: @tr("Cryo est gratuit et libre. Un don, même petit, aide à acheter d'autres écrans AIO pour les rendre compatibles. Rien n'est débloqué en échange : c'est juste un merci.");
+                    color: Cryo.texte2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if Etat.don-kofi != "": Bouton { texte: @tr("Ko-fi"); icone: Icones.coeur; principal: true; clic => { Etat.ouvrir-lien(Etat.don-kofi); } }
+                    if Etat.don-github != "": Bouton { texte: @tr("GitHub Sponsors"); clic => { Etat.ouvrir-lien(Etat.don-github); } }
+                    if Etat.don-paypal != "": Bouton { texte: @tr("PayPal"); clic => { Etat.ouvrir-lien(Etat.don-paypal); } }
+                }
+                if Etat.don-litecoin != "": HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: "Litecoin :"; color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                    Text { text: Etat.don-litecoin; color: Cryo.texte; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                    Bouton { texte: @tr("Copier l'adresse"); icone: Icones.copier; discret: true; clic => { Etat.copier-litecoin(); } }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+
+                Carte {
+                    horizontal-stretch: 1;
+                    marge: 20px;
+                    espace: 10px;
+                    Text { text: @tr("Langue"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                    Segments {
+                        choix: ["Français", "English"];
+                        courant: Etat.langue == "en" ? 1 : 0;
+                        largeur-bouton: 100px;
+                        choisi(i) => { Etat.choisir-langue(i == 1 ? "en" : "fr"); }
+                    }
+                    if Etat.langue == "en": Text {
+                        text: "English translation is coming with the installer. The interface stays in French for now.";
+                        color: Cryo.texte3;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                Carte {
+                    horizontal-stretch: 1;
+                    marge: 20px;
+                    espace: 10px;
+                    Text { text: @tr("À propos"); color: Cryo.texte; font-size: 16px; font-weight: 700; }
+                    Text { text: "Cryo " + Etat.version + " · GPL-3.0-or-later"; color: Cryo.texte2; font-size: 13px; }
+                    Text { text: Etat.info-rendu; color: Cryo.texte3; font-size: 12px; wrap: word-wrap; }
+                    if Etat.don-merci != "": Text { text: @tr("Merci à ") + Etat.don-merci + " ♥"; color: Cryo.texte2; font-size: 12px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Bouton { texte: @tr("Dossier de Cryo"); icone: Icones.dossier; clic => { Etat.ouvrir-dossier-cryo(); } }
+                        Bouton { texte: @tr("Journal"); clic => { Etat.ouvrir-journal(); } }
+                        Bouton { texte: @tr("Quitter Cryo"); discret: true; clic => { Etat.quitter(); } }
+                    }
+                }
+            }
+        }
+    }
+}

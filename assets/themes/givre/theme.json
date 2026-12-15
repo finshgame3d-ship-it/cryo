@@ -1,0 +1,35 @@
+{
+  "nom": "Givre",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": { "type": "degrade", "haut": "#16324f", "bas": "#05070c" },
+  "calques": [
+    { "nom": "Panneau CPU", "x": 10, "y": 10, "type": "rectangle",
+      "largeur": 145, "hauteur": 150, "couleur": "#ffffff14", "rayon": 16 },
+    { "nom": "Panneau GPU", "x": 165, "y": 10, "type": "rectangle",
+      "largeur": 145, "hauteur": 150, "couleur": "#ffffff14", "rayon": 16 },
+    { "nom": "Panneau bas", "x": 10, "y": 170, "type": "rectangle",
+      "largeur": 300, "hauteur": 60, "couleur": "#ffffff14", "rayon": 16 },
+
+    { "nom": "CPU", "x": 82.5, "y": 85, "type": "capteur", "capteur": "cpu.temperature",
+      "style": "anneau", "rayon": 52, "epaisseur": 10, "min": 20, "max": 100,
+      "suffixe": "°", "libelle": "CPU", "couleur": "#7fd8ff",
+      "seuils": [ { "a_partir_de": 70, "couleur": "#ffb020" }, { "a_partir_de": 85, "couleur": "#ff4d4d" } ],
+      "texte": { "taille": 30 } },
+    { "nom": "GPU", "x": 237.5, "y": 85, "type": "capteur", "capteur": "gpu.temperature",
+      "style": "anneau", "rayon": 52, "epaisseur": 10, "min": 20, "max": 100,
+      "suffixe": "°", "libelle": "GPU", "couleur": "#a98bff",
+      "seuils": [ { "a_partir_de": 70, "couleur": "#ffb020" }, { "a_partir_de": 85, "couleur": "#ff4d4d" } ],
+      "texte": { "taille": 30 } },
+
+    { "nom": "RAM", "x": 24, "y": 206, "type": "capteur", "capteur": "ram.pourcentage",
+      "style": "barre", "largeur": 150, "hauteur": 8, "suffixe": " %", "libelle": "RAM",
+      "couleur": "#7fd8ff", "texte": { "taille": 12, "police": "normale" } },
+
+    { "nom": "Heure", "x": 296, "y": 176, "type": "horloge", "format": "HH:mm",
+      "taille": 30, "alignement": "droite" },
+    { "nom": "Date", "x": 296, "y": 210, "type": "horloge", "format": "ddd d MMMM",
+      "taille": 12, "police": "normale", "couleur": "#c8d2e0", "alignement": "droite" }
+  ]
+}

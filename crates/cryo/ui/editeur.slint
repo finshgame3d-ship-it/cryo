@@ -1,0 +1,590 @@
+import { LineEdit, ComboBox, ScrollView, TextEdit } from "std-widgets.slint";
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, TitrePage } from "style.slint";
+import { Etat, Propriete } from "etat.slint";
+import { SelecteurCouleur } from "selecteur.slint";
+
+component ChampTexte inherits LineEdit {
+    in property <string> valeur;
+    // Resynchronise le champ quand la valeur change ailleurs (glisser sur le canevas…)
+    changed valeur => { if (!self.has-focus) { self.text = valeur; } }
+    init => { self.text = valeur; }
+    font-size: 13px;
+    min-height: 34px;
+}
+
+component TexteLong inherits TextEdit {
+    in property <string> valeur;
+    changed valeur => { if (!self.has-focus) { self.text = valeur; } }
+    init => { self.text = valeur; }
+    font-size: 13px;
+}
+
+component LigneCouleur inherits HorizontalLayout {
+    in property <Propriete> p;
+    spacing: 8px;
+    alignment: stretch;
+    Rectangle {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: Cryo.bord;
+        // damier sous la couleur pour voir la transparence
+        background: @linear-gradient(45deg, #9aa3ad 0%, #cfd6dd 100%);
+        Rectangle { border-radius: 7px; background: p.couleur; }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { popup.show(); }
+        }
+        popup := PopupWindow {
+            x: -200px;
+            y: 40px;
+            width: 260px;
+            close-policy: close-on-click-outside;
+            Rectangle {
+                background: Cryo.clair ? #f8fafc : #1b2130;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Cryo.bord;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: #00000080;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 12px;
+                    SelecteurCouleur {
+                        depart: p.couleur;
+                        avec-opacite: true;
+                        valide(c) => { Etat.ed-modifier-couleur(p.cle, c); }
+                    }
+                    Bouton {
+                        texte: @tr("Pipette");
+                        icone: Icones.pipette;
+                        clic => { popup.close(); Etat.pipette("prop:" + p.cle); }
+                    }
+                }
+            }
+        }
+    }
+    ChampTexte {
+        horizontal-stretch: 1;
+        valeur: p.valeur;
+        accepted(t) => { Etat.ed-modifier(p.cle, t); }
+        edited(t) => { if (t.character-count == 7 || t.character-count == 9) { Etat.ed-modifier(p.cle, t); } }
+    }
+}
+
+component LignePropriete inherits VerticalLayout {
+    in property <Propriete> p;
+    spacing: 6px;
+    if p.genre == "titre": Text {
+        text: p.libelle;
+        color: Cryo.texte;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    if p.genre != "titre": Text {
+        text: p.libelle;
+        color: Cryo.texte2;
+        font-size: 12px;
+    }
+    if p.genre == "texte-long": TexteLong {
+        valeur: p.valeur;
+        height: 96px;
+        edited(t) => { Etat.ed-modifier(p.cle, t); }
+    }
+    if p.genre == "nombre" || p.genre == "texte": ChampTexte {
+        valeur: p.valeur;
+        input-type: p.genre == "nombre" ? InputType.decimal : InputType.text;
+        edited(t) => { Etat.ed-modifier(p.cle, t); }
+    }
+    if p.genre == "couleur": LigneCouleur { p: p; }
+    if p.genre == "choix": ComboBox {
+        model: p.choix;
+        current-index: p.indice;
+        selected(v) => { Etat.ed-modifier(p.cle, v); }
+    }
+    if p.genre == "fichier": HorizontalLayout {
+        spacing: 8px;
+        Text {
+            text: p.valeur == "" ? @tr("aucun") : p.valeur;
+            color: Cryo.texte;
+            font-size: 13px;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        Bouton { texte: @tr("Choisir…"); clic => { Etat.ed-choisir-fichier(p.cle); } }
+    }
+}
+
+
+component CarteAjout inherits Rectangle {
+    in property <string> nom;
+    in property <string> detail;
+    in property <string> icone;
+    callback clic;
+    height: 86px;
+    border-radius: Cryo.rayon-petit;
+    background: z.has-hover ? Cryo.actif : (Cryo.clair ? #0f1e320a : #ffffff08);
+    border-width: 1px;
+    border-color: z.has-hover ? Cryo.accent.with-alpha(0.5) : Cryo.bord;
+    VerticalLayout {
+        padding: 10px;
+        spacing: 4px;
+        HorizontalLayout {
+            spacing: 8px;
+            Icone { chemin: icone; taille: 16px; couleur: Cryo.accent; }
+            Text { text: nom; color: Cryo.texte; font-size: 13px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+        }
+        Text { text: detail; color: Cryo.texte2; font-size: 11px; wrap: word-wrap; vertical-stretch: 1; }
+    }
+    z := TouchArea { mouse-cursor: pointer; clicked => { root.clic(); } }
+}
+
+export component PageEditeur inherits FocusScope {
+    // Raccourcis valables partout dans l'éditeur (sauf pendant une saisie de texte)
+    key-pressed(e) => {
+        // Ctrl + ↑/↓ (ou Alt + Z/W/S) : calque précédent / suivant dans la liste
+        if (e.modifiers.control && e.text == Key.UpArrow) { Etat.ed-calque-voisin(1); return accept; }
+        if (e.modifiers.control && e.text == Key.DownArrow) { Etat.ed-calque-voisin(-1); return accept; }
+        if (e.modifiers.alt && (e.text == "z" || e.text == "Z" || e.text == "w" || e.text == "W")) { Etat.ed-calque-voisin(1); return accept; }
+        if (e.modifiers.alt && (e.text == "s" || e.text == "S")) { Etat.ed-calque-voisin(-1); return accept; }
+        // Flèches, ZQSD (AZERTY) ou WASD (QWERTY) : déplacer (Maj = 10 px)
+        if (!e.modifiers.control && !e.modifiers.alt) {
+            if (e.text == Key.LeftArrow || e.text == "q" || e.text == "Q" || e.text == "a" || e.text == "A") {
+                Etat.ed-deplacer-clavier(e.modifiers.shift ? -10 : -1, 0); return accept;
+            }
+            if (e.text == Key.RightArrow || e.text == "d" || e.text == "D") {
+                Etat.ed-deplacer-clavier(e.modifiers.shift ? 10 : 1, 0); return accept;
+            }
+            if (e.text == Key.UpArrow || e.text == "z" || e.text == "Z" || e.text == "w" || e.text == "W") {
+                Etat.ed-deplacer-clavier(0, e.modifiers.shift ? -10 : -1); return accept;
+            }
+            if (e.text == Key.DownArrow || e.text == "s" || e.text == "S") {
+                Etat.ed-deplacer-clavier(0, e.modifiers.shift ? 10 : 1); return accept;
+            }
+        }
+        if (e.text == Key.Delete || e.text == Key.Backspace) { Etat.ed-supprimer(); return accept; }
+        if (e.modifiers.control && (e.text == "z" || e.text == "Z")) { Etat.ed-annuler(); return accept; }
+        if (e.modifiers.control && (e.text == "y" || e.text == "Y")) { Etat.ed-retablir(); return accept; }
+        if (e.modifiers.control && (e.text == "s" || e.text == "S")) { Etat.ed-enregistrer(); return accept; }
+        if (e.modifiers.control && (e.text == "d" || e.text == "D")) { Etat.ed-dupliquer(); return accept; }
+        if (e.modifiers.control && (e.text == "g" || e.text == "G")) {
+            if (e.modifiers.shift) { Etat.ed-degrouper(); } else { Etat.ed-grouper(); }
+            return accept;
+        }
+        reject
+    }
+  VerticalLayout {
+    spacing: 12px;
+
+    // Barre du haut
+    HorizontalLayout {
+        spacing: 10px;
+        TitrePage { nom: @tr("éditeur"); }
+        nom := LineEdit {
+            width: 240px;
+            font-size: 14px;
+            text: Etat.ed-nom;
+            placeholder-text: @tr("Nom du thème");
+            accepted(t) => { Etat.ed-renommer(t); }
+            edited(t) => { Etat.ed-renommer(t); }
+        }
+        if Etat.ed-modifie: Rectangle {
+            border-radius: 6px;
+            background: Cryo.alerte.with-alpha(0.15);
+            width: modif.preferred-width + 16px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            modif := Text { text: @tr("Modifié"); color: Cryo.alerte; font-size: 12px; font-weight: 600; }
+        }
+        if Etat.ed-est-actif: Rectangle {
+            border-radius: 6px;
+            background: Cryo.actif;
+            width: actif-t.preferred-width + 16px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            actif-t := Text { text: @tr("Sur l'écran"); color: Cryo.accent; font-size: 12px; font-weight: 600; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Bouton { icone: Icones.annuler; actif: Etat.ed-peut-annuler; clic => { Etat.ed-annuler(); } }
+        Bouton { icone: Icones.retablir; actif: Etat.ed-peut-retablir; clic => { Etat.ed-retablir(); } }
+        Bouton { texte: @tr("Enregistrer"); icone: Icones.enregistrer; actif: Etat.ed-modifie; clic => { Etat.ed-enregistrer(); } }
+        Bouton {
+            texte: Etat.ed-est-actif ? @tr("Enregistrer et afficher") : @tr("Afficher sur l'écran");
+            principal: true;
+            clic => { Etat.ed-appliquer(); }
+        }
+    }
+
+    // Outils
+    Rectangle {
+        border-radius: 12px;
+        background: Cryo.carte;
+        border-width: 1px;
+        border-color: Cryo.bord;
+        HorizontalLayout {
+            padding: 5px;
+            spacing: 2px;
+            Bouton {
+                texte: @tr("Ajouter un élément");
+                icone: Icones.plus;
+                principal: true;
+                clic => { galerie.show(); }
+            }
+            galerie := PopupWindow {
+                x: 0;
+                y: 48px;
+                width: 760px;
+                close-policy: close-on-click-outside;
+                Rectangle {
+                    background: Cryo.clair ? #f8fafc : #141922;
+                    border-radius: Cryo.rayon;
+                    border-width: 1px;
+                    border-color: Cryo.bord;
+                    drop-shadow-blur: 24px;
+                    drop-shadow-color: #00000090;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        Text { text: @tr("Heure et texte"); color: Cryo.texte2; font-size: 12px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            CarteAjout { nom: @tr("Heure"); detail: @tr("L'heure qui tourne, ex. 14:30"); icone: Icones.horloge; clic => { galerie.close(); Etat.ed-ajouter("heure"); } }
+                            CarteAjout { nom: @tr("Date"); detail: @tr("Le jour, ex. sam. 12 décembre"); icone: Icones.horloge; clic => { galerie.close(); Etat.ed-ajouter("date"); } }
+                            CarteAjout { nom: @tr("Horloge pixel"); detail: @tr("Grosse heure en blocs, façon écran LED"); icone: Icones.horloge; clic => { galerie.close(); Etat.ed-ajouter("pixel"); } }
+                            CarteAjout { nom: @tr("Texte"); detail: @tr("Un texte libre, que tu écris"); icone: Icones.texte; clic => { galerie.close(); Etat.ed-ajouter("texte"); } }
+                            CarteAjout { nom: @tr("Texte terminal"); detail: @tr("Lignes avec valeurs en direct, style console"); icone: Icones.texte; clic => { galerie.close(); Etat.ed-ajouter("terminal"); } }
+                        }
+                        Text { text: @tr("Capteurs (températures, charge, ventilateurs…)"); color: Cryo.texte2; font-size: 12px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            CarteAjout { nom: @tr("Jauge ronde"); detail: @tr("Un cercle qui se remplit, ex. température CPU"); icone: Icones.anneau; clic => { galerie.close(); Etat.ed-ajouter("anneau"); } }
+                            CarteAjout { nom: @tr("Jauge en barre"); detail: @tr("Une barre horizontale, ex. RAM utilisée"); icone: Icones.barre; clic => { galerie.close(); Etat.ed-ajouter("barre"); } }
+                            CarteAjout { nom: @tr("Jauge verticale"); detail: @tr("Une colonne qui monte et descend"); icone: Icones.barre; clic => { galerie.close(); Etat.ed-ajouter("colonne"); } }
+                            CarteAjout { nom: @tr("Valeur seule"); detail: @tr("Juste le chiffre, ex. 46°"); icone: Icones.capteur; clic => { galerie.close(); Etat.ed-ajouter("valeur"); } }
+                            CarteAjout { nom: @tr("Cœurs du CPU"); detail: @tr("Une colonne par cœur, façon spectre audio"); icone: Icones.capteur; clic => { galerie.close(); Etat.ed-ajouter("coeurs"); } }
+                        }
+                        Text { text: @tr("Décor et connexions"); color: Cryo.texte2; font-size: 12px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            CarteAjout { nom: @tr("Cadre"); detail: @tr("Rectangle translucide derrière d'autres éléments"); icone: Icones.panneau; clic => { galerie.close(); Etat.ed-ajouter("panneau"); } }
+                            CarteAjout { nom: @tr("Image"); detail: @tr("Un PNG (logo, icône…) à poser sur l'écran"); icone: Icones.image; clic => { galerie.close(); Etat.ed-ajouter("image"); } }
+                            CarteAjout { nom: @tr("Musique en cours"); detail: @tr("Titre, artiste et avancement (Spotify, Deezer, navigateur…)"); icone: Icones.lecture; clic => { galerie.close(); Etat.ed-ajouter("musique"); } }
+                            CarteAjout { nom: @tr("Vocal Discord"); detail: @tr("Avatars du salon vocal, anneau vert quand on parle"); icone: Icones.capteur; clic => { galerie.close(); Etat.ed-ajouter("vocal"); } }
+                            CarteAjout { nom: @tr("Vidéo en cours"); detail: @tr("Titre, chaîne et avancement (YouTube, Netflix, VLC…)"); icone: Icones.lecture; clic => { galerie.close(); Etat.ed-ajouter("video"); } }
+                        }
+                    }
+                }
+            }
+            Rectangle { width: 8px; }
+            Text {
+                text: Etat.ed-multi > 1
+                    ? @tr("Ctrl+G pour grouper · Ctrl+Maj+G pour dégrouper · Suppr pour effacer")
+                    : @tr("Ctrl+clic : plusieurs · ZQSD/WASD ou flèches : déplacer · Ctrl+↑↓ : calque voisin");
+                color: Cryo.texte3;
+                font-size: 12px;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            Bouton {
+                texte: @tr("Aimant");
+                icone: Icones.aimant;
+                principal: Etat.ed-aimant;
+                discret: !Etat.ed-aimant;
+                clic => { Etat.ed-basculer-aimant(); }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        vertical-stretch: 1;
+
+        // Calques
+        Carte {
+            width: 236px;
+            marge: 12px;
+            espace: 4px;
+            HorizontalLayout {
+                Titre { text: @tr("Calques"); vertical-alignment: center; horizontal-stretch: 1; }
+                Bouton { icone: Icones.haut; discret: true; actif: Etat.ed-selection >= 0; clic => { Etat.ed-monter(); } }
+                Bouton { icone: Icones.bas; discret: true; actif: Etat.ed-selection >= 0; clic => { Etat.ed-descendre(); } }
+                Bouton { icone: Icones.copier; discret: true; actif: Etat.ed-selection >= 0; clic => { Etat.ed-dupliquer(); } }
+                Bouton { icone: Icones.corbeille; discret: true; actif: Etat.ed-selection >= 0; clic => { Etat.ed-supprimer(); } }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 2px;
+                    alignment: start;
+                    // Le premier de la liste est dessiné par-dessus les autres
+                    for c[i] in Etat.ed-calques: Rectangle {
+                        height: 38px;
+                        border-radius: 8px;
+                        background: c.choisi ? Cryo.actif : (zc.has-hover ? Cryo.carte-survol : transparent);
+                        zc := TouchArea {
+                            mouse-cursor: pointer;
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                    root.focus();
+                                    Etat.ed-choisir(i, e.modifiers.control || e.modifiers.shift);
+                                }
+                            }
+                            // Glisser sur la liste : sélectionne toutes les lignes survolées
+                            moved => {
+                                if (self.pressed) {
+                                    Etat.ed-choisir-plage(i, i + floor(self.mouse-y / 40px));
+                                }
+                            }
+                        }
+                        // Repère de groupe : un trait de la même couleur pour tous les membres
+                        if c.groupe > 0: Rectangle {
+                            x: 1px;
+                            y: 8px;
+                            width: 3px;
+                            height: parent.height - 16px;
+                            border-radius: 2px;
+                            background: hsv(mod(c.groupe * 67, 360), 0.55, 0.95);
+                        }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 4px;
+                            spacing: 9px;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 6px;
+                                background: Cryo.clair ? #0f1e320f : #ffffff14;
+                                Icone { chemin: c.icone; taille: 14px; couleur: Cryo.accent; }
+                            }
+                            Text {
+                                text: c.nom;
+                                color: c.visible ? Cryo.texte : Cryo.texte3;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                            }
+                            Rectangle {
+                                width: 30px;
+                                Icone {
+                                    chemin: c.visible ? Icones.oeil : Icones.oeil-barre;
+                                    taille: 16px;
+                                    couleur: c.visible ? Cryo.texte2 : Cryo.texte3;
+                                }
+                                TouchArea { mouse-cursor: pointer; clicked => { Etat.ed-basculer-visible(i); } }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        height: 40px;
+                        border-radius: 8px;
+                        background: Etat.ed-selection == -1 ? Cryo.actif : (zf.has-hover ? Cryo.carte-survol : transparent);
+                        zf := TouchArea { mouse-cursor: pointer; clicked => { root.focus(); Etat.ed-choisir(-1, false); } }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            spacing: 9px;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 6px;
+                                background: Cryo.clair ? #0f1e320f : #ffffff14;
+                                Icone { chemin: Icones.fond; taille: 14px; couleur: Cryo.accent; }
+                            }
+                            Text { text: @tr("Fond"); color: Cryo.texte; font-size: 13px; vertical-alignment: center; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Canevas
+        canevas := Rectangle {
+            horizontal-stretch: 1;
+            border-radius: Cryo.rayon;
+            background: Cryo.clair ? #0f1e320a : #00000038;
+            border-width: 1px;
+            border-color: Cryo.bord;
+            property <length> lt: Etat.ed-portrait ? 240px : 320px;
+            property <length> ht: Etat.ed-portrait ? 320px : 240px;
+            property <float> echelle: clamp(min((self.width - 60px) / lt, (self.height - 90px) / ht), 0.5, 3);
+            property <length> ox: (self.width - lt * echelle) / 2;
+            property <length> oy: (self.height - 30px - ht * echelle) / 2;
+
+            ecran := Rectangle {
+                x: ox;
+                y: oy;
+                width: lt * echelle;
+                height: ht * echelle;
+                border-radius: 4px;
+                clip: true;
+                background: #05070c;
+                drop-shadow-blur: 30px;
+                drop-shadow-offset-y: 12px;
+                drop-shadow-color: Cryo.ombre;
+                Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: Etat.ed-apercu;
+                    image-fit: fill;
+                    image-rendering: smooth;
+                }
+            }
+            Rectangle {
+                x: ox - 1px;
+                y: oy - 1px;
+                width: lt * echelle + 2px;
+                height: ht * echelle + 2px;
+                border-radius: 5px;
+                border-width: 1px;
+                border-color: #ffffff1f;
+            }
+                TouchArea {
+                    mouse-cursor: self.pressed ? move : default;
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                            root.focus();
+                            Etat.ed-appuyer((self.mouse-x - ox) / echelle / 1px, (self.mouse-y - oy) / echelle / 1px,
+                                            e.modifiers.control || e.modifiers.shift);
+                        }
+                        if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+                            Etat.ed-relacher();
+                        }
+                    }
+                    moved => {
+                        if (self.pressed) {
+                            Etat.ed-glisser((self.mouse-x - self.pressed-x) / echelle / 1px, (self.mouse-y - self.pressed-y) / echelle / 1px);
+                        }
+                    }
+                }
+            // Repères d'aimantation
+            for g in Etat.ed-guides: Rectangle {
+                x: g.vertical ? ox + g.pos * echelle * 1px : ox;
+                y: g.vertical ? oy : oy + g.pos * echelle * 1px;
+                width: g.vertical ? 1px : lt * echelle;
+                height: g.vertical ? ht * echelle : 1px;
+                background: #ff4fd8;
+            }
+            // Cadre de sélection à la souris
+            if Etat.ed-lasso.visible: Rectangle {
+                x: ox + Etat.ed-lasso.x * echelle * 1px;
+                y: oy + Etat.ed-lasso.y * echelle * 1px;
+                width: Etat.ed-lasso.l * echelle * 1px;
+                height: Etat.ed-lasso.h * echelle * 1px;
+                background: Cryo.accent.with-alpha(0.12);
+                border-width: 1px;
+                border-color: Cryo.accent;
+            }
+            // Cadre de sélection et poignées de redimensionnement
+            if Etat.ed-boite.visible: Rectangle {
+                x: ox + Etat.ed-boite.x * echelle * 1px - 4px;
+                y: oy + Etat.ed-boite.y * echelle * 1px - 4px;
+                width: Etat.ed-boite.l * echelle * 1px + 8px;
+                height: Etat.ed-boite.h * echelle * 1px + 8px;
+                border-width: 1.5px;
+                border-color: Cryo.accent;
+                border-radius: 4px;
+                Rectangle {
+                    x: 0;
+                    y: -24px;
+                    height: 20px;
+                    width: etiquette.preferred-width + 12px;
+                    border-radius: 4px;
+                    background: Cryo.accent;
+                    etiquette := Text { text: Etat.ed-titre-selection; color: Cryo.accent-sur; font-size: 11px; font-weight: 700; }
+                }
+                for coin in [0, 1, 2, 3]: Rectangle {
+                    x: (coin == 1 || coin == 3) ? parent.width - 6px : -6px;
+                    y: (coin == 2 || coin == 3) ? parent.height - 6px : -6px;
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 3px;
+                    background: #ffffff;
+                    border-width: 1.5px;
+                    border-color: Cryo.accent;
+                    property <length> depart-x;
+                    property <length> depart-y;
+                    property <bool> garde;
+                    TouchArea {
+                        mouse-cursor: (coin == 0 || coin == 3) ? nwse-resize : nesw-resize;
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                parent.depart-x = self.absolute-position.x + self.mouse-x;
+                                parent.depart-y = self.absolute-position.y + self.mouse-y;
+                                parent.garde = e.modifiers.shift;
+                                root.focus();
+                                Etat.ed-redim-debut(coin);
+                            }
+                            if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+                                Etat.ed-redim-fin();
+                            }
+                        }
+                        moved => {
+                            if (self.pressed) {
+                                Etat.ed-redim((self.absolute-position.x + self.mouse-x - parent.depart-x) / echelle / 1px,
+                                              (self.absolute-position.y + self.mouse-y - parent.depart-y) / echelle / 1px,
+                                              parent.garde);
+                            }
+                        }
+                    }
+                }
+            }
+            Text {
+                x: 0;
+                y: parent.height - 30px;
+                width: parent.width;
+                height: 24px;
+                horizontal-alignment: center;
+                text: (Etat.ed-portrait ? "240×320" : "320×240") + " · " + @tr("glisser · coins = taille (Maj : proportions) · flèches · Ctrl+Z");
+                overflow: elide;
+                color: Cryo.texte3;
+                font-size: 12px;
+            }
+        }
+
+        // Propriétés
+        Carte {
+            width: 284px;
+            marge: 14px;
+            espace: 8px;
+            Titre { text: @tr("Propriétés"); }
+            Text { text: Etat.ed-titre-selection; color: Cryo.texte; font-size: 16px; font-weight: 700; overflow: elide; }
+            if Etat.ed-multi > 1: HorizontalLayout {
+                spacing: 6px;
+                Bouton { texte: Etat.ed-groupee ? @tr("Dégrouper") : @tr("Grouper"); principal: !Etat.ed-groupee; horizontal-stretch: 1;
+                         clic => { if (Etat.ed-groupee) { Etat.ed-degrouper(); } else { Etat.ed-grouper(); } } }
+                Bouton { icone: Icones.copier; clic => { Etat.ed-dupliquer(); } }
+                Bouton { icone: Icones.corbeille; clic => { Etat.ed-supprimer(); } }
+            }
+            if Etat.ed-selection >= 0: HorizontalLayout {
+                spacing: 2px;
+                for a in [
+                    { cle: "gauche", ic: Icones.al-gauche }, { cle: "centre-h", ic: Icones.al-centre-h },
+                    { cle: "droite", ic: Icones.al-droite }, { cle: "haut", ic: Icones.al-haut },
+                    { cle: "centre-v", ic: Icones.al-centre-v }, { cle: "bas", ic: Icones.al-bas },
+                    { cle: "centre", ic: Icones.al-centre }]: Rectangle {
+                    height: 34px;
+                    horizontal-stretch: 1;
+                    border-radius: 8px;
+                    background: za.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320a : #ffffff0a);
+                    Icone { chemin: a.ic; taille: 17px; couleur: Cryo.texte; }
+                    za := TouchArea { mouse-cursor: pointer; clicked => { Etat.ed-aligner(a.cle); } }
+                }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding-right: 10px;
+                    spacing: 12px;
+                    alignment: start;
+                    for p in Etat.ed-proprietes: LignePropriete { p: p; }
+                }
+            }
+        }
+    }
+}
+}

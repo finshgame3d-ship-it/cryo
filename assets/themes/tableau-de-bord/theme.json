@@ -1,0 +1,202 @@
+{
+  "nom": "Tableau de bord",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#0d1117"
+  },
+  "calques": [
+    {
+      "nom": "Panneau haut",
+      "x": 8,
+      "y": 8,
+      "type": "rectangle",
+      "largeur": 304,
+      "hauteur": 124,
+      "couleur": "#ffffff14",
+      "rayon": 14
+    },
+    {
+      "nom": "Panneau bas",
+      "x": 8,
+      "y": 140,
+      "type": "rectangle",
+      "largeur": 304,
+      "hauteur": 92,
+      "couleur": "#ffffff14",
+      "rayon": 14
+    },
+    {
+      "nom": "Temp CPU",
+      "x": 46,
+      "y": 72,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "anneau",
+      "rayon": 30,
+      "epaisseur": 7,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#7fd8ff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 19,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "Charge CPU",
+      "x": 122,
+      "y": 72,
+      "type": "capteur",
+      "capteur": "cpu.charge",
+      "style": "anneau",
+      "rayon": 30,
+      "epaisseur": 7,
+      "min": 0,
+      "max": 100,
+      "suffixe": "%",
+      "libelle": "CHARGE",
+      "couleur": "#5ee3b0",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 19,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "Temp GPU",
+      "x": 198,
+      "y": 72,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "anneau",
+      "rayon": 30,
+      "epaisseur": 7,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "GPU",
+      "couleur": "#a98bff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 19,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "Charge GPU",
+      "x": 274,
+      "y": 72,
+      "type": "capteur",
+      "capteur": "gpu.charge",
+      "style": "anneau",
+      "rayon": 30,
+      "epaisseur": 7,
+      "min": 0,
+      "max": 100,
+      "suffixe": "%",
+      "libelle": "CHARGE",
+      "couleur": "#ff7eb6",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 19,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "RAM",
+      "x": 22,
+      "y": 170,
+      "type": "capteur",
+      "capteur": "ram.pourcentage",
+      "style": "barre",
+      "largeur": 150,
+      "hauteur": 8,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "RAM",
+      "couleur": "#7fd8ff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 12,
+        "couleur": "#ffffff",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "Pompe",
+      "x": 22,
+      "y": 208,
+      "type": "capteur",
+      "capteur": "pompe",
+      "style": "barre",
+      "largeur": 150,
+      "hauteur": 8,
+      "min": 0,
+      "max": 3500,
+      "decimales": 0,
+      "suffixe": " tr/min",
+      "libelle": "POMPE",
+      "couleur": "#5ee3b0",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 12,
+        "couleur": "#ffffff",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "Heure",
+      "x": 298,
+      "y": 152,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 34,
+      "couleur": "#ffffff",
+      "alignement": "droite",
+      "police": "grasse"
+    },
+    {
+      "nom": "Date",
+      "x": 298,
+      "y": 196,
+      "type": "horloge",
+      "format": "ddd d MMMM",
+      "taille": 12,
+      "couleur": "#8a94a3",
+      "alignement": "droite",
+      "police": "normale"
+    }
+  ]
+}

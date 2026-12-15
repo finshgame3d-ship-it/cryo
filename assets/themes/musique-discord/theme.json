@@ -1,0 +1,173 @@
+{
+  "nom": "Musique · Statut Discord",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#1e1f22"
+  },
+  "calques": [
+    {
+      "nom": "Carte",
+      "x": 10,
+      "y": 30,
+      "type": "rectangle",
+      "largeur": 300,
+      "hauteur": 180,
+      "couleur": "#2b2d31",
+      "rayon": 10
+    },
+    {
+      "nom": "Écoute",
+      "x": 22,
+      "y": 42,
+      "type": "texte",
+      "texte": "ÉCOUTE {musique.appli}",
+      "taille": 11,
+      "couleur": "#b5bac1",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Pochette",
+      "x": 22,
+      "y": 64,
+      "type": "pochette",
+      "source": "musique.pochette",
+      "largeur": 92,
+      "hauteur": 92,
+      "rayon": 8
+    },
+    {
+      "nom": "Titre",
+      "x": 126,
+      "y": 66,
+      "type": "texte",
+      "texte": "{musique.titre:18}",
+      "taille": 15,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Artiste",
+      "x": 126,
+      "y": 90,
+      "type": "texte",
+      "texte": "par {musique.artiste:18}",
+      "taille": 12,
+      "couleur": "#dbdee1",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Album",
+      "x": 126,
+      "y": 110,
+      "type": "texte",
+      "texte": "sur {musique.album:18}",
+      "taille": 12,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Avancement",
+      "x": 126,
+      "y": 140,
+      "type": "capteur",
+      "capteur": "musique.progression",
+      "style": "barre",
+      "largeur": 172,
+      "hauteur": 4,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#f2f3f5",
+      "couleur_piste": "#4e5058",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Temps",
+      "x": 126,
+      "y": 150,
+      "type": "texte",
+      "texte": "{musique.temps}",
+      "taille": 10,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Durée",
+      "x": 298,
+      "y": 150,
+      "type": "texte",
+      "texte": "{musique.duree}",
+      "taille": 10,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Bouton",
+      "x": 22,
+      "y": 170,
+      "type": "rectangle",
+      "largeur": 276,
+      "hauteur": 30,
+      "couleur": "#4e5058",
+      "rayon": 6
+    },
+    {
+      "nom": "Bouton texte",
+      "x": 160,
+      "y": 177,
+      "type": "texte",
+      "texte": "Écouter sur {musique.appli}",
+      "taille": 12,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Heure",
+      "x": 304,
+      "y": 8,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Pastille",
+      "x": 12,
+      "y": 10,
+      "type": "rectangle",
+      "largeur": 10,
+      "hauteur": 10,
+      "couleur": "#23a55a",
+      "rayon": 5
+    },
+    {
+      "nom": "En ligne",
+      "x": 28,
+      "y": 8,
+      "type": "texte",
+      "texte": "En ligne",
+      "taille": 12,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "gauche"
+    }
+  ]
+}

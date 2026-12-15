@@ -1,0 +1,195 @@
+{
+  "nom": "Néon",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#2b0a3d",
+    "bas": "#07021a"
+  },
+  "calques": [
+    {
+      "nom": "Ligne 0",
+      "x": 0,
+      "y": 138,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 1,
+      "couleur": "#ff4fd830",
+      "rayon": 0
+    },
+    {
+      "nom": "Ligne 1",
+      "x": 0,
+      "y": 144,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 1,
+      "couleur": "#ff4fd83c",
+      "rayon": 0
+    },
+    {
+      "nom": "Ligne 2",
+      "x": 0,
+      "y": 154,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 1,
+      "couleur": "#ff4fd848",
+      "rayon": 0
+    },
+    {
+      "nom": "Ligne 3",
+      "x": 0,
+      "y": 168,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 1,
+      "couleur": "#ff4fd858",
+      "rayon": 0
+    },
+    {
+      "nom": "Ligne 4",
+      "x": 0,
+      "y": 186,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 1,
+      "couleur": "#ff4fd870",
+      "rayon": 0
+    },
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 40,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 64,
+      "couleur": "#ffffff",
+      "alignement": "centre",
+      "police": "grasse"
+    },
+    {
+      "nom": "Date",
+      "x": 160,
+      "y": 112,
+      "type": "horloge",
+      "format": "dddd d MMMM",
+      "taille": 15,
+      "couleur": "#ff9be9",
+      "alignement": "centre",
+      "police": "normale"
+    },
+    {
+      "nom": "CPU",
+      "x": 20,
+      "y": 196,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "barre",
+      "largeur": 130,
+      "hauteur": 6,
+      "min": 20,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#ff4fd8",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 13,
+        "couleur": "#ffd6f6",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 170,
+      "y": 196,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "barre",
+      "largeur": 130,
+      "hauteur": 6,
+      "min": 20,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "°",
+      "libelle": "GPU",
+      "couleur": "#3ee8ff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 13,
+        "couleur": "#c9f7ff",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "Charge CPU",
+      "x": 20,
+      "y": 226,
+      "type": "capteur",
+      "capteur": "cpu.charge",
+      "style": "barre",
+      "largeur": 130,
+      "hauteur": 4,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "",
+      "couleur": "#ff4fd8aa",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 11,
+        "couleur": "#ffd6f6",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "Charge GPU",
+      "x": 170,
+      "y": 226,
+      "type": "capteur",
+      "capteur": "gpu.charge",
+      "style": "barre",
+      "largeur": 130,
+      "hauteur": 4,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "",
+      "couleur": "#3ee8ffaa",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 11,
+        "couleur": "#c9f7ff",
+        "police": "normale"
+      }
+    }
+  ]
+}

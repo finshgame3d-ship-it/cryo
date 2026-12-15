@@ -1,0 +1,272 @@
+// Données échangées avec le code Rust : tout passe par le global `Etat`.
+
+export struct LigneCapteur {
+    nom: string,
+    valeur: string,
+    // jauge ASCII, ex. « ▮▮▮▮▯▯▯▯ »
+    barre: string,
+}
+
+export struct CalqueVue {
+    nom: string,
+    icone: string,
+    visible: bool,
+    choisi: bool,
+    // 0 = pas de groupe
+    groupe: int,
+}
+
+// Une ligne du panneau Propriétés de l'éditeur.
+// genre : nombre, texte, couleur, choix, fichier, titre
+export struct Propriete {
+    cle: string,
+    libelle: string,
+    genre: string,
+    valeur: string,
+    choix: [string],
+    // pour « choix » : position de la valeur dans la liste
+    indice: int,
+    // pour « couleur »
+    couleur: color,
+}
+
+export struct Boite {
+    x: float,
+    y: float,
+    l: float,
+    h: float,
+    visible: bool,
+}
+
+export struct Guide {
+    vertical: bool,
+    pos: float,
+}
+
+export struct ThemeVue {
+    dossier: string,
+    nom: string,
+    vignette: image,
+    actif: bool,
+    anime: bool,
+}
+
+export struct GifVue {
+    titre: string,
+    vignette: image,
+}
+
+export struct PaletteVue {
+    nom: string,
+    hex: string,
+    couleur: color,
+}
+
+export struct EcranCompatible {
+    nom: string,
+    ids: string,
+    etat: string,
+    pris-en-charge: bool,
+}
+
+export global Etat {
+    // --- Navigation ---
+    in-out property <int> page: 0;
+    in property <string> version: "0.1.0";
+    // Message éphémère en bas de la fenêtre
+    in property <string> message;
+    in property <bool> message-erreur;
+
+    // --- Écran / service ---
+    in property <string> statut: "Démarrage…";
+    // ok, attente, erreur, pause
+    in property <string> statut-genre: "attente";
+    in property <string> modele: "";
+    in property <string> details-ecran: "";
+    in property <image> apercu;
+    in property <string> theme-actif-nom;
+    in property <string> theme-actif-details;
+    in property <[LigneCapteur]> capteurs;
+    in property <bool> pause;
+    in property <int> luminosite: 100;
+    in property <int> orientation: 0;
+    in property <bool> admin;
+    in property <string> avertissement;
+    callback basculer-pause();
+    callback regler-luminosite(int);
+    callback regler-orientation(int);
+    callback relancer-admin();
+    callback editer-theme-actif();
+
+    // --- Éditeur ---
+    in property <string> ed-nom;
+    in property <string> ed-dossier;
+    in property <bool> ed-modifie;
+    in property <bool> ed-peut-annuler;
+    in property <bool> ed-peut-retablir;
+    in property <bool> ed-est-actif;
+    in property <bool> ed-portrait;
+    in property <image> ed-apercu;
+    in property <[CalqueVue]> ed-calques;
+    // -1 = le fond
+    in property <int> ed-selection: -1;
+    in property <Boite> ed-boite;
+    in property <string> ed-titre-selection;
+    in property <[Propriete]> ed-proprietes;
+    in property <[Guide]> ed-guides;
+    in property <bool> ed-aimant: true;
+    callback ed-basculer-aimant();
+    callback ed-aligner(string);
+    callback ed-redim-debut(int);
+    callback ed-redim(float, float, bool);
+    callback ed-redim-fin();
+    callback ed-choisir(int, bool);
+    callback ed-grouper();
+    callback ed-degrouper();
+    // nombre d'éléments sélectionnés, et s'ils forment un groupe
+    in property <int> ed-multi;
+    in property <bool> ed-groupee;
+    callback ed-basculer-visible(int);
+    callback ed-monter();
+    callback ed-descendre();
+    callback ed-supprimer();
+    callback ed-dupliquer();
+    callback ed-ajouter(string);
+    callback ed-appuyer(float, float, bool);
+    callback ed-glisser(float, float);
+    callback ed-relacher();
+    callback ed-deplacer-clavier(float, float);
+    callback ed-modifier(string, string);
+    callback ed-modifier-couleur(string, color);
+    callback ed-choisir-fichier(string);
+    callback ed-renommer(string);
+    callback ed-annuler();
+    callback ed-retablir();
+    callback ed-enregistrer();
+    callback ed-appliquer();
+
+    // --- Bibliothèque ---
+    in-out property <int> bib-onglet: 0;
+    // Venu de « Changer » dans l'Accueil : y revenir après avoir choisi
+    in-out property <bool> bib-retour-accueil;
+    // Filtre des thèmes (Tous, Capteurs, Musique…)
+    in property <[string]> bib-filtres;
+    in-out property <int> bib-filtre: 0;
+    callback choisir-filtre(int);
+    in property <[ThemeVue]> themes;
+    in property <bool> conv-active;
+    in property <string> conv-texte;
+    // 0..1, ou -1 si inconnue
+    in property <float> conv-progression: -1;
+    callback appliquer-theme(string);
+    callback editer-theme(string);
+    callback dupliquer-theme(string);
+    callback supprimer-theme(string);
+    callback nouveau-theme();
+    callback importer-media();
+    callback ouvrir-dossier-themes();
+    // GIF
+    in property <bool> klipy-pret;
+    in property <[GifVue]> gifs;
+    in property <string> gif-etat;
+    in-out property <int> gif-selection: -1;
+    in property <image> gif-apercu;
+    in property <string> gif-titre;
+    callback rechercher-gif(string);
+    callback choisir-gif(int);
+    callback utiliser-gif(bool);
+    callback gifs-suivants();
+
+    // --- Paramètres ---
+    in property <string> apparence: "acrylique";
+    in property <bool> effet-disponible: true;
+    // L'effet demande le rendu GPU : Cryo a démarré avec le rendu léger (apparence opaque)
+    in property <bool> redemarrer-pour-effet;
+    in property <int> opacite-fond: 45;
+    in property <int> niveau-flou: 1;
+    in property <string> info-rendu;
+    callback regler-opacite(int);
+    callback regler-flou(int);
+    // 0 = fenêtres derrière Cryo, 1 = fond d'écran
+    in property <int> source-flou;
+    in property <string> info-flou;
+    callback choisir-source-flou(int);
+    callback redemarrer();
+    // windows ou perso
+    in property <string> accent-mode: "windows";
+    in property <color> accent-windows: #3ec7ff;
+    in property <color> accent-perso: #7fd8ff;
+    in property <string> accent-hex: "#7fd8ff";
+    in property <bool> pipette-active;
+    in property <color> pipette-couleur;
+    in property <string> langue: "fr";
+    in property <bool> demarrage-auto;
+    in property <bool> maj-auto: true;
+    in property <bool> alerte-conflit: true;
+    in property <int> ips-anime: 12;
+    in property <int> ips-fixe: 4;
+    in property <int> periode-capteurs: 1000;
+    in property <string> info-capteurs;
+    // CSS personnalisé
+    in property <string> css-texte;
+    in property <int> css-version;
+    in property <string> css-erreurs;
+    in property <string> css-chemin;
+    callback css-appliquer(string);
+    callback css-exemple();
+    callback css-effacer();
+    callback css-ouvrir();
+    callback choisir-apparence(string);
+    callback choisir-accent-mode(string);
+    callback choisir-accent(color);
+    callback saisir-accent(string);
+    // cible : « accent » ou « prop:<clé> »
+    callback pipette(string);
+    callback choisir-langue(string);
+    callback basculer-demarrage();
+    in property <bool> admin-auto;
+    callback basculer-admin();
+    // Mise en page posée sur un GIF / une vidéo importés
+    in property <[string]> mises-en-page;
+    in property <int> mise-en-page;
+    in property <image> mise-en-page-apercu;
+    callback choisir-mise-en-page(int);
+    callback survol-gif(int, bool);
+    in property <bool> barre-reduite;
+    callback basculer-barre();
+    callback saisir-periode(string);
+    callback ed-calque-voisin(int);
+    callback ed-choisir-plage(int, int);
+    in property <[PaletteVue]> palettes;
+    callback colorer-theme(string, string, string);
+    // Connexions
+    in property <bool> discord-actif;
+    in property <bool> discord-connecte;
+    in property <string> discord-etat: "Non connecté";
+    callback basculer-discord();
+    // Dons
+    in property <bool> don-configure;
+    in property <string> don-kofi;
+    in property <string> don-github;
+    in property <string> don-paypal;
+    in property <string> don-litecoin;
+    in property <string> don-merci;
+    in-out property <bool> don-rappel;
+    callback copier-litecoin();
+    callback fermer-rappel-don();
+    callback oublier-discord();
+    in property <Boite> ed-lasso;
+    callback partager-theme(string);
+    callback partager-bibliotheque();
+    // Idées de recherche de GIF, tirées au hasard à chaque ouverture
+    in property <[string]> idees-gif: ["nature", "pluie", "espace", "océan", "néon", "forêt", "aurore"];
+    in property <[EcranCompatible]> ecrans-compatibles;
+    callback basculer-maj();
+    callback basculer-alerte();
+    callback regler-ips(int, int);
+    callback regler-periode(int);
+    callback ouvrir-lien(string);
+    callback ouvrir-journal();
+    callback ouvrir-dossier-cryo();
+    callback quitter();
+}

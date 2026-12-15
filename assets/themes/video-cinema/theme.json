@@ -1,0 +1,131 @@
+{
+  "nom": "Vidéo · Cinéma",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#000000"
+  },
+  "calques": [
+    {
+      "nom": "Bande haut",
+      "x": 0,
+      "y": 0,
+      "type": "rectangle",
+      "largeur": 320,
+      "hauteur": 26,
+      "couleur": "#141414",
+      "rayon": 0
+    },
+    {
+      "nom": "Appli",
+      "x": 12,
+      "y": 6,
+      "type": "texte",
+      "texte": "{video.appli}",
+      "taille": 12,
+      "couleur": "#e50914",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 308,
+      "y": 6,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#b3b3b3",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Miniature",
+      "x": 92,
+      "y": 34,
+      "type": "pochette",
+      "source": "video.pochette",
+      "largeur": 136,
+      "hauteur": 76,
+      "rayon": 6
+    },
+    {
+      "nom": "En cours",
+      "x": 160,
+      "y": 118,
+      "type": "texte",
+      "texte": "EN COURS",
+      "taille": 11,
+      "couleur": "#808080",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Titre",
+      "x": 160,
+      "y": 134,
+      "type": "texte",
+      "texte": "{video.titre:24}",
+      "taille": 20,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Chaîne",
+      "x": 160,
+      "y": 162,
+      "type": "texte",
+      "texte": "{video.chaine:34}",
+      "taille": 13,
+      "couleur": "#b3b3b3",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Avancement",
+      "x": 20,
+      "y": 186,
+      "type": "capteur",
+      "capteur": "video.progression",
+      "style": "barre",
+      "largeur": 280,
+      "hauteur": 5,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#e50914",
+      "couleur_piste": "#ffffff2e",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Temps",
+      "x": 20,
+      "y": 198,
+      "type": "texte",
+      "texte": "{video.temps}",
+      "taille": 11,
+      "couleur": "#b3b3b3",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Durée",
+      "x": 300,
+      "y": 198,
+      "type": "texte",
+      "texte": "{video.duree}",
+      "taille": 11,
+      "couleur": "#b3b3b3",
+      "police": "normale",
+      "alignement": "droite"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "nom": "Discord · Vocal et musique",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#1e1f22"
+  },
+  "calques": [
+    {
+      "nom": "Pastille",
+      "x": 14,
+      "y": 12,
+      "type": "rectangle",
+      "largeur": 8,
+      "hauteur": 8,
+      "couleur": "#23a55a",
+      "rayon": 4
+    },
+    {
+      "nom": "Salon",
+      "x": 28,
+      "y": 8,
+      "type": "texte",
+      "texte": "{discord.salon:20}",
+      "taille": 12,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 306,
+      "y": 8,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Membres",
+      "x": 14,
+      "y": 32,
+      "type": "vocal",
+      "taille": 38,
+      "colonnes": 6,
+      "max": 6,
+      "espacement": 12,
+      "couleur_parole": "#23a55a",
+      "noms": true,
+      "texte": {
+        "taille": 10,
+        "couleur": "#b5bac1",
+        "police": "normale",
+        "alignement": "centre"
+      }
+    },
+    {
+      "nom": "Carte",
+      "x": 10,
+      "y": 130,
+      "type": "rectangle",
+      "largeur": 300,
+      "hauteur": 100,
+      "couleur": "#2b2d31",
+      "rayon": 10
+    },
+    {
+      "nom": "Écoute",
+      "x": 22,
+      "y": 140,
+      "type": "texte",
+      "texte": "ÉCOUTE {musique.appli}",
+      "taille": 10,
+      "couleur": "#b5bac1",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Pochette",
+      "x": 22,
+      "y": 158,
+      "type": "pochette",
+      "source": "musique.pochette",
+      "largeur": 60,
+      "hauteur": 60,
+      "rayon": 6
+    },
+    {
+      "nom": "Titre",
+      "x": 94,
+      "y": 160,
+      "type": "texte",
+      "texte": "{musique.titre:20}",
+      "taille": 14,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Artiste",
+      "x": 94,
+      "y": 182,
+      "type": "texte",
+      "texte": "{musique.artiste:24}",
+      "taille": 11,
+      "couleur": "#dbdee1",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Avancement",
+      "x": 94,
+      "y": 206,
+      "type": "capteur",
+      "capteur": "musique.progression",
+      "style": "barre",
+      "largeur": 204,
+      "hauteur": 4,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#f2f3f5",
+      "couleur_piste": "#4e5058",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+import { Cryo, Glissiere } from "style.slint";
+
+// Sélecteur de couleur : carré saturation/luminosité + barre de teinte (+ opacité).
+export component SelecteurCouleur inherits VerticalLayout {
+    in property <color> depart;
+    in property <bool> avec-opacite;
+    // Appelé à chaque mouvement (aperçu) et au relâchement (validation)
+    callback change(color);
+    callback valide(color);
+
+    property <float> teinte: 0;
+    property <float> sat: 1;
+    property <float> val: 1;
+    property <float> alpha: 1;
+    out property <color> couleur: hsv(teinte, sat, val, avec-opacite ? alpha : 1);
+
+    public function charger(c: color) {
+        teinte = c.to-hsv().hue;
+        sat = c.to-hsv().saturation;
+        val = c.to-hsv().value;
+        alpha = c.to-hsv().alpha;
+    }
+    init => { charger(depart); }
+
+    spacing: 12px;
+
+    carre := Rectangle {
+        height: 150px;
+        border-radius: 10px;
+        clip: true;
+        background: @linear-gradient(90deg, #ffffff 0%, hsv(teinte, 1, 1) 100%);
+        Rectangle {
+            background: @linear-gradient(180deg, #00000000 0%, #000000 100%);
+        }
+        Rectangle {
+            x: parent.width * sat - self.width / 2;
+            y: parent.height * (1 - val) - self.height / 2;
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            border-width: 2px;
+            border-color: #ffffff;
+            background: hsv(teinte, sat, val);
+            drop-shadow-blur: 3px;
+            drop-shadow-color: #00000088;
+        }
+        TouchArea {
+            mouse-cursor: crosshair;
+            function regler() {
+                root.sat = clamp(self.mouse-x / self.width, 0, 1);
+                root.val = 1 - clamp(self.mouse-y / self.height, 0, 1);
+                root.change(root.couleur);
+            }
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { regler(); }
+                if (e.kind == PointerEventKind.up) { root.valide(root.couleur); }
+            }
+            moved => { if (self.pressed) { regler(); } }
+        }
+    }
+
+    barre := Rectangle {
+        height: 16px;
+        border-radius: 8px;
+        background: @linear-gradient(90deg, #ff0000 0%, #ffff00 16.6%, #00ff00 33.3%, #00ffff 50%, #0000ff 66.6%, #ff00ff 83.3%, #ff0000 100%);
+        Rectangle {
+            x: parent.width * (teinte / 360) - self.width / 2;
+            y: -2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            border-width: 2px;
+            border-color: #ffffff;
+            background: hsv(teinte, 1, 1);
+            drop-shadow-blur: 3px;
+            drop-shadow-color: #00000088;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            function regler() {
+                root.teinte = clamp(self.mouse-x / self.width, 0, 0.999) * 360;
+                root.change(root.couleur);
+            }
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { regler(); }
+                if (e.kind == PointerEventKind.up) { root.valide(root.couleur); }
+            }
+            moved => { if (self.pressed) { regler(); } }
+        }
+    }
+
+    if avec-opacite: HorizontalLayout {
+        spacing: 10px;
+        Text { text: @tr("Opacité"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+        Glissiere {
+            horizontal-stretch: 1;
+            minimum: 0;
+            maximum: 100;
+            valeur: root.alpha * 100;
+            change(v) => { root.alpha = v / 100; root.change(root.couleur); }
+            relache(v) => { root.valide(root.couleur); }
+        }
+        Text { text: Math.round(root.alpha * 100) + " %"; color: Cryo.texte; font-size: 12px; vertical-alignment: center; min-width: 40px; }
+    }
+}

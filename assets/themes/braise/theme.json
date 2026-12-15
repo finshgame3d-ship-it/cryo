@@ -1,0 +1,124 @@
+{
+  "nom": "Braise",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#3a1306",
+    "bas": "#0b0503"
+  },
+  "calques": [
+    {
+      "nom": "Heure",
+      "x": 20,
+      "y": 14,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 46,
+      "couleur": "#fff1e6",
+      "alignement": "gauche",
+      "police": "grasse"
+    },
+    {
+      "nom": "Date",
+      "x": 300,
+      "y": 34,
+      "type": "horloge",
+      "format": "ddd d MMMM",
+      "taille": 14,
+      "couleur": "#ffb27a",
+      "alignement": "droite",
+      "police": "normale"
+    },
+    {
+      "nom": "Panneau",
+      "x": 12,
+      "y": 82,
+      "type": "rectangle",
+      "largeur": 296,
+      "hauteur": 146,
+      "couleur": "#ffffff10",
+      "rayon": 18
+    },
+    {
+      "nom": "CPU",
+      "x": 30,
+      "y": 124,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "barre",
+      "largeur": 260,
+      "hauteur": 12,
+      "min": 20,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#ff8a3d",
+      "couleur_piste": "#ffffff1c",
+      "seuils": [
+        {
+          "a_partir_de": 80,
+          "couleur": "#ff3d3d"
+        }
+      ],
+      "texte": {
+        "taille": 15,
+        "couleur": "#ffe3cf",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 30,
+      "y": 170,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "barre",
+      "largeur": 260,
+      "hauteur": 12,
+      "min": 20,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "°",
+      "libelle": "GPU",
+      "couleur": "#ffc23d",
+      "couleur_piste": "#ffffff1c",
+      "seuils": [
+        {
+          "a_partir_de": 80,
+          "couleur": "#ff3d3d"
+        }
+      ],
+      "texte": {
+        "taille": 15,
+        "couleur": "#ffe3cf",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "RAM",
+      "x": 30,
+      "y": 210,
+      "type": "capteur",
+      "capteur": "ram.pourcentage",
+      "style": "barre",
+      "largeur": 260,
+      "hauteur": 6,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "RAM",
+      "couleur": "#ffe3cf99",
+      "couleur_piste": "#ffffff1c",
+      "seuils": [],
+      "texte": {
+        "taille": 11,
+        "couleur": "#ffb27a",
+        "police": "normale"
+      }
+    }
+  ]
+}

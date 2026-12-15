@@ -1,0 +1,130 @@
+{
+  "nom": "Musique · YouTube Music",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#030303"
+  },
+  "calques": [
+    {
+      "nom": "Disque",
+      "x": 10,
+      "y": 36,
+      "type": "rectangle",
+      "largeur": 128,
+      "hauteur": 128,
+      "couleur": "#212121",
+      "rayon": 64
+    },
+    {
+      "nom": "Pochette",
+      "x": 14,
+      "y": 40,
+      "type": "pochette",
+      "source": "musique.pochette",
+      "largeur": 120,
+      "hauteur": 120,
+      "rayon": 60
+    },
+    {
+      "nom": "Centre",
+      "x": 66,
+      "y": 92,
+      "type": "rectangle",
+      "largeur": 16,
+      "hauteur": 16,
+      "couleur": "#030303",
+      "rayon": 8
+    },
+    {
+      "nom": "Appli",
+      "x": 146,
+      "y": 44,
+      "type": "texte",
+      "texte": "{musique.appli}",
+      "taille": 11,
+      "couleur": "#ff0033",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Titre",
+      "x": 146,
+      "y": 64,
+      "type": "texte",
+      "texte": "{musique.titre:17}",
+      "taille": 18,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Artiste",
+      "x": 146,
+      "y": 92,
+      "type": "texte",
+      "texte": "{musique.artiste:18}",
+      "taille": 13,
+      "couleur": "#aaaaaa",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Album",
+      "x": 146,
+      "y": 112,
+      "type": "texte",
+      "texte": "{musique.album:20}",
+      "taille": 11,
+      "couleur": "#717171",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 306,
+      "y": 10,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#aaaaaa",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Avancement",
+      "x": 14,
+      "y": 196,
+      "type": "capteur",
+      "capteur": "musique.progression",
+      "style": "barre",
+      "largeur": 292,
+      "hauteur": 3,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#ff0033",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Temps",
+      "x": 14,
+      "y": 208,
+      "type": "texte",
+      "texte": "{musique.temps} / {musique.duree}",
+      "taille": 11,
+      "couleur": "#aaaaaa",
+      "police": "normale",
+      "alignement": "gauche"
+    }
+  ]
+}

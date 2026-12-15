@@ -1,0 +1,104 @@
+//! Écrans Thermalright connus.
+//!
+//! Identifiants tirés du projet thermalright-trcc-linux (GPL-3), qui les a
+//! relevés sur TRCC. Seul le 0416:5302 est implémenté et testé sur du vrai
+//! matériel pour l'instant ; les autres seront ajoutés au fur et à mesure.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Protocole {
+    /// HID « type 2 » : en-tête DA DB DC DD, RGB565, rapports de 512 octets.
+    HidType2,
+    /// HID « type 3 » (préfixe F5), trames fixes avec accusé de réception.
+    HidType3,
+    /// Écrans vus comme un disque USB (commandes SCSI F5).
+    Scsi,
+    /// USB bulk « ChiZhu » (en-tête 12 34 56 78, JPEG ou RGB565).
+    Bulk,
+    /// USB bulk « LY » (JPEG par paquets de 512 octets).
+    Ly,
+    /// Afficheurs à segments LED (série Digital), pas un écran LCD.
+    LedHid,
+    /// NZXT Kraken Z / 2023 / 2024 (HID + bulk).
+    NzxtKraken,
+    /// Lian Li HydroShift / Galahad II LCD.
+    LianLi,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Statut {
+    /// Implémenté et validé sur un vrai écran.
+    Teste,
+    /// Implémenté d'après la documentation, sans test matériel.
+    Experimental,
+    /// Connu, pas encore implémenté.
+    Prevu,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ModeleConnu {
+    pub vid: u16,
+    pub pid: u16,
+    pub marque: &'static str,
+    pub nom: &'static str,
+    /// Définition annoncée (« 320×240 », « selon le modèle »…).
+    pub definition: &'static str,
+    pub protocole: Protocole,
+    pub statut: Statut,
+    /// Projet libre qui documente le protocole.
+    pub source: &'static str,
+}
+
+const TRCC: &str = "thermalright-trcc-linux (GPL-3)";
+const REJEB: &str = "thermalright-lcd-control (Apache-2.0)";
+
+/// Sources : thermalright-trcc-linux, thermalright-lcd-control, liquidctl,
+/// lian-li-linux. Seul le 0416:5302 est validé sur du vrai matériel.
+pub const MODELES: &[ModeleConnu] = &[
+    // --- Thermalright ---
+    ModeleConnu { vid: 0x0416, pid: 0x5302, marque: "Thermalright",
+                  nom: "Frozen Warframe, Trofeo Vision, Assassin Spirit 120 Vision, BA120 Vision, Elite Vision",
+                  definition: "320×240", protocole: Protocole::HidType2, statut: Statut::Teste, source: TRCC },
+    ModeleConnu { vid: 0x0418, pid: 0x5303, marque: "Thermalright", nom: "TARAN ARMS",
+                  definition: "320×320", protocole: Protocole::HidType3, statut: Statut::Prevu, source: TRCC },
+    ModeleConnu { vid: 0x0418, pid: 0x5304, marque: "Thermalright", nom: "TARAN ARMS",
+                  definition: "320×320 / 480×480", protocole: Protocole::HidType3, statut: Statut::Prevu, source: TRCC },
+    ModeleConnu { vid: 0x0416, pid: 0x5406, marque: "Thermalright", nom: "LC1, LC2, LC3, LC5, Elite Vision 360",
+                  definition: "320×320", protocole: Protocole::HidType3, statut: Statut::Prevu, source: TRCC },
+    ModeleConnu { vid: 0x0402, pid: 0x3922, marque: "Thermalright", nom: "Frozen Warframe 360 / SE / Ultra (SCSI)",
+                  definition: "320×320", protocole: Protocole::Scsi, statut: Statut::Prevu, source: REJEB },
+    ModeleConnu { vid: 0x87CD, pid: 0x70DB, marque: "Thermalright",
+                  nom: "Frozen Horizon Pro, Frozen Magic Pro, Frozen Vision V2, Core Vision, Wonder Vision",
+                  definition: "selon le modèle", protocole: Protocole::Scsi, statut: Statut::Prevu, source: TRCC },
+    ModeleConnu { vid: 0x87AD, pid: 0x70DB, marque: "Thermalright",
+                  nom: "GrandVision 360, Mjolnir Vision 360, Wonder Vision Pro, Frozen Warframe Pro, Phantom Spirit Vision EVO",
+                  definition: "480×480 et plus", protocole: Protocole::Bulk, statut: Statut::Prevu, source: REJEB },
+    ModeleConnu { vid: 0x0416, pid: 0x5408, marque: "Thermalright", nom: "Trofeo Vision 9.16",
+                  definition: "1920×462 / 1280×480", protocole: Protocole::Ly, statut: Statut::Prevu, source: REJEB },
+    ModeleConnu { vid: 0x0416, pid: 0x5409, marque: "Thermalright", nom: "Trofeo Vision 9.16 (LY1)",
+                  definition: "selon le modèle", protocole: Protocole::Ly, statut: Statut::Prevu, source: REJEB },
+    ModeleConnu { vid: 0x0416, pid: 0x8001, marque: "Thermalright",
+                  nom: "Série Digital (AX120, PA120, Phantom Spirit Digital…) : afficheur à segments",
+                  definition: "segments LED", protocole: Protocole::LedHid, statut: Statut::Prevu, source: TRCC },
+    // --- NZXT ---
+    ModeleConnu { vid: 0x1E71, pid: 0x3008, marque: "NZXT", nom: "Kraken Z53, Z63, Z73",
+                  definition: "320×320", protocole: Protocole::NzxtKraken, statut: Statut::Prevu, source: "liquidctl (GPL-3)" },
+    ModeleConnu { vid: 0x1E71, pid: 0x300C, marque: "NZXT", nom: "Kraken 2023 Elite",
+                  definition: "640×640", protocole: Protocole::NzxtKraken, statut: Statut::Prevu, source: "liquidctl (GPL-3)" },
+    ModeleConnu { vid: 0x1E71, pid: 0x300E, marque: "NZXT", nom: "Kraken 2023",
+                  definition: "240×240", protocole: Protocole::NzxtKraken, statut: Statut::Prevu, source: "liquidctl (GPL-3)" },
+    ModeleConnu { vid: 0x1E71, pid: 0x3012, marque: "NZXT", nom: "Kraken 2024 Elite RGB",
+                  definition: "640×640", protocole: Protocole::NzxtKraken, statut: Statut::Prevu, source: "liquidctl (GPL-3)" },
+    // --- Lian Li ---
+    ModeleConnu { vid: 0x0416, pid: 0x7398, marque: "Lian Li", nom: "HydroShift LCD",
+                  definition: "480×480", protocole: Protocole::LianLi, statut: Statut::Prevu, source: "lian-li-linux (MIT)" },
+    ModeleConnu { vid: 0x0416, pid: 0x7399, marque: "Lian Li", nom: "HydroShift LCD",
+                  definition: "480×480", protocole: Protocole::LianLi, statut: Statut::Prevu, source: "lian-li-linux (MIT)" },
+    ModeleConnu { vid: 0x0416, pid: 0x739A, marque: "Lian Li", nom: "HydroShift LCD",
+                  definition: "480×480", protocole: Protocole::LianLi, statut: Statut::Prevu, source: "lian-li-linux (MIT)" },
+    ModeleConnu { vid: 0x0416, pid: 0x7391, marque: "Lian Li", nom: "Galahad II LCD / Vision",
+                  definition: "480×480", protocole: Protocole::LianLi, statut: Statut::Prevu, source: "lian-li-linux (MIT)" },
+];
+
+pub fn chercher(vid: u16, pid: u16) -> Option<&'static ModeleConnu> {
+    MODELES.iter().find(|m| m.vid == vid && m.pid == pid)
+}

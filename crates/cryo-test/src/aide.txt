@@ -1,0 +1,26 @@
+cryo-test — test matériel de l'écran Thermalright 0416:5302
+
+Ferme TRCC avant de lancer ce test (un seul programme à la fois sur l'écran).
+
+Options :
+  --liste               liste les interfaces USB de l'écran, puis s'arrête
+  --mire barres|grille  mire affichée (barres par défaut)
+  --orientation N       0, 90, 180 ou 270 (écran monté autrement)
+  --duree S             durée de la mire en secondes (20 par défaut)
+  --forcer              démarre même si un programme en conflit tourne
+  --sans-poignee        saute l'identification de l'écran
+  --zero-fin-ligne      variante d'encodage (diagnostic)
+  --pause-rapport MS    pause entre les paquets USB (diagnostic)
+  --simulation          sans matériel : faux écran + cryo-test-apercu.bmp
+
+Thèmes (étape 2) :
+  --theme CHEMIN.json   affiche un thème sur l'écran pendant --duree secondes
+  --demo-capteurs       valeurs de démonstration qui bougent (températures…)
+  --apercu FICHIER.bmp  avec --theme : enregistre une image, sans écran
+  --convertir ENTREE SORTIE.cryoanim
+                        convertit un GIF ou une vidéo (ffmpeg) pour un fond animé
+
+Capteurs (étape 3) :
+  --capteurs            liste les capteurs lisibles sur ce PC, avec leurs valeurs
+                        (construire d'abord outils\capteurs\construire.ps1 ;
+                         en administrateur + pilote PawnIO pour le CPU et les ventilateurs)

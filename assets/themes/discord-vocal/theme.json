@@ -1,0 +1,72 @@
+{
+  "nom": "Discord · Vocal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#2b2d31",
+    "bas": "#1e1f22"
+  },
+  "calques": [
+    {
+      "nom": "Pastille",
+      "x": 14,
+      "y": 14,
+      "type": "rectangle",
+      "largeur": 10,
+      "hauteur": 10,
+      "couleur": "#23a55a",
+      "rayon": 5
+    },
+    {
+      "nom": "Salon",
+      "x": 30,
+      "y": 11,
+      "type": "texte",
+      "texte": "{discord.salon:24}",
+      "taille": 14,
+      "couleur": "#f2f3f5",
+      "police": "grasse",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 306,
+      "y": 11,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 13,
+      "couleur": "#b5bac1",
+      "police": "normale",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Séparateur",
+      "x": 14,
+      "y": 36,
+      "type": "rectangle",
+      "largeur": 292,
+      "hauteur": 1,
+      "couleur": "#ffffff14",
+      "rayon": 0
+    },
+    {
+      "nom": "Membres",
+      "x": 22,
+      "y": 56,
+      "type": "vocal",
+      "taille": 56,
+      "colonnes": 4,
+      "max": 8,
+      "espacement": 20,
+      "couleur_parole": "#23a55a",
+      "noms": true,
+      "texte": {
+        "taille": 11,
+        "couleur": "#dbdee1",
+        "alignement": "centre"
+      }
+    }
+  ]
+}

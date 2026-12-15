@@ -1,0 +1,63 @@
+{
+  "nom": "Discord · Néon",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#1a1036",
+    "bas": "#07060f"
+  },
+  "calques": [
+    {
+      "nom": "Salon",
+      "x": 160,
+      "y": 12,
+      "type": "texte",
+      "texte": "{discord.salon:24}",
+      "taille": 15,
+      "couleur": "#e9e4ff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Trait",
+      "x": 110,
+      "y": 36,
+      "type": "rectangle",
+      "largeur": 100,
+      "hauteur": 2,
+      "couleur": "#00e5ff",
+      "rayon": 1
+    },
+    {
+      "nom": "Membres",
+      "x": 28,
+      "y": 64,
+      "type": "vocal",
+      "taille": 58,
+      "colonnes": 4,
+      "max": 8,
+      "espacement": 12,
+      "couleur_parole": "#00e5ff",
+      "noms": false,
+      "texte": {
+        "taille": 10,
+        "couleur": "#00000000",
+        "police": "normale",
+        "alignement": "centre"
+      }
+    },
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 214,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#8f86b8",
+      "police": "normale",
+      "alignement": "centre"
+    }
+  ]
+}

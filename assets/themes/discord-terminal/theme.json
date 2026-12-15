@@ -1,0 +1,88 @@
+{
+  "nom": "Discord · Terminal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "couleur",
+    "couleur": "#0c0c0c"
+  },
+  "calques": [
+    {
+      "nom": "Fenêtre",
+      "x": 6,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 308,
+      "hauteur": 228,
+      "couleur": "#0c0c0c",
+      "rayon": 4,
+      "contour": 1,
+      "couleur_contour": "#cccccc55"
+    },
+    {
+      "nom": "Invite",
+      "x": 16,
+      "y": 14,
+      "type": "texte",
+      "texte": "C:\\> discord --vocal",
+      "taille": 11,
+      "couleur": "#cccccc",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Salon",
+      "x": 16,
+      "y": 32,
+      "type": "texte",
+      "texte": "# {discord.salon:26}",
+      "taille": 12,
+      "couleur": "#16c60c",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Membres",
+      "x": 16,
+      "y": 56,
+      "type": "vocal",
+      "taille": 26,
+      "colonnes": 2,
+      "max": 10,
+      "espacement": 8,
+      "couleur_parole": "#16c60c",
+      "noms": true,
+      "texte": {
+        "taille": 12,
+        "couleur": "#cccccc",
+        "police": "mono",
+        "alignement": "gauche"
+      },
+      "liste": true,
+      "largeur_ligne": 136
+    },
+    {
+      "nom": "Heure",
+      "x": 304,
+      "y": 214,
+      "type": "horloge",
+      "format": "HH:mm:ss",
+      "taille": 11,
+      "couleur": "#767676",
+      "police": "mono",
+      "alignement": "droite"
+    },
+    {
+      "nom": "Curseur",
+      "x": 16,
+      "y": 214,
+      "type": "texte",
+      "texte": "C:\\> _",
+      "taille": 11,
+      "couleur": "#cccccc",
+      "police": "mono",
+      "alignement": "gauche"
+    }
+  ]
+}

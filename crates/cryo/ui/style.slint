@@ -1,0 +1,388 @@
+// Couleurs, icônes et petits composants communs à toutes les pages.
+
+export global Cryo {
+    // Réglés par le code Rust
+    in property <string> apparence: "acrylique";
+    // Vrai quand Windows dessine réellement l'effet Acrylique/Mica derrière la fenêtre
+    in property <bool> effet-actif: false;
+    in property <bool> systeme-clair: false;
+    in property <color> accent: #7fd8ff;
+    // Couleur lisible posée sur l'accent (texte d'un bouton principal)
+    in property <color> accent-sur: #06202e;
+
+    out property <bool> translucide: apparence == "acrylique" || apparence == "mica";
+    out property <bool> clair: apparence == "clair" || (translucide && systeme-clair);
+
+    // --- Remplacements venant du CSS personnalisé (interface.css) ---
+    in property <bool> css-fond-ok;
+    in property <bool> css-fond-degrade;
+    in property <float> css-fond-angle;
+    in property <color> css-fond-1;
+    in property <color> css-fond-2;
+    in property <bool> css-barre-ok;
+    in property <bool> css-barre-degrade;
+    in property <float> css-barre-angle;
+    in property <color> css-barre-1;
+    in property <color> css-barre-2;
+    in property <bool> css-texte-ok;
+    in property <color> css-texte;
+    in property <bool> css-texte2-ok;
+    in property <color> css-texte2;
+    in property <bool> css-carte-ok;
+    in property <color> css-carte;
+    in property <bool> css-bord-ok;
+    in property <color> css-bord;
+    in property <bool> css-champ-ok;
+    in property <color> css-champ;
+    in property <length> css-rayon;
+    in property <length> css-rayon-petit;
+    in property <string> police: "Cascadia Mono";
+
+    // Acrylique : opacité du voile dessiné sur la fenêtre transparente (0 à 1)
+    in property <float> opacite: 0.45;
+    // Flou maison : capture floutée de l'écran derrière la fenêtre
+    in property <bool> flou-maison: false;
+    in property <image> fond-flou;
+
+    // Fond de la fenêtre.
+    // - Acrylique (fenêtre transparente) : un simple voile, on voit les fenêtres derrière.
+    // - Mica (Windows 11) : rien, c'est la matière de Windows qui fait le fond.
+    // - Sans effet possible (Windows 10, Linux, rendu logiciel) : une imitation opaque.
+    out property <brush> fond: !css-fond-ok ? fond-base
+        : css-fond-degrade ? @linear-gradient(css-fond-angle * 1deg, css-fond-1 0%, css-fond-2 100%) : css-fond-1;
+    out property <brush> barre-laterale: !css-barre-ok ? transparent
+        : css-barre-degrade ? @linear-gradient(css-barre-angle * 1deg, css-barre-1 0%, css-barre-2 100%) : css-barre-1;
+    property <brush> fond-base:
+        apparence == "noir" ? #000000 :
+        apparence == "sombre" ? #161a21 :
+        apparence == "clair" ? #f4f6f9 :
+        effet-actif && apparence == "acrylique" ? (clair ? #f4f6f9 : #0b0e14).with-alpha(opacite) :
+        effet-actif ? transparent :
+        clair ? @linear-gradient(135deg, #eef3f9 0%, #e6ecf5 100%) :
+        apparence == "mica" ? #1b2230 :
+        @linear-gradient(135deg, #102236 0%, #141826 55%, #1d1630 100%);
+
+    // Sur une fenêtre transparente, les cartes gardent un fond un peu plus dense pour rester lisibles
+    property <bool> verre: effet-actif && apparence == "acrylique";
+
+    out property <color> texte: css-texte-ok ? css-texte : (clair ? #132032 : #dce6f8);
+    out property <color> texte2: css-texte2-ok ? css-texte2 : (clair ? #4b5a6d : #9fb3d6);
+    out property <color> texte3: clair ? #6b7a8d : #7d8a9b;
+    out property <color> carte: css-carte-ok ? css-carte : apparence == "noir" ? #0d0f13 : apparence == "sombre" ? #1e232c
+        : verre ? (clair ? #ffffffa8 : #0c121e70)
+        : clair ? #ffffffb8 : #ffffff0f;
+    out property <color> carte-survol: clair ? #ffffffe6 : #ffffff1a;
+    out property <color> bord: css-bord-ok ? css-bord : (clair ? #0f1e3226 : (verre ? #dce6f855 : #dce6f826));
+    out property <color> champ: css-champ-ok ? css-champ : (clair ? #ffffff : #00000040);
+    out property <color> actif: accent.with-alpha(clair ? 0.14 : 0.16);
+    out property <color> ombre: clair ? #0f1e3222 : #00000066;
+    out property <color> ok: #4cdd7a;
+    out property <color> alerte: #ffb454;
+    out property <color> erreur: #ff6b6b;
+
+    out property <length> rayon: css-rayon > 0 ? css-rayon : 10px;
+    out property <length> rayon-petit: css-rayon-petit > 0 ? css-rayon-petit : 6px;
+}
+
+// Icônes au trait (viewBox 24×24)
+export global Icones {
+    out property <string> accueil: "M3 11 L12 4 L21 11 L21 20 L15 20 L15 14 L9 14 L9 20 L3 20 Z";
+    out property <string> editeur: "M12 3 L21 8 L12 13 L3 8 Z M3 13 L12 18 L21 13";
+    out property <string> bibliotheque: "M3 3 H10 V10 H3 Z M14 3 H21 V10 H14 Z M3 14 H10 V21 H3 Z M14 14 H21 V21 H14 Z";
+    out property <string> parametres: "M12 9 A3 3 0 1 0 12 15 A3 3 0 1 0 12 9 Z M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M4.9 19.1 L7 17 M17 7 L19.1 4.9";
+    out property <string> pause: "M7 5 H10 V19 H7 Z M14 5 H17 V19 H14 Z";
+    out property <string> lecture: "M7 4 L19 12 L7 20 Z";
+    out property <string> plus: "M12 5 V19 M5 12 H19";
+    out property <string> importer: "M12 4 V15 M7 10 L12 15 L17 10 M4 20 H20";
+    out property <string> recherche: "M11 4 A7 7 0 1 0 11 18 A7 7 0 1 0 11 4 Z M16 16 L20 20";
+    out property <string> oeil: "M2 12 C5 6 19 6 22 12 C19 18 5 18 2 12 Z M12 9.5 A2.5 2.5 0 1 0 12 14.5 A2.5 2.5 0 1 0 12 9.5 Z";
+    out property <string> oeil-barre: "M2 12 C5 6 19 6 22 12 C19 18 5 18 2 12 Z M4 4 L20 20";
+    out property <string> haut: "M6 15 L12 9 L18 15";
+    out property <string> bas: "M6 9 L12 15 L18 9";
+    out property <string> corbeille: "M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7";
+    out property <string> copier: "M8 8 H20 V20 H8 Z M4 16 V4 H16";
+    out property <string> annuler: "M9 14 L4 9 L9 4 M4 9 H14 A6 6 0 0 1 14 21 H11";
+    out property <string> retablir: "M15 14 L20 9 L15 4 M20 9 H10 A6 6 0 0 0 10 21 H13";
+    out property <string> dossier: "M3 6 H10 L12 8 H21 V19 H3 Z";
+    out property <string> pipette: "M15 4 L20 9 M13 6 L18 11 M16 9 L7 18 L4 20 L6 17 L15 8";
+    out property <string> ecran: "M3 5 H21 V17 H3 Z M8 21 H16 M12 17 V21";
+    out property <string> bouclier: "M12 3 L20 6 V12 C20 16.5 16.5 20 12 21 C7.5 20 4 16.5 4 12 V6 Z";
+    out property <string> horloge: "M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M12 7 V12 L15 14";
+    out property <string> anneau: "M6.5 17.5 A8 8 0 1 1 17.5 17.5";
+    out property <string> barre: "M3 10 H21 V14 H3 Z";
+    out property <string> texte: "M5 6 H19 M12 6 V19";
+    out property <string> image: "M3 5 H21 V19 H3 Z M3 16 L9 11 L13 15 L16 12 L21 17 M15.5 8 A1.5 1.5 0 1 0 15.5 11 A1.5 1.5 0 1 0 15.5 8 Z";
+    out property <string> panneau: "M4 6 A2 2 0 0 1 6 4 H18 A2 2 0 0 1 20 6 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 Z";
+    out property <string> fond: "M3 3 H21 V21 H3 Z M3 15 L21 7";
+    out property <string> calques: "M12 3 L21 8 L12 13 L3 8 Z";
+    out property <string> enregistrer: "M5 4 H16 L20 8 V20 H5 Z M8 4 V9 H15 V4 M8 20 V14 H16 V20";
+    out property <string> fermer: "M6 6 L18 18 M18 6 L6 18";
+    out property <string> palette: "M12 3 A9 9 0 1 0 12 21 C13.5 21 13.5 19 12.8 18 C12.2 17 13 16 14.2 16 H16.5 A4.5 4.5 0 0 0 21 11.5 C21 6.8 17 3 12 3 Z M7.5 12 H7.6 M9.5 7.8 H9.6 M14.5 7.8 H14.6 M17 11.5 H17.1";
+    out property <string> partager: "M12 15 V4 M8 8 L12 4 L16 8 M5 13 V19 H19 V13";
+    out property <string> replier: "M12 17 L7 12 L12 7 M18 17 L13 12 L18 7";
+    out property <string> deplier: "M6 17 L11 12 L6 7 M12 17 L17 12 L12 7";
+    out property <string> coche: "M5 12 L10 17 L19 7";
+    out property <string> coeur: "M12 20 C5 15 3 11.5 3 8.5 A4.5 4.5 0 0 1 12 6.5 A4.5 4.5 0 0 1 21 8.5 C21 11.5 19 15 12 20 Z";
+    out property <string> capteur: "M13 3 L5 14 H12 L11 21 L19 10 H12 Z";
+    out property <string> aimant: "M6 4 V12 A6 6 0 0 0 18 12 V4 H14 V12 A2 2 0 0 1 10 12 V4 Z M6 8 H10 M14 8 H18";
+    out property <string> al-gauche: "M4 3 V21 M8 7 H18 V11 H8 Z M8 13 H14 V17 H8 Z";
+    out property <string> al-centre-h: "M12 3 V21 M6 7 H18 V11 H6 Z M8 13 H16 V17 H8 Z";
+    out property <string> al-droite: "M20 3 V21 M6 7 H16 V11 H6 Z M10 13 H16 V17 H10 Z";
+    out property <string> al-haut: "M3 4 H21 M7 8 V18 H11 V8 Z M13 8 V14 H17 V8 Z";
+    out property <string> al-centre-v: "M3 12 H21 M7 6 V18 H11 V6 Z M13 8 V16 H17 V8 Z";
+    out property <string> al-bas: "M3 20 H21 M7 6 V16 H11 V6 Z M13 10 V16 H17 V10 Z";
+    out property <string> al-centre: "M12 3 V21 M3 12 H21 M8 8 H16 V16 H8 Z";
+}
+
+export component Icone inherits Path {
+    in property <string> chemin;
+    in property <brush> couleur: Cryo.texte;
+    in property <length> taille: 18px;
+    width: taille;
+    height: taille;
+    commands: chemin;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke: couleur;
+    stroke-width: 1.8px;
+    fill: transparent;
+}
+
+export component Bouton inherits Rectangle {
+    in property <string> texte;
+    in property <string> icone;
+    in property <bool> principal;
+    in property <bool> actif: true;
+    in property <bool> discret;
+    callback clic;
+
+    property <bool> survol: zone.has-hover && actif;
+    min-height: 36px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    min-width: zone-texte.min-width;
+    border-radius: Cryo.rayon-petit;
+    background: principal ? (survol ? Cryo.accent.brighter(0.12) : Cryo.accent)
+        : discret ? (survol ? Cryo.carte-survol : transparent)
+        : (survol ? Cryo.carte-survol : Cryo.carte);
+    border-width: principal || discret ? 0 : 1px;
+    border-color: Cryo.bord;
+    opacity: actif ? 1 : 0.45;
+    animate background { duration: 120ms; }
+
+    zone-texte := HorizontalLayout {
+        padding-left: texte == "" ? 9px : 14px;
+        padding-right: texte == "" ? 9px : 14px;
+        spacing: 8px;
+        alignment: center;
+        if icone != "": Icone {
+            y: (parent.height - self.height) / 2;
+            chemin: icone;
+            taille: 16px;
+            couleur: principal ? Cryo.accent-sur : Cryo.texte;
+        }
+        if texte != "": Text {
+            text: texte;
+            vertical-alignment: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: principal ? Cryo.accent-sur : Cryo.texte;
+        }
+    }
+    zone := TouchArea {
+        mouse-cursor: actif ? pointer : default;
+        clicked => { if (actif) { root.clic(); } }
+    }
+}
+
+export component Carte inherits Rectangle {
+    in property <length> marge: 16px;
+    in property <length> espace: 10px;
+    background: Cryo.carte;
+    border-radius: Cryo.rayon;
+    border-width: 1px;
+    border-color: Cryo.bord;
+    VerticalLayout {
+        padding: root.marge;
+        spacing: root.espace;
+        @children
+    }
+}
+
+export component Titre inherits Text {
+    font-size: 13px;
+    font-weight: 600;
+    color: Cryo.texte2;
+}
+
+export component Interrupteur inherits Rectangle {
+    in property <bool> active;
+    callback bascule;
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: active ? Cryo.accent : (Cryo.clair ? #c4ccd6 : #5a6472);
+    animate background { duration: 150ms; }
+    Rectangle {
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        y: 3px;
+        x: active ? parent.width - self.width - 3px : 3px;
+        background: active ? Cryo.accent-sur.mix(#ffffff, 0.15) : #ffffff;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.bascule(); }
+    }
+}
+
+export component LigneReglage inherits HorizontalLayout {
+    in property <string> titre;
+    in property <string> detail;
+    spacing: 12px;
+    min-height: 48px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        Text { text: titre; font-size: 14px; font-weight: 600; color: Cryo.texte; }
+        if detail != "": Text { text: detail; font-size: 12px; color: Cryo.texte2; wrap: word-wrap; }
+    }
+    @children
+}
+
+// Rangée de choix exclusifs (orientation, onglets…)
+export component Segments inherits Rectangle {
+    in property <[string]> choix;
+    in property <int> courant;
+    in property <length> largeur-bouton: 0px;
+    // Indice du choix montré par le logo Windows au lieu du texte (-1 : aucun)
+    in property <int> logo-windows: -1;
+    callback choisi(int);
+    background: Cryo.clair ? #0f1e320d : #ffffff0d;
+    border-radius: Cryo.rayon-petit + 2px;
+    height: 38px;
+    horizontal-stretch: 0;
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 3px;
+        for c[i] in choix: Rectangle {
+            border-radius: Cryo.rayon-petit;
+            background: i == courant ? Cryo.accent : (t.has-hover ? Cryo.carte-survol : transparent);
+            min-width: largeur-bouton > 0 ? largeur-bouton : (libelle.preferred-width + 24px);
+            animate background { duration: 120ms; }
+            if i == logo-windows: Path {
+                width: 16px;
+                height: 16px;
+                viewbox-width: 24;
+                viewbox-height: 24;
+                commands: "M2 2 H11 V11 H2 Z M13 2 H22 V11 H13 Z M2 13 H11 V22 H2 Z M13 13 H22 V22 H13 Z";
+                fill: i == courant ? Cryo.accent-sur : Cryo.texte;
+            }
+            libelle := Text {
+                visible: i != logo-windows;
+                text: c;
+                font-size: 13px;
+                font-weight: i == courant ? 700 : 500;
+                color: i == courant ? Cryo.accent-sur : Cryo.texte;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            t := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.choisi(i); }
+            }
+        }
+    }
+}
+
+// Glissière simple aux couleurs de l'accent
+export component Glissiere inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in-out property <float> valeur: 50;
+    callback change(float);
+    callback relache(float);
+    height: 28px;
+    property <float> frac: (valeur - minimum) / max(0.0001, maximum - minimum);
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: 6px;
+        border-radius: 3px;
+        background: Cryo.clair ? #0f1e321f : #ffffff24;
+    }
+    Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        height: 6px;
+        width: max(6px, parent.width * frac);
+        border-radius: 3px;
+        background: Cryo.accent;
+    }
+    Rectangle {
+        x: (parent.width - self.width) * frac;
+        y: (parent.height - self.height) / 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: #ffffff;
+        drop-shadow-blur: 4px;
+        drop-shadow-color: #00000055;
+    }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        function regler(px: length) {
+            root.valeur = clamp(root.minimum + (px / root.width) * (root.maximum - root.minimum), root.minimum, root.maximum);
+            root.change(root.valeur);
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { regler(self.mouse-x); }
+            if (e.kind == PointerEventKind.up) { root.relache(root.valeur); }
+        }
+        moved => { if (self.pressed) { regler(self.mouse-x); } }
+    }
+}
+
+// Pastille de couleur cliquable
+export component Pastille inherits Rectangle {
+    in property <color> couleur;
+    in property <bool> choisie;
+    in property <length> taille: 32px;
+    callback clic;
+    width: taille;
+    height: taille;
+    border-radius: taille / 2;
+    background: couleur;
+    border-width: choisie ? 3px : 1px;
+    border-color: choisie ? Cryo.texte : Cryo.bord;
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clic(); }
+    }
+}
+
+// Titre de page façon invite de terminal : « ~/accueil »
+export component TitrePage inherits Text {
+    in property <string> nom;
+    text: "~/" + nom;
+    font-size: 22px;
+    font-weight: 700;
+    color: Cryo.texte;
+    vertical-alignment: center;
+}
+
+// Apparition d'une page : fondu et léger glissement vers le haut
+export component Apparition inherits Rectangle {
+    property <bool> vu;
+    init => { vu = true; }
+    interieur := Rectangle {
+        y: vu ? 0 : 12px;
+        width: parent.width;
+        height: parent.height;
+        opacity: vu ? 1 : 0;
+        animate y { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        animate opacity { duration: 200ms; easing: ease-out; }
+        @children
+    }
+}

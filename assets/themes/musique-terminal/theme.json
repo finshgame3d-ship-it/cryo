@@ -1,0 +1,91 @@
+{
+  "nom": "Musique · Terminal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#141c2b",
+    "bas": "#0a0e16"
+  },
+  "calques": [
+    {
+      "nom": "Fenêtre",
+      "x": 6,
+      "y": 6,
+      "type": "rectangle",
+      "largeur": 308,
+      "hauteur": 228,
+      "couleur": "#0c121e55",
+      "rayon": 6,
+      "contour": 1,
+      "couleur_contour": "#dce6f866"
+    },
+    {
+      "nom": "Invite",
+      "x": 16,
+      "y": 16,
+      "type": "texte",
+      "texte": "~ $ cryo --musique",
+      "taille": 11,
+      "couleur": "#9fb3d6",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Infos",
+      "x": 16,
+      "y": 44,
+      "type": "texte",
+      "texte": "titre   {musique.titre:24}\nartiste {musique.artiste:24}\nalbum   {musique.album:24}\nappli   {musique.appli}\nétat    {musique.etat}",
+      "taille": 12,
+      "couleur": "#dce6f8",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Avancement",
+      "x": 16,
+      "y": 150,
+      "type": "capteur",
+      "capteur": "musique.progression",
+      "style": "barre",
+      "largeur": 288,
+      "hauteur": 10,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#8fe0e6",
+      "couleur_piste": "#dce6f81f",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Temps",
+      "x": 16,
+      "y": 168,
+      "type": "texte",
+      "texte": "[{musique.temps} / {musique.duree}]",
+      "taille": 12,
+      "couleur": "#8fe0e6",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 304,
+      "y": 206,
+      "type": "horloge",
+      "format": "HH:mm:ss",
+      "taille": 12,
+      "couleur": "#9fb3d6",
+      "police": "mono",
+      "alignement": "droite"
+    }
+  ]
+}

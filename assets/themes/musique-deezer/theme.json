@@ -1,0 +1,100 @@
+{
+  "nom": "Musique · Deezer",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "degrade",
+    "haut": "#2b0b4f",
+    "bas": "#0f0d16"
+  },
+  "calques": [
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 8,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 12,
+      "couleur": "#cfc3e6",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Pochette",
+      "x": 112,
+      "y": 40,
+      "type": "pochette",
+      "source": "musique.pochette",
+      "largeur": 96,
+      "hauteur": 96,
+      "rayon": 48
+    },
+    {
+      "nom": "Avancement",
+      "x": 160,
+      "y": 88,
+      "type": "capteur",
+      "capteur": "musique.progression",
+      "style": "anneau",
+      "rayon": 58,
+      "epaisseur": 5,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#a238ff",
+      "couleur_piste": "#ffffff1f",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "Temps",
+      "x": 160,
+      "y": 148,
+      "type": "texte",
+      "texte": "{musique.temps} / {musique.duree}",
+      "taille": 11,
+      "couleur": "#cfc3e6",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Titre",
+      "x": 160,
+      "y": 166,
+      "type": "texte",
+      "texte": "{musique.titre:26}",
+      "taille": 18,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Artiste",
+      "x": 160,
+      "y": 192,
+      "type": "texte",
+      "texte": "{musique.artiste:34}",
+      "taille": 13,
+      "couleur": "#cfc3e6",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Appli",
+      "x": 160,
+      "y": 216,
+      "type": "texte",
+      "texte": "{musique.appli}",
+      "taille": 11,
+      "couleur": "#a238ff",
+      "police": "grasse",
+      "alignement": "centre"
+    }
+  ]
+}

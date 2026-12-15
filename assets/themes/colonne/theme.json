@@ -1,0 +1,151 @@
+{
+  "nom": "Colonne (portrait)",
+  "version": 1,
+  "largeur": 240,
+  "hauteur": 320,
+  "fond": {
+    "type": "degrade",
+    "haut": "#1b2a4a",
+    "bas": "#05070c"
+  },
+  "calques": [
+    {
+      "nom": "Heure",
+      "x": 120,
+      "y": 14,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 50,
+      "couleur": "#ffffff",
+      "alignement": "centre",
+      "police": "grasse"
+    },
+    {
+      "nom": "Date",
+      "x": 120,
+      "y": 72,
+      "type": "horloge",
+      "format": "ddd d MMMM",
+      "taille": 13,
+      "couleur": "#c8d2e0",
+      "alignement": "centre",
+      "police": "normale"
+    },
+    {
+      "nom": "Panneau",
+      "x": 12,
+      "y": 100,
+      "type": "rectangle",
+      "largeur": 216,
+      "hauteur": 206,
+      "couleur": "#ffffff14",
+      "rayon": 18
+    },
+    {
+      "nom": "CPU",
+      "x": 70,
+      "y": 160,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "anneau",
+      "rayon": 40,
+      "epaisseur": 9,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#7fd8ff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 24,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 170,
+      "y": 160,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "anneau",
+      "rayon": 40,
+      "epaisseur": 9,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "GPU",
+      "couleur": "#a98bff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [
+        {
+          "a_partir_de": 70,
+          "couleur": "#ffb454"
+        },
+        {
+          "a_partir_de": 85,
+          "couleur": "#ff6b6b"
+        }
+      ],
+      "texte": {
+        "taille": 24,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "RAM",
+      "x": 28,
+      "y": 240,
+      "type": "capteur",
+      "capteur": "ram.pourcentage",
+      "style": "barre",
+      "largeur": 184,
+      "hauteur": 8,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "RAM",
+      "couleur": "#7fd8ff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 12,
+        "couleur": "#ffffff",
+        "police": "normale"
+      }
+    },
+    {
+      "nom": "Charge CPU",
+      "x": 28,
+      "y": 282,
+      "type": "capteur",
+      "capteur": "cpu.charge",
+      "style": "barre",
+      "largeur": 184,
+      "hauteur": 8,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": " %",
+      "libelle": "CHARGE CPU",
+      "couleur": "#5ee3b0",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 12,
+        "couleur": "#ffffff",
+        "police": "normale"
+      }
+    }
+  ]
+}
