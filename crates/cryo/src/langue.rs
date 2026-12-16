@@ -124,7 +124,8 @@ fn traduire(fr: &str) -> String {
                 if parts.peek().is_some() {
                     let v = it.next().unwrap_or_default();
                     // une valeur peut elle-même être traduisible (« fond fixe »)
-                    sortie += &d.exact.get(&v).cloned().unwrap_or(v);
+                    // (plus courte que le texte : la récursion s'arrête)
+                    sortie += &if v.len() < fr.len() { traduire(&v) } else { v };
                 }
             }
             return sortie;

@@ -14,6 +14,20 @@ pub mod editeur;
 mod klipy;
 mod partage;
 
+/// Met un modèle à jour ligne par ligne, sans le recréer (les composants
+/// affichés, et les clics en cours, restent en place).
+fn maj_modele<T: Clone + PartialEq + 'static>(m: &VecModel<T>, v: Vec<T>) {
+    if m.row_count() != v.len() {
+        m.set_vec(v);
+        return;
+    }
+    for (i, x) in v.into_iter().enumerate() {
+        if m.row_data(i).as_ref() != Some(&x) {
+            m.set_row_data(i, x);
+        }
+    }
+}
+
 /// Les tests qui changent CRYO_DOSSIER passent un par un.
 #[cfg(test)]
 pub(crate) static DOSSIER_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -237,6 +251,17 @@ pub struct Appli {
     gif_animes: HashMap<usize, Rc<Vec<(SharedPixelBuffer<Rgba8Pixel>, u64)>>>,
     /// GIF survolé, image courante, date de la suivante
     gif_survol: Option<(usize, usize, Instant)>,
+    /// RGB : réglages partagés avec le fil RGB, son état, l'appareil choisi
+    rgb_config: Arc<Mutex<cryo::rgb::ConfigRgb>>,
+    rgb_etat: Arc<Mutex<cryo::rgb::EtatRgb>>,
+    rgb_selection: String,
+    /// Glissement en cours : (clé, redimensionner, décalage x, décalage y)
+    rgb_glisse: Option<(String, bool, f32, f32)>,
+    minuterie_rgb: Timer,
+    /// Modèles gardés d'une image à l'autre : les remplacer sans cesse
+    /// casserait les clics en cours (interrupteurs des appareils).
+    rgb_m_appareils: Rc<VecModel<AppareilRgb>>,
+    rgb_m_blocs: Rc<VecModel<BlocRgb>>,
     minuterie_gif: Timer,
 
     conv_active: bool,
@@ -291,6 +316,9 @@ pub fn lancer(service: Service, infos: Arc<Mutex<InfosCapteurs>>, ouvrir: bool) 
     let mut appli = Appli::nouvelle(service, infos);
     appli.rendu_transparent = rendu_transparent;
     appli.charger_css();
+    // RGB : le fil tourne tout le temps (il ne fait rien tant que c'est désactivé)
+    *appli.rgb_config.lock().unwrap() = appli.cfg().rgb.clone();
+    cryo::rgb::demarrer(appli.rgb_config.clone(), appli.rgb_etat.clone(), Arc::new(std::sync::atomic::AtomicBool::new(false)));
     let discord = appli.cfg().discord_actif;
     appliquer_langue(&appli.cfg().langue);
     if appli.cfg().premier_lancement == 0 {
@@ -351,6 +379,9 @@ impl Appli {
             editeur: None, ed_a_rendre: true, dernier_rendu_ed: None, props_pour: None,
             vignettes: HashMap::new(), signature_themes: String::new(), dernier_scan: None, suppression: None,
             gifs: vec![], gif_images: vec![], gif_requete: String::new(), mise_en_page: 0, gif_page: 1, gif_suivant: false, gif_generation: 0, gif_animes: HashMap::new(), gif_survol: None, minuterie_gif: Timer::default(),
+            rgb_config: Arc::new(Mutex::new(Default::default())), rgb_etat: Arc::new(Mutex::new(Default::default())),
+            rgb_selection: String::new(), rgb_glisse: None, minuterie_rgb: Timer::default(),
+            rgb_m_appareils: Rc::new(VecModel::default()), rgb_m_blocs: Rc::new(VecModel::default()),
             conv_active: false, message_fin: None, pipette: None, conflit_signale: false,
             rendu_transparent: true, flou_maison: Arc::new(Mutex::new(None)), flou_exclu: false,
             loupe_ko: false, acrylique_systeme: None, veut_acrylique_systeme: false, enregistrement: false,
@@ -464,6 +495,12 @@ impl Appli {
         });
         self.fenetre = Some(w);
         self.remplir();
+        // Aperçu de la page RGB, rafraîchi seulement quand elle est affichée
+        self.minuterie_rgb.start(TimerMode::Repeated, Duration::from_millis(66), || avec(|a| {
+            if a.fenetre.as_ref().map(|w| w.global::<Etat>().get_page() == 4).unwrap_or(false) {
+                a.maj_rgb();
+            }
+        }));
         self.choisir_mise_en_page(self.mise_en_page);
         if let Some(w) = &self.fenetre {
             if let Err(e) = w.show() {
@@ -743,6 +780,14 @@ impl Appli {
         e.set_source_flou(if cfg.source_flou == "fond" { 1 } else { 0 });
         e.set_barre_reduite(cfg.barre_reduite);
         e.set_discord_actif(cfg.discord_actif);
+        e.set_rgb_effets(ModelRc::new(VecModel::from(cryo::rgb::EFFETS.iter().map(|(id, nom, desc)| EffetRgb {
+            id: (*id).into(), nom: cryo::langue::t(nom).into(), description: cryo::langue::t(desc).into(),
+        }).collect::<Vec<_>>())));
+        e.set_rgb_formes(ModelRc::new(VecModel::from(cryo::rgb::elements::FORMES.iter().map(|(id, nom)| EffetRgb {
+            id: (*id).into(), nom: cryo::langue::t(nom).into(), description: SharedString::new(),
+        }).collect::<Vec<_>>())));
+        e.set_rgb_appareils(ModelRc::from(self.rgb_m_appareils.clone()));
+        e.set_rgb_blocs(ModelRc::from(self.rgb_m_blocs.clone()));
         e.set_don_configure(cryo::dons::configures());
         e.set_don_kofi(cryo::dons::KOFI.trim().into());
         e.set_don_github(cryo::dons::GITHUB_SPONSORS.trim().into());
@@ -931,6 +976,67 @@ impl Appli {
             a.appliquer_apparence();
         }));
         e.on_basculer_discord(|| avec(|a| a.basculer_discord()));
+        // RGB
+        e.on_rgb_basculer(|| avec(|a| a.rgb_modifier(|c| c.actif = !c.actif)));
+        e.on_rgb_choisir_effet(|id| avec(move |a| a.rgb_modifier(|c| c.effet = id.to_string())));
+        e.on_rgb_couleur(|i, c| avec(move |a| {
+            let hex = apparence::en_hex(c);
+            a.rgb_modifier(|r| if i == 0 { r.couleur1 = hex.clone() } else { r.couleur2 = hex.clone() });
+        }));
+        e.on_rgb_reglage(|cle, v| avec(move |a| a.rgb_modifier(|c| match cle.as_str() {
+            "vitesse" => c.vitesse = v,
+            "luminosite" => c.luminosite = v,
+            "angle" => c.angle = v,
+            _ => {}
+        })));
+        e.on_rgb_basculer_appareil(|cle| avec(move |a| a.rgb_modifier(|c| {
+            if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle.as_str()) {
+                p.actif = !p.actif;
+            }
+        })));
+        e.on_rgb_choisir_appareil(|cle| avec(move |a| { a.rgb_selection = cle.to_string(); a.maj_rgb(); }));
+        e.on_rgb_appui(|x, y| avec(move |a| a.rgb_appui(x, y)));
+        e.on_rgb_glisser(|x, y| avec(move |a| a.rgb_glisser(x, y)));
+        e.on_rgb_basculer_solo(|cle| avec(move |a| a.rgb_modifier(|c| {
+            c.solo = if c.solo == cle.as_str() { String::new() } else { cle.to_string() };
+        })));
+        e.on_rgb_forme(|f| avec(move |a| {
+            let cle = a.rgb_selection.clone();
+            a.rgb_modifier(|c| if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
+                p.forme = f.to_string();
+                // Taille adaptée à la nouvelle silhouette, au même endroit
+                let (l, h) = cryo::rgb::elements::taille_defaut(if f.as_str() == "auto" { "ruban" } else { f.as_str() }, p.nombre);
+                if f.as_str() != "auto" {
+                    p.l = l.min(1.0 - p.x);
+                    p.h = h.min(1.0 - p.y);
+                }
+            });
+        }));
+        e.on_rgb_nombre(|n| avec(move |a| {
+            let cle = a.rgb_selection.clone();
+            a.rgb_modifier(|c| if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
+                let ancien = p.nombre.max(1) as f32;
+                p.nombre = n.clamp(1, 8) as u32;
+                // Ventilateurs côte à côte : la longueur suit le nombre
+                if p.l * cryo::rgb::RAPPORT >= p.h {
+                    p.l = (p.l / ancien * p.nombre as f32).min(1.0 - p.x);
+                } else {
+                    p.h = (p.h / ancien * p.nombre as f32).min(1.0 - p.y);
+                }
+            });
+        }));
+        e.on_rgb_leds(|n| avec(move |a| {
+            let cle = a.rgb_selection.clone();
+            let reglable = a.rgb_etat.lock().unwrap().elements.iter().find(|e| e.cle == cle).and_then(|e| e.reglable.clone());
+            if let Some((cle_taille, min, max)) = reglable {
+                a.rgb_modifier(|c| { c.tailles.insert(cle_taille, (n.max(0) as u32).clamp(min, max)); });
+            }
+        }));
+        e.on_rgb_relache(|| avec(|a| {
+            if a.rgb_glisse.take().is_some() {
+                a.rgb_enregistrer();
+            }
+        }));
         e.on_copier_litecoin(|| avec(|a| {
             if apparence::copier(cryo::dons::LITECOIN.trim()) {
                 a.message("Adresse Litecoin copiée", false);
@@ -1757,6 +1863,123 @@ impl Appli {
         }
     }
 
+    /// Change les réglages RGB (effet en direct) et les enregistre.
+    fn rgb_modifier(&mut self, f: impl FnOnce(&mut cryo::rgb::ConfigRgb)) {
+        f(&mut self.rgb_config.lock().unwrap());
+        self.rgb_enregistrer();
+        self.maj_rgb();
+    }
+
+    fn rgb_enregistrer(&mut self) {
+        let r = self.rgb_config.lock().unwrap().clone();
+        self.service.modifier_interface(|c| c.rgb = r);
+    }
+
+    /// Élément sous le pointeur (le dernier dessiné est au-dessus).
+    fn rgb_appui(&mut self, x: f32, y: f32) {
+        let cfg = self.rgb_config.lock().unwrap().clone();
+        let presents: Vec<String> = self.rgb_etat.lock().unwrap().elements.iter().map(|e| e.cle.clone()).collect();
+        let touche = cfg.placements.iter().rev()
+            .filter(|p| presents.contains(&p.cle))
+            .find(|p| x >= p.x - 0.01 && x <= p.x + p.l + 0.015 && y >= p.y - 0.015 && y <= p.y + p.h + 0.025);
+        self.rgb_glisse = touche.map(|p| {
+            let coin = x >= p.x + p.l - 0.02 && y >= p.y + p.h - 0.035;
+            (p.cle.clone(), coin, if coin { p.x + p.l - x } else { x - p.x }, if coin { p.y + p.h - y } else { y - p.y })
+        });
+        if let Some((cle, ..)) = &self.rgb_glisse {
+            self.rgb_selection = cle.clone();
+        }
+        self.maj_rgb();
+    }
+
+    fn rgb_glisser(&mut self, x: f32, y: f32) {
+        let Some((cle, coin, dx, dy)) = self.rgb_glisse.clone() else { return };
+        {
+            let mut c = self.rgb_config.lock().unwrap();
+            if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
+                if coin {
+                    p.l = (x + dx - p.x).clamp(0.02, 1.0 - p.x);
+                    p.h = (y + dy - p.y).clamp(0.03, 1.0 - p.y);
+                } else {
+                    p.x = (x - dx).clamp(0.0, 1.0 - p.l);
+                    p.y = (y - dy).clamp(0.0, 1.0 - p.h);
+                }
+            }
+        }
+        self.maj_rgb();
+    }
+
+    /// Page RGB : état, listes, et aperçu de la toile (effet + silhouettes).
+    fn maj_rgb(&mut self) {
+        let Some(w) = &self.fenetre else { return };
+        let e = w.global::<Etat>();
+        let cfg = self.rgb_config.lock().unwrap().clone();
+        let etat = self.rgb_etat.lock().unwrap().clone();
+        e.set_rgb_actif(cfg.actif);
+        e.set_rgb_connecte(etat.connecte);
+        e.set_rgb_message(cryo::langue::t(&etat.message).into());
+        e.set_rgb_avertissement(cryo::langue::t(&etat.avertissement).into());
+        e.set_rgb_effet(cfg.effet.clone().into());
+        let desc = cryo::rgb::EFFETS.iter().find(|(id, ..)| *id == cfg.effet).map(|(_, _, d)| cryo::langue::t(d)).unwrap_or_default();
+        e.set_rgb_effet_description(desc.into());
+        e.set_rgb_couleur1(apparence::depuis_hex(&cfg.couleur1).unwrap_or(slint::Color::from_rgb_u8(127, 216, 255)));
+        e.set_rgb_couleur2(apparence::depuis_hex(&cfg.couleur2).unwrap_or(slint::Color::from_rgb_u8(255, 79, 216)));
+        e.set_rgb_vitesse(cfg.vitesse);
+        e.set_rgb_luminosite(cfg.luminosite);
+        e.set_rgb_angle(cfg.angle);
+        e.set_rgb_solo(cfg.solo.clone().into());
+        // L'élément choisi a disparu (débranché) : plus de sélection
+        if !self.rgb_selection.is_empty() && !etat.elements.iter().any(|x| x.cle == self.rgb_selection) {
+            self.rgb_selection.clear();
+        }
+        e.set_rgb_selection(self.rgb_selection.clone().into());
+        let mut appareils = Vec::new();
+        let mut blocs = Vec::new();
+        for el in &etat.elements {
+            let Some(p) = cfg.placements.iter().find(|p| p.cle == el.cle) else { continue };
+            let genre = el.parties.first().and_then(|pa| etat.appareils.get(pa.appareil)).map(|a| a.genre_texte()).unwrap_or("Appareil");
+            let mut detail = if el.zone.is_empty() {
+                format!("{} · {} LED", cryo::langue::t(genre), el.leds())
+            } else {
+                format!("{} · {} LED", el.zone, el.leds())
+            };
+            if el.reglable.is_some() && el.leds() == 0 {
+                detail = format!("{} · {}", el.zone, cryo::langue::t("0 LED : clique pour dire ce qui est branché"));
+            }
+            if el.parties.len() > 1 {
+                detail = format!("{detail} · {}", cryo::langue::t("filaire + sans fil"));
+            }
+            let nom = if el.zone.is_empty() { el.nom.clone() } else { format!("{} · {}", el.nom, cryo::langue::t("connecteur")) };
+            let c = etat.couleurs.get(&el.cle).and_then(|v| v.first().copied()).unwrap_or([60, 66, 78]);
+            let allume = p.actif && (cfg.solo.is_empty() || cfg.solo == el.cle);
+            appareils.push(AppareilRgb {
+                cle: el.cle.clone().into(),
+                nom: nom.clone().into(),
+                detail: detail.into(),
+                actif: p.actif,
+                solo: cfg.solo == el.cle,
+                couleur: if allume { slint::Color::from_rgb_u8(c[0], c[1], c[2]) } else { slint::Color::from_rgb_u8(40, 44, 52) },
+            });
+            blocs.push(BlocRgb {
+                x: p.x, y: p.y, l: p.l, h: p.h, nom: nom.into(),
+                choisi: p.cle == self.rgb_selection, actif: allume,
+            });
+            if p.cle == self.rgb_selection {
+                e.set_rgb_sel_nom(el.nom.clone().into());
+                e.set_rgb_sel_forme(if p.forme.is_empty() { "auto".into() } else { p.forme.clone().into() });
+                e.set_rgb_sel_nombre(p.nombre.max(1) as i32);
+                e.set_rgb_sel_leds(el.leds() as i32);
+                e.set_rgb_sel_reglable(el.reglable.is_some());
+                e.set_rgb_sel_max(el.reglable.as_ref().map(|r| r.2.min(300) as i32).unwrap_or(0));
+            }
+        }
+        maj_modele(&self.rgb_m_appareils, appareils);
+        maj_modele(&self.rgb_m_blocs, blocs);
+        let (l, h) = (960u32, 540u32);
+        let px = cryo::rgb::silhouettes::dessiner(&cfg, &etat, &self.rgb_selection, l, h);
+        e.set_rgb_apercu(Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&px, l, h)));
+    }
+
     /// Le rappel « Soutenir Cryo » : une seule fois, après 7 jours, si des liens existent.
     fn rappel_don_du(&self, cfg: &Config) -> bool {
         let maintenant = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
@@ -2292,15 +2515,22 @@ fn decoder_gif(url: &str) -> Option<Vec<(SharedPixelBuffer<Rgba8Pixel>, u64)>> {
 /// Écrans Thermalright connus et ce que Cryo en fait (Paramètres).
 fn ecrans_compatibles() -> Vec<EcranCompatible> {
     use cryo_core::registre::{Statut as S, MODELES};
-    let mut v: Vec<EcranCompatible> = MODELES.iter().map(|m| EcranCompatible {
-        nom: format!("{} · {} ({})", m.marque, m.nom, m.definition).into(),
-        ids: format!("{:04X}:{:04X}", m.vid, m.pid).into(),
-        etat: cryo::langue::t(match m.statut { S::Teste => "Compatible", S::Experimental => "À l'essai", S::Prevu => "Pas encore" }).into(),
-        pris_en_charge: m.statut != S::Prevu,
-    }).collect();
-    // Les écrans pris en charge en premier
-    v.sort_by_key(|e| !e.pris_en_charge);
-    v
+    let mut modeles: Vec<_> = MODELES.iter().collect();
+    // Par famille (AIO, ventilateurs à écran, écrans), les pris en charge d'abord
+    modeles.sort_by_key(|m| (m.categorie(), m.statut == S::Prevu, m.statut != S::Teste));
+    let mut derniere = None;
+    modeles.into_iter().map(|m| {
+        let cat = m.categorie();
+        let entete = if derniere != Some(cat) { cryo::langue::t(cat.nom()) } else { String::new() };
+        derniere = Some(cat);
+        EcranCompatible {
+            entete: entete.into(),
+            nom: format!("{} · {} ({})", m.marque, m.nom, m.definition).into(),
+            ids: format!("{:04X}:{:04X}", m.vid, m.pid).into(),
+            etat: cryo::langue::t(match m.statut { S::Teste => "Compatible", S::Experimental => "À l'essai", S::Prevu => "Pas encore" }).into(),
+            pris_en_charge: m.statut != S::Prevu,
+        }
+    }).collect()
 }
 
 /// « 0,5 », « 0.5 s », « 2 » -> millisecondes (100 à 10 000).

@@ -1,0 +1,123 @@
+{
+  "nom": "RGB · Terminal",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "pochette",
+    "source": "rgb",
+    "style": "lumiere"
+  },
+  "calques": [
+    {
+      "nom": "Fenêtre",
+      "x": 16,
+      "y": 18,
+      "type": "rectangle",
+      "largeur": 288,
+      "hauteur": 204,
+      "couleur": "#05070ae8",
+      "rayon": 10,
+      "contour": 1,
+      "couleur_contour": "#ffffff40"
+    },
+    {
+      "nom": "Barre",
+      "x": 16,
+      "y": 18,
+      "type": "rectangle",
+      "largeur": 288,
+      "hauteur": 22,
+      "couleur": "#ffffff14",
+      "rayon": 10
+    },
+    {
+      "nom": "Titre",
+      "x": 28,
+      "y": 23,
+      "type": "texte",
+      "texte": "cryo@rgb: ~",
+      "taille": 11,
+      "couleur": "#ffffffb0",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Ligne 1",
+      "x": 28,
+      "y": 54,
+      "type": "texte",
+      "texte": "$ rgb --effet",
+      "taille": 13,
+      "couleur": "#ffffff",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Effet",
+      "x": 28,
+      "y": 74,
+      "type": "texte",
+      "texte": "> {rgb.effet}",
+      "taille": 13,
+      "couleur": "#9cff9c",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Ligne 2",
+      "x": 28,
+      "y": 104,
+      "type": "texte",
+      "texte": "$ sensors",
+      "taille": 13,
+      "couleur": "#ffffff",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "CPU",
+      "x": 28,
+      "y": 124,
+      "type": "texte",
+      "texte": "cpu  {cpu.temperature}°  {cpu.charge} %",
+      "taille": 13,
+      "couleur": "#9cd8ff",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "GPU",
+      "x": 28,
+      "y": 144,
+      "type": "texte",
+      "texte": "gpu  {gpu.temperature}°  {gpu.charge} %",
+      "taille": 13,
+      "couleur": "#9cd8ff",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "RAM",
+      "x": 28,
+      "y": 164,
+      "type": "texte",
+      "texte": "ram  {ram.pourcentage} %",
+      "taille": 13,
+      "couleur": "#9cd8ff",
+      "police": "mono",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "Heure",
+      "x": 28,
+      "y": 194,
+      "type": "horloge",
+      "format": "HH:mm:ss",
+      "taille": 13,
+      "couleur": "#ffffff80",
+      "police": "mono",
+      "alignement": "gauche"
+    }
+  ]
+}

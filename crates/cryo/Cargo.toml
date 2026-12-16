@@ -16,6 +16,7 @@ interface = ["dep:slint", "dep:slint-build", "dep:rfd", "dep:ureq", "dep:image",
 cryo-core = { path = "../cryo-core", default-features = false, features = ["faux"] }
 cryo-rendu = { path = "../cryo-rendu" }
 serde = { version = "1", features = ["derive"] }
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
 serde_json = "1"
 log = "0.4"
 slint = { version = "1.19", optional = true, features = ["raw-window-handle-06"] }
@@ -38,7 +39,7 @@ windows-sys = { version = "0.59", features = [
     "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi",
     "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader",
     "Win32_UI_Magnification", "Win32_UI_Controls", "Win32_System_Diagnostics_ToolHelp",
-    "Win32_Globalization",
+    "Win32_Globalization", "Win32_System_JobObjects",
 ] }
 
 # Musique en cours (contrôles média de Windows)

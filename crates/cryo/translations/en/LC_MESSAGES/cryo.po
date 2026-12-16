@@ -1413,6 +1413,309 @@ msgstr "playing"
 msgid "pause"
 msgstr "paused"
 
+msgid "0 LED : clique pour dire ce qui est branché"
+msgstr "0 LEDs: click to say what is plugged in"
+
+msgid "Aurore boréale"
+msgstr "Aurora"
+
+msgid "Cryo n'est pas lancé en administrateur : la RAM et certaines cartes mères restent invisibles"
+msgstr "Cryo is not running as administrator: RAM and some motherboards stay hidden"
+
+msgid "Des cercles de couleur partent du centre"
+msgstr "Rings of color spread from the center"
+
+msgid "Des couleurs liquides qui se mélangent"
+msgstr "Liquid colors blending together"
+
+msgid "Des gouttes de lumière qui tombent"
+msgstr "Drops of light falling down"
+
+msgid "Des voiles de lumière qui ondulent"
+msgstr "Curtains of light waving"
+
+msgid "Forme"
+msgstr "Shape"
+
+msgid "LED sur ce connecteur (ventilateur Corsair : souvent 8 à 16 chacun)"
+msgstr "LEDs on this header (Corsair fan: often 8 to 16 each)"
+
+msgid "Les deux couleurs qui pulsent tour à tour"
+msgstr "The two colors pulsing in turn"
+
+msgid "Néon"
+msgstr "Neon"
+
+msgid "Pilote PawnIO absent : la RAM et certaines cartes mères restent invisibles (réinstalle Cryo en cochant PawnIO)"
+msgstr "PawnIO driver missing: RAM and some motherboards stay hidden (reinstall Cryo with PawnIO ticked)"
+
+msgid "Pompe AIO"
+msgstr "AIO pump"
+
+msgid "Seul"
+msgstr "Solo"
+
+msgid "Tout rallumer"
+msgstr "Turn all back on"
+
+msgid "Une barre lumineuse fait des allers-retours"
+msgstr "A bar of light sweeping back and forth"
+
+msgid "Ventilateurs"
+msgstr "Fans"
+
+msgid "Ventilateurs à écran"
+msgstr "Fans with a screen"
+
+msgid "Watercooling (AIO)"
+msgstr "Liquid coolers (AIO)"
+
+msgid "connecteur"
+msgstr "header"
+
+msgid "filaire + sans fil"
+msgstr "wired + wireless"
+
+msgid "Écrans de boîtier et USB"
+msgstr "Case and USB screens"
+
+msgid "Ondulation"
+msgstr "Ripple"
+
+msgid "Balayage"
+msgstr "Scanner"
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "Pluie"
+msgstr "Rain"
+
+msgid "Ventilateur"
+msgstr "Fan"
+
+msgid "Ruban"
+msgstr "Strip"
+
+msgid "RAM"
+msgstr "RAM"
+
+msgid "GPU"
+msgstr "GPU"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Tapis"
+msgstr "Mousepad"
+
+msgid "Boîtier"
+msgstr "Case"
+
+msgid "Active le RGB pour voir tes appareils"
+msgstr "Turn on RGB to see your devices"
+
+msgid "Aucun appareil RGB trouvé"
+msgstr "No RGB device found"
+
+msgid "Le moteur RGB démarre… (la première détection prend quelques secondes)"
+msgstr "The RGB engine is starting… (the first scan takes a few seconds)"
+
+msgid "{} : moteur RGB introuvable, réinstalle Cryo"
+msgstr "{}: RGB engine not found, reinstall Cryo"
+
+msgid "RGB actif : {} appareil(s)"
+msgstr "RGB on: {} device(s)"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "Glisse les appareils · coin en bas à droite : taille"
+msgstr "Drag devices · bottom-right corner: size"
+
+msgid "Aucun appareil RGB trouvé par OpenRGB"
+msgstr "No RGB device found by OpenRGB"
+
+msgid "Active le RGB et lance OpenRGB pour voir tes appareils"
+msgstr "Turn on RGB and start OpenRGB to see your devices"
+
+msgid "Appareils"
+msgstr "Devices"
+
+msgid "Effet"
+msgstr "Effect"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Couleur 1"
+msgstr "Color 1"
+
+msgid "Couleur 2"
+msgstr "Color 2"
+
+msgid "Vitesse"
+msgstr "Speed"
+
+msgid "Direction"
+msgstr "Direction"
+
+msgid "Couleur unie"
+msgstr "Solid color"
+
+msgid "Tout d'une seule couleur"
+msgstr "Everything in one color"
+
+msgid "Respiration"
+msgstr "Breathing"
+
+msgid "La couleur s'allume et s'éteint doucement"
+msgstr "The color fades in and out"
+
+msgid "Cycle arc-en-ciel"
+msgstr "Rainbow cycle"
+
+msgid "Tous les appareils changent de couleur ensemble"
+msgstr "All devices change color together"
+
+msgid "Vague arc-en-ciel"
+msgstr "Rainbow wave"
+
+msgid "L'arc-en-ciel traverse la toile"
+msgstr "The rainbow sweeps across the canvas"
+
+msgid "Dégradé animé"
+msgstr "Animated gradient"
+
+msgid "Deux couleurs qui glissent l'une dans l'autre"
+msgstr "Two colors flowing into each other"
+
+msgid "Spirale"
+msgstr "Spiral"
+
+msgid "Un arc-en-ciel qui tourne autour du centre"
+msgstr "A rainbow spinning around the center"
+
+msgid "Étoiles"
+msgstr "Stars"
+
+msgid "Des LED qui scintillent au hasard"
+msgstr "LEDs twinkling at random"
+
+msgid "Feu"
+msgstr "Fire"
+
+msgid "Des flammes qui montent"
+msgstr "Rising flames"
+
+msgid "Température CPU "
+msgstr "CPU temperature "
+
+msgid "Bleu quand le processeur est froid, rouge quand il chauffe"
+msgstr "Blue when the CPU is cool, red when it gets hot"
+
+msgid "Écran ambiant"
+msgstr "Screen ambience"
+
+msgid "Les couleurs de ton écran, comme un Ambilight"
+msgstr "Your screen colors, like Ambilight"
+
+msgid "Pochette de l'album "
+msgstr "Album art "
+
+msgid "La couleur de la musique en cours"
+msgstr "The color of the music playing"
+
+msgid "Éteint"
+msgstr "Off"
+
+msgid "Toutes les LED éteintes"
+msgstr "All LEDs off"
+
+msgid "RGB piloté par Cryo : désactivé"
+msgstr "RGB controlled by Cryo: off"
+
+msgid "OpenRGB démarre… (la première détection prend quelques secondes)"
+msgstr "OpenRGB is starting… (the first scan takes a few seconds)"
+
+msgid "{} : installe OpenRGB et active son serveur SDK"
+msgstr "{}: install OpenRGB and enable its SDK server"
+
+msgid "OpenRGB ne répond pas sur {}"
+msgstr "OpenRGB is not answering on {}"
+
+msgid "Connecté à OpenRGB : {} appareil(s)"
+msgstr "Connected to OpenRGB: {} device(s)"
+
+msgid "OpenRGB a fermé la connexion"
+msgstr "OpenRGB closed the connection"
+
+msgid "{} · {} LED"
+msgstr "{} · {} LEDs"
+
+msgid "Carte mère"
+msgstr "Motherboard"
+
+msgid "Mémoire"
+msgstr "Memory"
+
+msgid "Carte graphique"
+msgstr "Graphics card"
+
+msgid "Watercooling"
+msgstr "Liquid cooler"
+
+msgid "Ruban LED"
+msgstr "LED strip"
+
+msgid "Clavier"
+msgstr "Keyboard"
+
+msgid "Souris"
+msgstr "Mouse"
+
+msgid "Tapis de souris"
+msgstr "Mousepad"
+
+msgid "Casque"
+msgstr "Headset"
+
+msgid "Support de casque"
+msgstr "Headset stand"
+
+msgid "Manette"
+msgstr "Gamepad"
+
+msgid "Ampoule"
+msgstr "Light bulb"
+
+msgid "Haut-parleur"
+msgstr "Speaker"
+
+msgid "Virtuel"
+msgstr "Virtual"
+
+msgid "Stockage"
+msgstr "Storage"
+
+msgid "Micro"
+msgstr "Microphone"
+
+msgid "Accessoire"
+msgstr "Accessory"
+
+msgid "Clavier numérique"
+msgstr "Keypad"
+
+msgid "Ordinateur portable"
+msgstr "Laptop"
+
+msgid "Moniteur"
+msgstr "Monitor"
+
+msgid "Appareil"
+msgstr "Device"
+
 msgid "Go"
 msgstr "GB"
 

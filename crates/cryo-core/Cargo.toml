@@ -8,7 +8,7 @@ license.workspace = true
 [features]
 default = ["materiel", "systeme"]
 # Accès réel au matériel USB (hidapi)
-materiel = ["dep:hidapi"]
+materiel = ["dep:hidapi", "dep:rusb", "dep:windows-sys", "dep:serialport"]
 # Détection des programmes en conflit (liste des processus)
 systeme = ["dep:sysinfo"]
 # Faux écran pour les tests et le mode simulation
@@ -16,11 +16,24 @@ faux = []
 
 [dependencies]
 thiserror = "2"
+jpeg-encoder = "0.7"
+# En-têtes chiffrés des écrans Lian Li
+des = "0.8"
 log = "0.4"
 sysinfo = { version = "0.33", optional = true, default-features = false, features = ["system"] }
 
+# USB bulk (écrans bulk / LY / NZXT) ; libusb compilé avec le projet
+rusb = { version = "0.9", optional = true, features = ["vendored"] }
+# Petits écrans série (Turing / XuanFang) ; sans libudev sous Linux
+serialport = { version = "4", optional = true, default-features = false }
+
 [target.'cfg(windows)'.dependencies]
 hidapi = { version = "2.6", optional = true, default-features = false, features = ["windows-native"] }
+# Écrans vus comme un disque (SCSI) : SetupAPI + DeviceIoControl
+windows-sys = { version = "0.59", optional = true, features = [
+    "Win32_Foundation", "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Security",
+] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 hidapi = { version = "2.6", optional = true, default-features = false, features = ["linux-native"] }

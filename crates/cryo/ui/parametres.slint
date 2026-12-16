@@ -423,7 +423,15 @@ export component PageParametres inherits VerticalLayout {
                     font-size: 12px;
                     wrap: word-wrap;
                 }
-                for e in Etat.ecrans-compatibles: HorizontalLayout {
+                for e in Etat.ecrans-compatibles: VerticalLayout {
+                  spacing: 6px;
+                  if e.entete != "": Text {
+                    text: e.entete;
+                    color: Cryo.texte;
+                    font-size: 14px;
+                    font-weight: 700;
+                  }
+                  HorizontalLayout {
                     spacing: 10px;
                     Rectangle {
                         width: 86px;
@@ -435,6 +443,7 @@ export component PageParametres inherits VerticalLayout {
                     }
                     Text { text: e.nom; color: e.pris-en-charge ? Cryo.texte : Cryo.texte2; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                     Text { text: e.ids; color: Cryo.texte3; font-size: 12px; vertical-alignment: center; }
+                }
                 }
             }
 

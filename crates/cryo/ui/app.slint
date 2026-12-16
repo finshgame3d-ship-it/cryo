@@ -1,12 +1,13 @@
 import { Palette } from "std-widgets.slint";
 import { Cryo, Icones, Icone, Apparition } from "style.slint";
-import { Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue } from "etat.slint";
+import { Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue, EffetRgb, AppareilRgb, BlocRgb } from "etat.slint";
 import { PageAccueil } from "accueil.slint";
 import { PageEditeur } from "editeur.slint";
 import { PageBibliotheque } from "bibliotheque.slint";
 import { PageParametres } from "parametres.slint";
+import { PageRgb } from "rgb.slint";
 
-export { Cryo, Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue }
+export { Cryo, Etat, LigneCapteur, CalqueVue, Propriete, Boite, ThemeVue, GifVue, Guide, EcranCompatible, PaletteVue, EffetRgb, AppareilRgb, BlocRgb }
 
 component Onglet inherits Rectangle {
     in property <string> texte;
@@ -119,6 +120,7 @@ export component AppWindow inherits Window {
             Onglet { texte: @tr("Accueil"); icone: Icones.accueil; numero: 0; compact: compact; }
             Onglet { texte: @tr("Éditeur"); icone: Icones.editeur; numero: 1; compact: compact; }
             Onglet { texte: @tr("Bibliothèque"); icone: Icones.bibliotheque; numero: 2; compact: compact; }
+            Onglet { texte: @tr("RGB"); icone: Icones.rgb; numero: 4; compact: compact; }
             Rectangle { vertical-stretch: 1; }
             // Paramètres en bas, comme SignalRGB
             Onglet { texte: @tr("Paramètres"); icone: Icones.parametres; numero: 3; compact: compact; }
@@ -136,6 +138,7 @@ export component AppWindow inherits Window {
                 if Etat.page == 1: Apparition { vertical-stretch: 1; PageEditeur { width: parent.width; height: parent.height; } }
                 if Etat.page == 2: Apparition { vertical-stretch: 1; PageBibliotheque { width: parent.width; height: parent.height; } }
                 if Etat.page == 3: Apparition { vertical-stretch: 1; PageParametres { width: parent.width; height: parent.height; } }
+                if Etat.page == 4: Apparition { vertical-stretch: 1; PageRgb { width: parent.width; height: parent.height; } }
             }
 
             // Message éphémère

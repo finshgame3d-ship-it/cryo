@@ -21,16 +21,34 @@ use crate::config::{self, Config};
 /// Ce qui reçoit les images (le vrai écran, ou le faux dans les tests).
 /// Créé et utilisé uniquement dans le fil d'affichage.
 pub trait Afficheur {
-    fn afficher(&mut self, img: &Image) -> Result<(), String>;
+    /// Envoie un canevas dessiné à la taille [`Afficheur::canevas`].
+    fn afficher(&mut self, img: &Image, orientation: u32) -> Result<(), String>;
     fn modele(&self) -> Option<String>;
+    /// Taille du canevas pour une orientation (320×240 par défaut).
+    fn canevas(&self, orientation: u32) -> (u32, u32) {
+        if orientation % 180 == 0 { (320, 240) } else { (240, 320) }
+    }
 }
 
 impl<T: Transport> Afficheur for PanneauHidType2<T> {
-    fn afficher(&mut self, img: &Image) -> Result<(), String> {
+    fn afficher(&mut self, img: &Image, _orientation: u32) -> Result<(), String> {
         PanneauHidType2::afficher(self, img).map_err(|e| e.to_string())
     }
     fn modele(&self) -> Option<String> {
         self.infos.as_ref().map(|i| format!("{} (PM={})", i.nom_modele(), i.pm))
+    }
+}
+
+/// Tous les écrans de cryo-core (Thermalright, NZXT, USB-C…).
+impl Afficheur for Box<dyn cryo_core::ecrans::Ecran> {
+    fn afficher(&mut self, img: &Image, orientation: u32) -> Result<(), String> {
+        self.envoyer(img, orientation).map_err(|e| e.to_string())
+    }
+    fn modele(&self) -> Option<String> {
+        Some(self.nom())
+    }
+    fn canevas(&self, orientation: u32) -> (u32, u32) {
+        cryo_core::ecrans::Ecran::canevas(self.as_ref(), orientation)
     }
 }
 
@@ -310,8 +328,17 @@ impl Boucle {
             // Capteurs lus même sans écran : l'interface les affiche quand même.
             if derniere_lecture.map(|t| t.elapsed().as_millis() as u32 >= cfg.periode_capteurs_ms).unwrap_or(true) {
                 valeurs = (self.capteurs)(cfg.periode_capteurs_ms);
+                // Valeurs de démonstration (captures d'écran du README)
+                if std::env::var_os("CRYO_DEMO").is_some() {
+                    for (k, v) in [("cpu.temperature", 46.0), ("gpu.temperature", 38.0), ("cpu.charge", 18.0), ("gpu.charge", 9.0),
+                                   ("pompe", 2600.0), ("ram.pourcentage", 41.0), ("ventilateur", 1150.0)] {
+                        valeurs.0.entry(k.into()).or_insert(v);
+                    }
+                }
                 derniere_lecture = Some(Instant::now());
                 self.etat.lock().unwrap().capteurs = valeurs.clone();
+                // Pour l'effet RGB « Température CPU »
+                cryo_rendu::externes::definir_nombre("rgb.cpu", cryo_rendu::Capteurs::valeur(&valeurs, "cpu.temperature"));
             }
 
             if self.ecran.is_none() {
@@ -343,9 +370,10 @@ impl Boucle {
                 }
             };
             // Thème d'une autre forme que l'écran tourné : mis à l'échelle, centré
-            let (cl, ch) = self.options.orientation.taille_canevas();
+            let o = self.options.orientation.degres();
+            let (cl, ch) = self.ecran.as_ref().unwrap().canevas(o);
             let image = cryo_core::encodage::ajuster_dans(&image, cl, ch);
-            if let Err(err) = self.ecran.as_mut().unwrap().afficher(&image) {
+            if let Err(err) = self.ecran.as_mut().unwrap().afficher(&image, o) {
                 log::warn!("écran perdu : {err}");
                 self.ecran = None;
                 self.statut(Statut::Introuvable, &err);

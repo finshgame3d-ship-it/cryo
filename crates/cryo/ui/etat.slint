@@ -62,7 +62,35 @@ export struct PaletteVue {
     couleur: color,
 }
 
+export struct EffetRgb {
+    id: string,
+    nom: string,
+    description: string,
+}
+
+export struct AppareilRgb {
+    cle: string,
+    nom: string,
+    detail: string,
+    actif: bool,
+    solo: bool,
+    // couleur actuelle (pastille)
+    couleur: color,
+}
+
+export struct BlocRgb {
+    x: float,
+    y: float,
+    l: float,
+    h: float,
+    nom: string,
+    choisi: bool,
+    actif: bool,
+}
+
 export struct EcranCompatible {
+    // Titre de famille avant cette ligne (vide sinon)
+    entete: string,
     nom: string,
     ids: string,
     etat: string,
@@ -244,6 +272,45 @@ export global Etat {
     in property <bool> discord-connecte;
     in property <string> discord-etat: "Non connecté";
     callback basculer-discord();
+    // RGB (OpenRGB)
+    in property <bool> rgb-actif;
+    in property <bool> rgb-connecte;
+    in property <string> rgb-message;
+    in property <[EffetRgb]> rgb-effets;
+    in property <string> rgb-effet;
+    in property <string> rgb-effet-description;
+    in property <color> rgb-couleur1: #7fd8ff;
+    in property <color> rgb-couleur2: #ff4fd8;
+    in property <float> rgb-vitesse: 1;
+    in property <float> rgb-luminosite: 100;
+    in property <float> rgb-angle: 0;
+    in property <[AppareilRgb]> rgb-appareils;
+    in property <[BlocRgb]> rgb-blocs;
+    in property <image> rgb-apercu;
+    in property <string> rgb-selection;
+    callback rgb-basculer();
+    callback rgb-choisir-effet(string);
+    callback rgb-couleur(int, color);
+    callback rgb-reglage(string, float);
+    callback rgb-basculer-appareil(string);
+    callback rgb-choisir-appareil(string);
+    callback rgb-appui(float, float);
+    callback rgb-glisser(float, float);
+    callback rgb-relache();
+    in property <string> rgb-avertissement;
+    in property <string> rgb-solo;
+    in property <[EffetRgb]> rgb-formes;
+    // Élément choisi
+    in property <string> rgb-sel-nom;
+    in property <string> rgb-sel-forme;
+    in property <int> rgb-sel-nombre: 1;
+    in property <int> rgb-sel-leds;
+    in property <bool> rgb-sel-reglable;
+    in property <int> rgb-sel-max: 120;
+    callback rgb-basculer-solo(string);
+    callback rgb-forme(string);
+    callback rgb-nombre(int);
+    callback rgb-leds(int);
     // Dons
     in property <bool> don-configure;
     in property <string> don-kofi;

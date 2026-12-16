@@ -1,0 +1,368 @@
+import { ScrollView } from "std-widgets.slint";
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, Segments, Glissiere, TitrePage, Interrupteur, Pastille } from "style.slint";
+import { SelecteurCouleur } from "selecteur.slint";
+import { Etat, EffetRgb, AppareilRgb, BlocRgb } from "etat.slint";
+
+// Petit compteur « − N + ».
+component Compteur inherits HorizontalLayout {
+    in property <int> valeur;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <int> pas: 1;
+    callback change(int);
+    spacing: 6px;
+    alignment: start;
+    Bouton {
+        texte: "−";
+        actif: valeur > minimum;
+        clic => { root.change(max(root.minimum, root.valeur - root.pas)); }
+    }
+    Rectangle {
+        width: 46px;
+        border-radius: Cryo.rayon-petit;
+        background: Cryo.clair ? #0f1e320d : #ffffff0d;
+        Text { text: valeur; color: Cryo.texte; font-size: 14px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    Bouton {
+        texte: "+";
+        actif: valeur < maximum;
+        clic => { root.change(min(root.maximum, root.valeur + root.pas)); }
+    }
+}
+
+// Page RGB : une toile commune à tous les appareils (idée de SignalRGB) :
+// l'effet remplit toute la toile, chaque appareil y est dessiné à sa place
+// avec ses LED. Les appareils viennent du moteur RGB (OpenRGB).
+export component PageRgb inherits VerticalLayout {
+    spacing: 14px;
+    property <int> emplacement: 0; // couleur réglée : 0 = première, 1 = seconde
+
+    HorizontalLayout {
+        spacing: 12px;
+        TitrePage { nom: @tr("RGB"); }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: Etat.rgb-message;
+            color: Etat.rgb-connecte ? Cryo.texte2 : Cryo.texte3;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 3;
+            horizontal-alignment: right;
+        }
+        Interrupteur { active: Etat.rgb-actif; y: (parent.height - self.height) / 2; bascule => { Etat.rgb-basculer(); } }
+    }
+
+    if Etat.rgb-actif && Etat.rgb-avertissement != "": Rectangle {
+        height: 34px;
+        border-radius: Cryo.rayon-petit;
+        background: #ffb02e1f;
+        border-width: 1px;
+        border-color: #ffb02e55;
+        Text {
+            x: 12px;
+            width: parent.width - 24px;
+            text: "⚠  " + Etat.rgb-avertissement;
+            color: #ffcf7a;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 16px;
+        vertical-stretch: 1;
+
+        // ---- Toile, appareils
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+
+            Carte {
+                marge: 12px;
+                HorizontalLayout {
+                    Text { text: @tr("Disposition"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: @tr("Glisse les appareils · coin en bas à droite : taille");
+                        color: Cryo.texte3;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                    }
+                }
+                toile := Rectangle {
+                    // 16:9
+                    height: self.width * 9 / 16;
+                    border-radius: 12px;
+                    clip: true;
+                    background: #07090d;
+                    Image {
+                        width: parent.width;
+                        height: parent.height;
+                        source: Etat.rgb-apercu;
+                        image-fit: fill;
+                    }
+                    for b in Etat.rgb-blocs: Rectangle {
+                        x: parent.width * b.x;
+                        y: parent.height * b.y;
+                        width: parent.width * b.l;
+                        height: parent.height * b.h;
+                        // Nom au-dessus (ou dedans si pas de place)
+                        etiquette := Rectangle {
+                            x: 0;
+                            y: parent.y > 22px ? -20px : 2px;
+                            visible: b.choisi || parent.width >= 48px;
+                            width: min(nom.preferred-width + 12px, max(parent.width, 90px));
+                            height: 17px;
+                            border-radius: 8px;
+                            background: b.choisi ? Cryo.accent : #000000a0;
+                            nom := Text {
+                                x: 6px;
+                                width: parent.width - 12px;
+                                text: b.nom;
+                                color: b.choisi ? Cryo.accent-sur : (b.actif ? #ffffffd8 : #ffffff70);
+                                font-size: 10px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                        // poignée de taille
+                        if b.choisi: Rectangle {
+                            x: parent.width - 6px;
+                            y: parent.height - 6px;
+                            width: 12px;
+                            height: 12px;
+                            border-radius: 6px;
+                            background: Cryo.accent;
+                            border-width: 2px;
+                            border-color: #07090d;
+                        }
+                    }
+                    if Etat.rgb-blocs.length == 0: Text {
+                        text: !Etat.rgb-actif ? @tr("Active le RGB pour voir tes appareils") : (Etat.rgb-connecte ? @tr("Aucun appareil RGB trouvé") : Etat.rgb-message);
+                        color: #ffffffb0;
+                        font-size: 13px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                    TouchArea {
+                        mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.default;
+                        pointer-event(ev) => {
+                            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                                Etat.rgb-appui(self.mouse-x / self.width, self.mouse-y / self.height);
+                            } else if ev.kind == PointerEventKind.up {
+                                Etat.rgb-relache();
+                            }
+                        }
+                        moved => {
+                            if self.pressed {
+                                Etat.rgb-glisser(self.mouse-x / self.width, self.mouse-y / self.height);
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+                vertical-stretch: 1;
+
+                Carte {
+                    marge: 12px;
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    HorizontalLayout {
+                        Text { text: @tr("Appareils"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+                        Rectangle { horizontal-stretch: 1; }
+                        if Etat.rgb-solo != "": Bouton {
+                            texte: @tr("Tout rallumer");
+                            discret: true;
+                            min-height: 24px;
+                            clic => { Etat.rgb-basculer-solo(Etat.rgb-solo); }
+                        }
+                    }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 2px;
+                            for a in Etat.rgb-appareils: Rectangle {
+                                height: 42px;
+                                border-radius: 8px;
+                                background: a.cle == Etat.rgb-selection ? Cryo.accent.with-alpha(0.14) : (zone.has-hover ? Cryo.carte-survol : transparent);
+                                zone := TouchArea { clicked => { Etat.rgb-choisir-appareil(a.cle); } }
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 6px;
+                                    spacing: 10px;
+                                    Rectangle {
+                                        width: 12px;
+                                        height: 12px;
+                                        y: (parent.height - self.height) / 2;
+                                        border-radius: 6px;
+                                        background: a.couleur;
+                                        drop-shadow-blur: 6px;
+                                        drop-shadow-color: a.couleur.with-alpha(0.8);
+                                    }
+                                    Interrupteur { active: a.actif; y: (parent.height - self.height) / 2; bascule => { Etat.rgb-basculer-appareil(a.cle); } }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text { text: a.nom; color: Cryo.texte; font-size: 13px; overflow: elide; }
+                                        Text { text: a.detail; color: Cryo.texte3; font-size: 11px; overflow: elide; }
+                                    }
+                                    Rectangle {
+                                        width: 46px;
+                                        height: 24px;
+                                        y: (parent.height - self.height) / 2;
+                                        border-radius: 12px;
+                                        background: a.solo ? Cryo.accent : (zs.has-hover ? Cryo.carte-survol : transparent);
+                                        border-width: a.solo ? 0 : 1px;
+                                        border-color: Cryo.bord;
+                                        Text { text: @tr("Seul"); color: a.solo ? Cryo.accent-sur : Cryo.texte2; font-size: 11px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                                        zs := TouchArea { mouse-cursor: pointer; clicked => { Etat.rgb-basculer-solo(a.cle); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if Etat.rgb-selection != "": Carte {
+                    marge: 12px;
+                    width: 300px;
+                    vertical-stretch: 1;
+                    Text { text: Etat.rgb-sel-nom; color: Cryo.texte; font-size: 15px; font-weight: 700; overflow: elide; }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        min-height: 60px;
+                        VerticalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Text { text: @tr("Forme"); color: Cryo.texte2; font-size: 12px; }
+                            Rectangle {
+                                height: 28px * ceil(Etat.rgb-formes.length / 4);
+                                for f[i] in Etat.rgb-formes: Rectangle {
+                                    x: mod(i, 4) * (parent.width / 4);
+                                    y: floor(i / 4) * 28px;
+                                    width: parent.width / 4 - 4px;
+                                    height: 24px;
+                                    border-radius: 7px;
+                                    background: f.id == Etat.rgb-sel-forme ? Cryo.accent : (zf.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320d : #ffffff0d));
+                                    Text { text: f.nom; color: f.id == Etat.rgb-sel-forme ? Cryo.accent-sur : Cryo.texte; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                                    zf := TouchArea { mouse-cursor: pointer; clicked => { Etat.rgb-forme(f.id); } }
+                                }
+                            }
+                            if Etat.rgb-sel-forme == "ventilateur": HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: @tr("Ventilateurs"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+                                Compteur { valeur: Etat.rgb-sel-nombre; minimum: 1; maximum: 8; change(n) => { Etat.rgb-nombre(n); } }
+                            }
+                            if Etat.rgb-sel-reglable: Text {
+                                text: @tr("LED sur ce connecteur (ventilateur Corsair : souvent 8 à 16 chacun)");
+                                color: Cryo.texte2;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                            // Valeurs courantes en un clic (3 ventilateurs à 8 LED = 24…)
+                            if Etat.rgb-sel-reglable: HorizontalLayout {
+                                spacing: 4px;
+                                for n in [8, 16, 24, 32, 48, 60]: Rectangle {
+                                    height: 24px;
+                                    horizontal-stretch: 1;
+                                    border-radius: 7px;
+                                    background: n == Etat.rgb-sel-leds ? Cryo.accent : (zn.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320d : #ffffff0d));
+                                    Text { text: n; color: n == Etat.rgb-sel-leds ? Cryo.accent-sur : Cryo.texte; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; }
+                                    zn := TouchArea { mouse-cursor: pointer; clicked => { Etat.rgb-leds(n); } }
+                                }
+                            }
+                            if Etat.rgb-sel-reglable: HorizontalLayout {
+                                spacing: 10px;
+                                Glissiere {
+                                    horizontal-stretch: 1;
+                                    minimum: 0; maximum: min(Etat.rgb-sel-max, 120); valeur: Etat.rgb-sel-leds;
+                                    relache(v) => { Etat.rgb-leds(round(v)); }
+                                }
+                                Compteur { valeur: Etat.rgb-sel-leds; minimum: 0; maximum: Etat.rgb-sel-max; change(n) => { Etat.rgb-leds(n); } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- Effets et réglages
+        VerticalLayout {
+            spacing: 16px;
+            width: 320px;
+
+            Carte {
+                marge: 12px;
+                vertical-stretch: 1;
+                Text { text: @tr("Effet"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+                Text { text: Etat.rgb-effet-description; color: Cryo.texte3; font-size: 11px; wrap: word-wrap; }
+                ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        spacing: 2px;
+                        for e in Etat.rgb-effets: Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            background: e.id == Etat.rgb-effet ? Cryo.accent.with-alpha(0.16) : (ze.has-hover ? Cryo.carte-survol : transparent);
+                            border-width: e.id == Etat.rgb-effet ? 1px : 0px;
+                            border-color: Cryo.accent.with-alpha(0.5);
+                            ze := TouchArea { clicked => { Etat.rgb-choisir-effet(e.id); } }
+                            Text {
+                                x: 12px;
+                                text: e.nom;
+                                color: Cryo.texte;
+                                font-size: 13px;
+                                font-weight: e.id == Etat.rgb-effet ? 700 : 400;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Carte {
+                marge: 12px;
+                espace: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Segments {
+                        choix: [@tr("Couleur 1"), @tr("Couleur 2")];
+                        courant: emplacement;
+                        choisi(i) => { emplacement = i; selecteur.charger(i == 0 ? Etat.rgb-couleur1 : Etat.rgb-couleur2); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Pastille { couleur: Etat.rgb-couleur1; taille: 22px; choisie: emplacement == 0; y: (parent.height - self.height) / 2; clic => { emplacement = 0; selecteur.charger(Etat.rgb-couleur1); } }
+                    Pastille { couleur: Etat.rgb-couleur2; taille: 22px; choisie: emplacement == 1; y: (parent.height - self.height) / 2; clic => { emplacement = 1; selecteur.charger(Etat.rgb-couleur2); } }
+                }
+                selecteur := SelecteurCouleur {
+                    depart: Etat.rgb-couleur1;
+                    change(c) => { Etat.rgb-couleur(emplacement, c); }
+                    valide(c) => { Etat.rgb-couleur(emplacement, c); }
+                }
+                Text { text: @tr("Vitesse"); color: Cryo.texte2; font-size: 12px; }
+                Glissiere {
+                    minimum: 0.1; maximum: 5; valeur: Etat.rgb-vitesse;
+                    change(v) => { Etat.rgb-reglage("vitesse", v); }
+                }
+                Text { text: @tr("Luminosité"); color: Cryo.texte2; font-size: 12px; }
+                Glissiere {
+                    minimum: 0; maximum: 100; valeur: Etat.rgb-luminosite;
+                    change(v) => { Etat.rgb-reglage("luminosite", v); }
+                }
+                Text { text: @tr("Direction"); color: Cryo.texte2; font-size: 12px; }
+                Glissiere {
+                    minimum: 0; maximum: 360; valeur: Etat.rgb-angle;
+                    change(v) => { Etat.rgb-reglage("angle", v); }
+                }
+                Rectangle { vertical-stretch: 1; }
+            }
+        }
+    }
+}

@@ -1,0 +1,100 @@
+{
+  "nom": "RGB · Lumière",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "pochette",
+    "source": "rgb",
+    "style": "lumiere"
+  },
+  "calques": [
+    {
+      "nom": "Verre",
+      "x": 14,
+      "y": 14,
+      "type": "rectangle",
+      "largeur": 292,
+      "hauteur": 212,
+      "couleur": "#000000a8",
+      "rayon": 20,
+      "contour": 1,
+      "couleur_contour": "#ffffff2a"
+    },
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 26,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 40,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Date",
+      "x": 160,
+      "y": 72,
+      "type": "horloge",
+      "format": "dddd d MMMM",
+      "taille": 12,
+      "couleur": "#ffffffb0",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "CPU",
+      "x": 92,
+      "y": 152,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "anneau",
+      "rayon": 48,
+      "epaisseur": 9,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#ffffff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 30,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 228,
+      "y": 152,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "anneau",
+      "rayon": 48,
+      "epaisseur": 9,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "GPU",
+      "couleur": "#ffffff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 30,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "Effet",
+      "x": 160,
+      "y": 208,
+      "type": "texte",
+      "texte": "{rgb.effet}",
+      "taille": 11,
+      "couleur": "#ffffff90",
+      "police": "normale",
+      "alignement": "centre"
+    }
+  ]
+}

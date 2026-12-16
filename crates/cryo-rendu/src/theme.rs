@@ -49,6 +49,8 @@ pub enum Fond {
     /// Aux couleurs de la pochette en cours (façon Spotify) : `source` vaut
     /// « musique » ou « video » ; `style` « degrade » (couleur dominante) ou
     /// « flou » (la pochette elle-même, très floutée et assombrie).
+    /// Avec `source` « rgb » : l'effet RGB du PC en direct (style « lumiere »
+    /// pour l'image agrandie telle quelle).
     Pochette {
         #[serde(default = "source_musique")]
         source: String,

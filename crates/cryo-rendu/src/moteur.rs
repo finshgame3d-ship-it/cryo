@@ -19,7 +19,7 @@ enum FondPret {
     Fixe(Pixmap),
     Anime(Animation),
     /// Aux couleurs de la pochette : recalculé quand elle change.
-    Pochette { source: String, flou: bool, version: Option<u64>, pm: Pixmap },
+    Pochette { source: String, style: StylePochette, version: Option<u64>, pm: Pixmap },
 }
 
 pub struct Moteur {
@@ -115,7 +115,11 @@ impl Moteur {
             },
             Fond::Pochette { source, style } => FondPret::Pochette {
                 source: format!("{}.pochette", source.trim_end_matches(".pochette")),
-                flou: style == "flou",
+                style: match style.as_str() {
+                    "flou" => StylePochette::Flou,
+                    "lumiere" => StylePochette::Lumiere,
+                    _ => StylePochette::Degrade,
+                },
                 version: Some(u64::MAX), // force le premier calcul
                 pm: pixmap_opaque(l, h, Couleur::NOIR),
             },
@@ -244,12 +248,12 @@ impl Moteur {
     fn composer(&mut self, t_ms: u64, capteurs: &dyn Capteurs, heure: NaiveDateTime) -> Resultat<()> {
         match &mut self.fond {
             FondPret::Fixe(pm) => self.canevas.data_mut().copy_from_slice(pm.data()),
-            FondPret::Pochette { source, flou, version, pm } => {
+            FondPret::Pochette { source, style, version, pm } => {
                 let img = crate::externes::image(source);
                 let v = img.as_ref().map(|i| i.version);
                 if v != *version {
                     *version = v;
-                    fond_pochette(pm, img.as_deref(), *flou);
+                    fond_pochette(pm, img.as_deref(), *style);
                 }
                 self.canevas.data_mut().copy_from_slice(pm.data());
             }
@@ -442,7 +446,18 @@ fn assombrir_vers(c: Couleur, cible: f32) -> Couleur {
 }
 
 /// Fond « aux couleurs de la pochette ».
-fn fond_pochette(pm: &mut Pixmap, img: Option<&crate::externes::ImageExterne>, flou: bool) {
+/// Façon de remplir l'écran avec une image externe (pochette, toile RGB).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum StylePochette {
+    /// Dégradé de la couleur dominante.
+    Degrade,
+    /// L'image très floutée et assombrie.
+    Flou,
+    /// L'image agrandie en douceur, presque pleine lumière (toile RGB).
+    Lumiere,
+}
+
+fn fond_pochette(pm: &mut Pixmap, img: Option<&crate::externes::ImageExterne>, style: StylePochette) {
     let (l, h) = (pm.width(), pm.height());
     let Some(img) = img.filter(|i| i.largeur > 0 && i.hauteur > 0 && i.rgba.len() >= (i.largeur * i.hauteur * 4) as usize) else {
         pm.fill(tiny_skia::Color::BLACK);
@@ -450,7 +465,20 @@ fn fond_pochette(pm: &mut Pixmap, img: Option<&crate::externes::ImageExterne>, f
         return;
     };
     let dominante = couleur_dominante(&img.rgba);
-    if flou {
+    if style == StylePochette::Lumiere {
+        let source = image::RgbaImage::from_raw(img.largeur, img.hauteur, img.rgba.clone());
+        if let Some(source) = source {
+            let grande = image::imageops::resize(&source, l, h, image::imageops::FilterType::Triangle);
+            for (d, s) in pm.data_mut().chunks_exact_mut(4).zip(grande.chunks_exact(4)) {
+                d[0] = (s[0] as f32 * 0.82) as u8;
+                d[1] = (s[1] as f32 * 0.82) as u8;
+                d[2] = (s[2] as f32 * 0.82) as u8;
+                d[3] = 255;
+            }
+            return;
+        }
+    }
+    if style == StylePochette::Flou {
         // La pochette réduite à quelques pixels puis agrandie : un flou très doux
         let source = image::RgbaImage::from_raw(img.largeur, img.hauteur, img.rgba.clone());
         if let Some(source) = source {

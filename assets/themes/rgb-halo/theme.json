@@ -1,0 +1,67 @@
+{
+  "nom": "RGB · Halo",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "pochette",
+    "source": "rgb",
+    "style": "flou"
+  },
+  "calques": [
+    {
+      "nom": "CPU",
+      "x": 160,
+      "y": 124,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "anneau",
+      "rayon": 88,
+      "epaisseur": 14,
+      "min": 20,
+      "max": 100,
+      "suffixe": "°",
+      "libelle": "CPU",
+      "couleur": "#ffffff",
+      "couleur_piste": "#ffffff26",
+      "seuils": [],
+      "texte": {
+        "taille": 48,
+        "couleur": "#ffffff"
+      }
+    },
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 10,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 14,
+      "couleur": "#ffffffcc",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "GPU",
+      "x": 104,
+      "y": 208,
+      "type": "texte",
+      "texte": "GPU {gpu.temperature}°",
+      "taille": 15,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "RAM",
+      "x": 216,
+      "y": 208,
+      "type": "texte",
+      "texte": "RAM {ram.pourcentage} %",
+      "taille": 15,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    }
+  ]
+}

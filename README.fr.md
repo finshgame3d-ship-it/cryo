@@ -5,6 +5,30 @@
 Logiciel libre pour l'écran LCD des watercoolings AIO, écrit en Rust pour consommer un
 minimum de ressources. Remplace TRCC. Interface en français ou en anglais.
 
+<p align="center">
+  <img src="assets/captures/accueil-fr.png" width="49%" alt="Accueil : aperçu en direct de l'écran de l'AIO et capteurs">
+  <img src="assets/captures/rgb-fr.png" width="49%" alt="Page RGB : la toile avec tous les appareils et leurs LED">
+</p>
+<p align="center">
+  <img src="assets/captures/bibliotheque-fr.png" width="32%" alt="Bibliothèque de thèmes">
+  <img src="assets/captures/editeur-fr.png" width="32%" alt="Éditeur de thèmes">
+  <img src="assets/captures/themes-rgb-fr.png" width="32%" alt="Thèmes d'écran qui suivent l'éclairage du PC">
+</p>
+
+## Écrans pris en charge
+
+| Famille | Modèles | Protocole repris de |
+|---|---|---|
+| **AIO** | Thermalright (toutes les familles LCD : HID, HID « type 3 », USB bulk, SCSI), Lian Li HydroShift LCD, Galahad II LCD / Vision, HydroShift II LCD Circle / Square / OLED Curve, capuchon Corsair iCUE Elite LCD, XC7 Elite LCD, Nautilus LCD | thermalright-trcc-linux, lian-li-linux, OpenLinkHub |
+| **Ventilateurs à écran** | Lian Li UNI FAN TL LCD, SL V3 LCD, TL V2 LCD, TL Flex LCD, SL Infinity Flex LCD | lian-li-linux |
+| **Écrans de boîtier et USB** | Thermalright Trofeo Vision 9.16 (LY), Lian Li Universal Screen 8.8", Vision 9.2", Lancool 207 Digital, Turing Smart Screen 3,5" / UsbMonitor 3,5" 5" 7", XuanFang 3,5" | lian-li-linux, turing-smart-screen-python |
+
+Seul le Thermalright Frozen Warframe (0416:5302) est testé sur du vrai matériel ; les autres
+sont « À l'essai » jusqu'à ce que quelqu'un les confirme (ouvre une issue !). Les NZXT Kraken
+sont listés mais pas encore gérés : les projets libres savent seulement écrire dans leur
+mémoire flash, qui s'userait avec des images en direct. Liste complète : **Paramètres ›
+Écrans compatibles**.
+
 ## Installer
 
 Télécharge `Cryo-<version>-installation.exe` dans les
@@ -189,6 +213,27 @@ fichier est modifié dans un autre éditeur) :
 Sélecteurs reconnus : `:root` (variables), `body`, `.barre-laterale`, `.carte`,
 `.bouton-principal`, `.bouton`, `.champ`. Les lignes non comprises sont signalées avec leur
 numéro.
+
+## RGB
+
+Cryo pilote le RGB de tout le PC (carte mère, RAM, carte graphique, ventilateurs, clavier, souris…) via [OpenRGB](https://openrgb.org).
+
+1. Rien à installer : l'installateur de Cryo embarque le moteur RGB (OpenRGB, GPL-2, sans modification) et Cryo le lance en arrière-plan, sans fenêtre. Il propose aussi le pilote PawnIO, nécessaire pour la RAM et certaines cartes mères.
+2. Page **RGB** → active l'interrupteur.
+3. Glisse tes appareils sur la toile comme ils sont dans ton boîtier, puis choisis un effet : unie, respiration, cycle ou vague arc-en-ciel, dégradé, spirale, étoiles, feu, ondulation, balayage, aurore boréale, plasma, pluie, néon, température CPU, écran ambiant (façon Ambilight) ou couleur de la pochette.
+
+Comme dans SignalRGB, l'effet remplit toute la toile et chaque appareil y est dessiné
+(ventilateur, pompe d'AIO, barrette de RAM, carte graphique, clavier, souris…) avec ses LED
+allumées en direct. Chaque connecteur ARGB de la carte mère est un élément à part : choisis
+sa forme, le nombre de ventilateurs chaînés et son nombre de LED (c'est ainsi qu'apparaissent
+l'AIO et les ventilateurs du boîtier branchés sur la carte mère). Une souris vue deux fois
+(filaire + dongle sans fil) ne compte qu'une fois. Chaque appareil peut être éteint, ou rester
+seul allumé avec **Seul**. Les thèmes d'écran **RGB** reprennent l'effet en direct sur l'écran
+de l'AIO.
+
+Quelques appareils que le moteur RGB ne connaît pas sont pilotés par Cryo lui-même : le clavier Corsair K65 RGB MINI (toutes révisions, dont 1B1C:1BBD ; protocole repris d'OpenLinkHub, GPL-3 ; « À l'essai »).
+
+Cryo parle à OpenRGB seulement par son protocole réseau documenté, sans reprendre son code. OpenRGB garde sa licence GPL-2 et le lien vers son code source dans le dossier `openrgb`.
 
 ## Capteurs (températures, ventilateurs)
 

@@ -1,0 +1,135 @@
+{
+  "nom": "RGB · Synchro",
+  "version": 1,
+  "largeur": 320,
+  "hauteur": 240,
+  "fond": {
+    "type": "pochette",
+    "source": "rgb",
+    "style": "degrade"
+  },
+  "calques": [
+    {
+      "nom": "Heure",
+      "x": 160,
+      "y": 40,
+      "type": "horloge",
+      "format": "HH:mm",
+      "taille": 76,
+      "couleur": "#ffffff",
+      "police": "grasse",
+      "alignement": "centre"
+    },
+    {
+      "nom": "Date",
+      "x": 160,
+      "y": 128,
+      "type": "horloge",
+      "format": "dddd d MMMM",
+      "taille": 14,
+      "couleur": "#ffffffc0",
+      "police": "normale",
+      "alignement": "centre"
+    },
+    {
+      "nom": "CPU",
+      "x": 28,
+      "y": 168,
+      "type": "texte",
+      "texte": "CPU",
+      "taille": 11,
+      "couleur": "#ffffffb0",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "CPU °",
+      "x": 292,
+      "y": 162,
+      "type": "capteur",
+      "capteur": "cpu.temperature",
+      "style": "texte",
+      "suffixe": "°",
+      "libelle": "",
+      "decimales": 0,
+      "texte": {
+        "taille": 15,
+        "couleur": "#ffffff",
+        "alignement": "droite",
+        "police": "grasse"
+      }
+    },
+    {
+      "nom": "CPU charge",
+      "x": 28,
+      "y": 186,
+      "type": "capteur",
+      "capteur": "cpu.charge",
+      "style": "barre",
+      "largeur": 264,
+      "hauteur": 5,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#ffffff",
+      "couleur_piste": "#ffffff30",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    },
+    {
+      "nom": "GPU",
+      "x": 28,
+      "y": 200,
+      "type": "texte",
+      "texte": "GPU",
+      "taille": 11,
+      "couleur": "#ffffffb0",
+      "police": "normale",
+      "alignement": "gauche"
+    },
+    {
+      "nom": "GPU °",
+      "x": 292,
+      "y": 194,
+      "type": "capteur",
+      "capteur": "gpu.temperature",
+      "style": "texte",
+      "suffixe": "°",
+      "libelle": "",
+      "decimales": 0,
+      "texte": {
+        "taille": 15,
+        "couleur": "#ffffff",
+        "alignement": "droite",
+        "police": "grasse"
+      }
+    },
+    {
+      "nom": "GPU charge",
+      "x": 28,
+      "y": 218,
+      "type": "capteur",
+      "capteur": "gpu.charge",
+      "style": "barre",
+      "largeur": 264,
+      "hauteur": 5,
+      "min": 0,
+      "max": 100,
+      "decimales": 0,
+      "suffixe": "",
+      "libelle": "",
+      "couleur": "#ffffff",
+      "couleur_piste": "#ffffff30",
+      "seuils": [],
+      "texte": {
+        "taille": 1,
+        "couleur": "#00000000"
+      }
+    }
+  ]
+}

@@ -12,10 +12,21 @@
 //! sont identiques, octet pour octet, à celles du prototype.
 
 pub mod conflits;
+pub mod ecrans;
+pub mod profil;
+pub mod thermalright;
+pub mod lianli;
+pub mod turing;
+pub mod corsair;
+pub mod corsair_rgb;
 pub mod encodage;
 pub mod erreur;
 pub mod hid_type2;
 pub mod image;
+#[cfg(feature = "materiel")]
+pub mod materiel;
+#[cfg(all(feature = "materiel", windows))]
+pub mod scsi;
 pub mod registre;
 pub mod transport;
 

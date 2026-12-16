@@ -57,8 +57,9 @@ pub fn demarrer_service(infos: Arc<Mutex<InfosCapteurs>>) -> Service {
 
     #[cfg(feature = "materiel")]
     let ouvreur: cryo::service::Ouvreur = Box::new(|opts| {
-        cryo_core::hid_type2::materiel::ouvrir(opts, true, 2)
-            .map(|p| Box::new(p) as Box<dyn Afficheur>)
+        // Tous les écrans connus : Thermalright (HID, bulk, LY, SCSI)…
+        cryo_core::materiel::ouvrir_premier(opts.zero_fin_ligne, 2)
+            .map(|e| Box::new(e) as Box<dyn Afficheur>)
             .map_err(|e| e.to_string())
     });
     #[cfg(not(feature = "materiel"))]

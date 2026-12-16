@@ -319,17 +319,17 @@ mod tests {
 /// Filtres de la bibliothèque : (libellé, catégorie).
 pub const FILTRES: &[(&str, &str)] = &[
     ("Tous", ""), ("Capteurs", "capteurs"), ("Musique", "musique"), ("Vidéo", "video"),
-    ("Discord", "discord"), ("Terminal", "terminal"), ("Mes thèmes", "perso"),
+    ("Discord", "discord"), ("RGB", "rgb"), ("Terminal", "terminal"), ("Mes thèmes", "perso"),
 ];
 
 /// Catégories d'un thème, devinées d'après ce qu'il affiche.
 pub fn categories(dossier: &str, t: &cryo_rendu::Theme) -> Vec<&'static str> {
     use cryo_rendu::theme::{Contenu, Fond, Police};
     let mut v = Vec::new();
-    let (mut musique, mut video, mut discord, mut capteurs) = (false, false, false, false);
+    let (mut musique, mut video, mut discord, mut capteurs, mut rgb) = (false, false, false, false, false);
     let (mut mono, mut textes) = (0, 0);
     if let Fond::Pochette { source, .. } = &t.fond {
-        if source.starts_with("video") { video = true } else { musique = true }
+        if source.starts_with("video") { video = true } else if source.starts_with("rgb") { rgb = true } else { musique = true }
     }
     for c in &t.calques {
         match &c.contenu {
@@ -359,6 +359,7 @@ pub fn categories(dossier: &str, t: &cryo_rendu::Theme) -> Vec<&'static str> {
     let nom = t.nom.to_lowercase();
     if capteurs && !musique && !video && !discord { v.push("capteurs"); }
     if musique { v.push("musique"); }
+    if rgb || nom.starts_with("rgb") { v.push("rgb"); }
     if video { v.push("video"); }
     if discord || nom.contains("discord") { v.push("discord"); }
     if (textes > 0 && mono * 2 >= textes) || nom.contains("terminal") || nom.contains("cmd") { v.push("terminal"); }
