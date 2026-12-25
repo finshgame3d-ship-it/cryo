@@ -20,6 +20,93 @@ const LISTE_MODIFIEE: u32 = 100;
 const MAJ_LEDS: u32 = 1050;
 const REDIMENSIONNER: u32 = 1000;
 const MODE_PERSONNALISE: u32 = 1100;
+const MAJ_MODE: u32 = 1101;
+const ENREGISTRER_MODE: u32 = 1102;
+
+pub const MODE_LUMINOSITE: u32 = 1 << 4;
+pub const MODE_COULEUR_PAR_LED: u32 = 1 << 5;
+pub const MODE_COULEUR_DU_MODE: u32 = 1 << 6;
+pub const MODE_ENREGISTREMENT_MANUEL: u32 = 1 << 8;
+pub const MODE_ENREGISTREMENT_AUTO: u32 = 1 << 9;
+
+/// Un mode d'éclairage intégré à l'appareil (statique, respiration…).
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Mode {
+    pub nom: String,
+    pub valeur: i32,
+    pub drapeaux: u32,
+    pub vitesse_min: u32,
+    pub vitesse_max: u32,
+    pub luminosite_min: u32,
+    pub luminosite_max: u32,
+    pub couleurs_min: u32,
+    pub couleurs_max: u32,
+    pub vitesse: u32,
+    pub luminosite: u32,
+    pub direction: u32,
+    pub mode_couleur: u32,
+    pub couleurs: Vec<[u8; 3]>,
+}
+
+impl Mode {
+    /// Description du mode telle que le serveur la relit (même ordre que
+    /// dans le bloc de l'appareil).
+    pub fn octets(&self, version: u32) -> Vec<u8> {
+        let mut d = Vec::new();
+        d.extend_from_slice(&((self.nom.len() + 1) as u16).to_le_bytes());
+        d.extend_from_slice(self.nom.as_bytes());
+        d.push(0);
+        d.extend_from_slice(&self.valeur.to_le_bytes());
+        let mut u = |v: u32| d.extend_from_slice(&v.to_le_bytes());
+        u(self.drapeaux);
+        u(self.vitesse_min);
+        u(self.vitesse_max);
+        if version >= 3 {
+            u(self.luminosite_min);
+            u(self.luminosite_max);
+        }
+        u(self.couleurs_min);
+        u(self.couleurs_max);
+        u(self.vitesse);
+        if version >= 3 {
+            u(self.luminosite);
+        }
+        u(self.direction);
+        u(self.mode_couleur);
+        d.extend_from_slice(&(self.couleurs.len() as u16).to_le_bytes());
+        for c in &self.couleurs {
+            d.extend_from_slice(&[c[0], c[1], c[2], 0]);
+        }
+        d
+    }
+
+    /// Le mode peut-il afficher une couleur fixe ?
+    pub fn est_statique(&self) -> bool {
+        let n = self.nom.to_lowercase();
+        n == "static" || n == "statique" || n == "fixed" || n == "solid" || n == "steady"
+    }
+}
+
+/// Le mode « couleur fixe » de l'appareil, réglé sur `c` : (index, mode,
+/// couleurs par LED à envoyer après, si le mode en veut).
+pub fn mode_fixe(a: &Appareil, c: [u8; 3]) -> Option<(usize, Mode, bool)> {
+    let i = a.modes.iter().position(|m| m.est_statique() && m.drapeaux & (MODE_COULEUR_DU_MODE | MODE_COULEUR_PAR_LED) != 0)
+        .or_else(|| a.modes.iter().position(|m| m.est_statique()))?;
+    let mut m = a.modes[i].clone();
+    let mut par_led = false;
+    if m.drapeaux & MODE_COULEUR_DU_MODE != 0 {
+        m.mode_couleur = 2;
+        let n = (m.couleurs.len() as u32).max(m.couleurs_min).max(1).min(m.couleurs_max.max(1));
+        m.couleurs = vec![c; n as usize];
+    } else if m.drapeaux & MODE_COULEUR_PAR_LED != 0 {
+        m.mode_couleur = 1;
+        par_led = true;
+    }
+    if m.drapeaux & MODE_LUMINOSITE != 0 {
+        m.luminosite = m.luminosite_max;
+    }
+    Some((i, m, par_led))
+}
 
 /// Une zone d'un appareil (ventilateur, barrette, clavier…).
 #[derive(Clone, Debug, PartialEq)]
@@ -46,6 +133,8 @@ pub struct Appareil {
     pub emplacement: String,
     pub zones: Vec<Zone>,
     pub leds: u32,
+    /// Modes intégrés (pour la couleur gardée au démarrage).
+    pub modes: Vec<Mode>,
 }
 
 impl Appareil {
@@ -131,20 +220,30 @@ pub fn lire_appareil(index: u32, bloc: &[u8], version: u32) -> Result<Appareil, 
     let emplacement = c.chaine()?;
     let nb_modes = c.u16()?;
     let _actif = c.i32()?;
+    let mut modes = Vec::new();
     for _ in 0..nb_modes {
-        c.chaine()?; // nom
-        c.sauter(4)?; // value (< 6)
-        c.sauter(4 * 3)?; // flags, speed min/max
+        let mut m = Mode { nom: c.chaine()?, valeur: c.i32()?, ..Default::default() };
+        m.drapeaux = c.u32()?;
+        m.vitesse_min = c.u32()?;
+        m.vitesse_max = c.u32()?;
         if version >= 3 {
-            c.sauter(4 * 2)?; // brightness min/max
+            m.luminosite_min = c.u32()?;
+            m.luminosite_max = c.u32()?;
         }
-        c.sauter(4 * 3)?; // colors min/max, speed
+        m.couleurs_min = c.u32()?;
+        m.couleurs_max = c.u32()?;
+        m.vitesse = c.u32()?;
         if version >= 3 {
-            c.sauter(4)?; // brightness
+            m.luminosite = c.u32()?;
         }
-        c.sauter(4 * 2)?; // direction, color_mode
+        m.direction = c.u32()?;
+        m.mode_couleur = c.u32()?;
         let n = c.u16()? as usize;
-        c.sauter(4 * n)?;
+        for _ in 0..n {
+            let o = c.octets(4)?;
+            m.couleurs.push([o[0], o[1], o[2]]);
+        }
+        modes.push(m);
     }
     let nb_zones = c.u16()?;
     let mut zones = Vec::new();
@@ -180,7 +279,7 @@ pub fn lire_appareil(index: u32, bloc: &[u8], version: u32) -> Result<Appareil, 
         zones.push(Zone { nom, genre, leds, min, max, matrice });
     }
     let leds = c.u16()? as u32;
-    Ok(Appareil { index, genre, nom, vendeur, emplacement, zones, leds })
+    Ok(Appareil { index, genre, nom, vendeur, emplacement, zones, leds, modes })
 }
 
 /// Paquet complet : en-tête « ORGB » + données.
@@ -297,6 +396,20 @@ impl Client {
         self.envoyer(appareil, REDIMENSIONNER, &d)
     }
 
+    /// Met l'appareil dans un de ses modes intégrés ; avec `enregistrer`,
+    /// demande en plus à l'appareil de le garder en mémoire (démarrage).
+    pub fn changer_mode(&mut self, appareil: u32, index: usize, mode: &Mode, enregistrer: bool) -> Result<(), String> {
+        let desc = mode.octets(self.version);
+        let mut d = ((4 + 4 + desc.len()) as u32).to_le_bytes().to_vec();
+        d.extend_from_slice(&(index as i32).to_le_bytes());
+        d.extend_from_slice(&desc);
+        self.envoyer(appareil, MAJ_MODE, &d)?;
+        if enregistrer {
+            self.envoyer(appareil, ENREGISTRER_MODE, &d)?;
+        }
+        Ok(())
+    }
+
     pub fn couleurs(&mut self, appareil: u32, couleurs: &[[u8; 3]]) -> Result<(), String> {
         self.envoyer(appareil, MAJ_LEDS, &donnees_leds(couleurs))
     }
@@ -374,6 +487,26 @@ mod tests {
         assert_eq!(a.zones.len(), 2);
         assert_eq!(a.zones[1].matrice, Some((2, 2, vec![0, 1, 2, 3])));
         assert_eq!(a.genre_texte(), "Carte graphique");
+    }
+
+    #[test]
+    fn couleur_fixe_et_mode() {
+        let statique = Mode {
+            nom: "Static".into(), valeur: 1, drapeaux: MODE_COULEUR_DU_MODE | MODE_LUMINOSITE | MODE_ENREGISTREMENT_MANUEL,
+            luminosite_max: 100, couleurs_min: 1, couleurs_max: 1, couleurs: vec![[0, 0, 0]], ..Default::default()
+        };
+        let a = Appareil {
+            index: 0, genre: 0, nom: "MSI".into(), vendeur: String::new(), emplacement: String::new(), zones: vec![], leds: 0,
+            modes: vec![Mode { nom: "Direct".into(), drapeaux: MODE_COULEUR_PAR_LED, ..Default::default() }, statique],
+        };
+        let (i, m, par_led) = mode_fixe(&a, [255, 255, 255]).unwrap();
+        assert_eq!((i, m.mode_couleur, m.luminosite, par_led), (1, 2, 100, false));
+        assert_eq!(m.couleurs, vec![[255, 255, 255]]);
+        // Même ordre d'octets que dans le bloc de l'appareil
+        let o = m.octets(4);
+        assert_eq!(&o[..9], &[7, 0, b'S', b't', b'a', b't', b'i', b'c', 0]);
+        assert_eq!(o.len(), 9 + 4 * 12 + 2 + 4);
+        assert_eq!(&o[o.len() - 4..], &[255, 255, 255, 0]);
     }
 
     #[test]

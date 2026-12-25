@@ -47,6 +47,9 @@ pub const EFFETS: &[(&str, &str, &str)] = &[
     ("eteint", "Éteint", "Toutes les LED éteintes"),
 ];
 
+/// Effets qui utilisent aussi la couleur 2.
+pub const DEUX_COULEURS: &[&str] = &["degrade", "etoiles", "ondulation", "balayage", "pluie", "neon"];
+
 /// Où se trouve un appareil sur la toile (coordonnées 0..1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Placement {
@@ -62,10 +65,39 @@ pub struct Placement {
     /// Nombre de ventilateurs chaînés sur un même connecteur.
     #[serde(default = "un")]
     pub nombre: u32,
+    /// Rotation sur la toile, en degrés (sens des aiguilles d'une montre).
+    #[serde(default)]
+    pub angle: f32,
 }
 
 fn un() -> u32 {
     1
+}
+
+impl Placement {
+    /// Rectangle occupé à l'écran une fois tourné (x, y, l, h en 0..1).
+    pub fn boite(&self) -> (f32, f32, f32, f32) {
+        let (s, c) = self.angle.to_radians().sin_cos();
+        let (s, c) = (s.abs(), c.abs());
+        let (dl, dh) = (self.l * RAPPORT / 2.0, self.h / 2.0);
+        let (bl, bh) = ((dl * c + dh * s) * 2.0 / RAPPORT, (dl * s + dh * c) * 2.0);
+        let (cx, cy) = (self.x + self.l / 2.0, self.y + self.h / 2.0);
+        (cx - bl / 2.0, cy - bh / 2.0, bl, bh)
+    }
+
+    /// Redimensionne pour que la boîte tournée fasse `bl × bh`, coin haut-gauche fixe.
+    pub fn redimensionner_boite(&mut self, bl: f32, bh: f32) {
+        let (bx, by, _, _) = self.boite();
+        // Rotation proche de 90° / 270° : largeur et hauteur échangées
+        let couche = (self.angle.rem_euclid(180.0) - 90.0).abs() < 45.0;
+        let (l, h) = if couche { (bh / RAPPORT, bl * RAPPORT) } else { (bl, bh) };
+        let (l, h) = (l.max(0.02), h.max(0.03));
+        let (cx, cy) = (bx + bl / 2.0, by + bh / 2.0);
+        self.l = l;
+        self.h = h;
+        self.x = cx - l / 2.0;
+        self.y = cy - h / 2.0;
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -92,6 +124,28 @@ pub struct ConfigRgb {
     pub solo: String,
     /// Nombre de LED choisi pour les connecteurs ARGB (clé « appareil#zone »).
     pub tailles: std::collections::BTreeMap<String, u32>,
+    /// Couleur gardée par les appareils quand Cryo ne tourne pas (au
+    /// démarrage du PC) ; vide : la couleur 1 de l'effet.
+    pub couleur_demarrage: String,
+    /// Enregistrer tout seul cette couleur dans les appareils quand elle
+    /// change, et la remettre quand Cryo se ferme ou que le RGB est coupé.
+    pub demarrage_auto: bool,
+    /// Dernière couleur enregistrée dans les appareils.
+    pub demarrage_enregistre: String,
+}
+
+impl ConfigRgb {
+    /// Couleur de démarrage effective (#rrggbb).
+    pub fn couleur_demarrage(&self) -> String {
+        if self.couleur_demarrage.trim().is_empty() { self.couleur1.clone() } else { self.couleur_demarrage.clone() }
+    }
+}
+
+/// Demande (par l'interface) d'enregistrer la couleur de démarrage.
+static DEMANDE_DEMARRAGE: AtomicBool = AtomicBool::new(false);
+
+pub fn demander_enregistrement() {
+    DEMANDE_DEMARRAGE.store(true, Ordering::Relaxed);
 }
 
 impl Default for ConfigRgb {
@@ -101,6 +155,7 @@ impl Default for ConfigRgb {
             vitesse: 1.0, luminosite: 100.0, angle: 0.0, hote: "127.0.0.1".into(), port: 6742,
             lancer_openrgb: true, chemin_openrgb: String::new(), placements: Vec::new(),
             solo: String::new(), tailles: Default::default(),
+            couleur_demarrage: String::new(), demarrage_auto: false, demarrage_enregistre: String::new(),
         }
     }
 }
@@ -259,6 +314,8 @@ pub struct EtatRgb {
     pub couleurs: HashMap<String, Vec<[u8; 3]>>,
     /// L'effet sur toute la toile, en petit (TOILE_L × TOILE_H), pour l'aperçu.
     pub toile: Vec<[u8; 3]>,
+    /// Résultat du dernier enregistrement de la couleur de démarrage.
+    pub demarrage_message: String,
 }
 
 /// Taille de la toile calculée à chaque image (aperçu, thèmes d'écran « RGB »).
@@ -313,6 +370,13 @@ fn avertissement() -> String {
             return "Pilote PawnIO absent : la RAM et certaines cartes mères restent invisibles (réinstalle Cryo en cochant PawnIO)".into();
         }
     }
+    #[cfg(feature = "materiel")]
+    {
+        let autres = cryo_core::conflits::scanner_rgb();
+        if !autres.is_empty() {
+            return format!("{} tourne aussi : il bloque la RAM et des périphériques. Ferme-le (et retire-le du démarrage de Windows), puis clique Redétecter", autres.join(", "));
+        }
+    }
     String::new()
 }
 
@@ -325,6 +389,18 @@ fn trouver_openrgb(chemin: &str) -> Option<std::path::PathBuf> {
     }
     if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
         candidats.push(d.join("openrgb").join("OpenRGB.exe"));
+        // Cryo compilé depuis le dépôt (target\release) : la copie téléchargée par construire.ps1
+        if let Some(depot) = d.parent().and_then(|p| p.parent()) {
+            candidats.push(depot.join("installateur").join("telechargements").join("openrgb").join("OpenRGB.exe"));
+        }
+    }
+    // Copie installée par l'installateur de Cryo, même si ce cryo.exe-ci vient d'ailleurs
+    for var in ["LOCALAPPDATA", "ProgramFiles"] {
+        if let Some(b) = std::env::var_os(var) {
+            let b = std::path::PathBuf::from(b);
+            candidats.push(b.join("Programs").join("Cryo").join("openrgb").join("OpenRGB.exe"));
+            candidats.push(b.join("Cryo").join("openrgb").join("OpenRGB.exe"));
+        }
     }
     for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
         if let Some(b) = std::env::var_os(var) {
@@ -339,6 +415,61 @@ fn trouver_openrgb(chemin: &str) -> Option<std::path::PathBuf> {
 /// Lance le moteur RGB (OpenRGB) sans fenêtre ni icône : `--server` sans
 /// `--gui` le fait tourner en arrière-plan. Ses réglages vivent dans
 /// %APPDATA%\Cryo\openrgb, et il s'arrête avec Cryo (objet de tâche Windows).
+/// Le moteur RGB lancé par Cryo (pour pouvoir relancer sa détection).
+static MOTEUR: Mutex<Option<std::process::Child>> = Mutex::new(None);
+/// Demande (par l'interface) de relancer la détection des appareils.
+static RELANCER: AtomicBool = AtomicBool::new(false);
+
+pub fn relancer_detection() {
+    RELANCER.store(true, Ordering::Relaxed);
+}
+
+/// Arrête le moteur RGB lancé par Cryo. Faux s'il n'a pas été lancé par Cryo.
+fn arreter_moteur() -> bool {
+    match MOTEUR.lock().unwrap().take() {
+        Some(mut e) => {
+            let _ = e.kill();
+            let _ = e.wait();
+            true
+        }
+        None => false,
+    }
+}
+
+/// OpenRGB détecte les appareils pendant ~25 s après son lancement (la
+/// souris SteelSeries arrive vers 12 s puis 22 s). Lui envoyer des ordres
+/// pendant ce temps (taille des connecteurs…) peut bloquer sa détection :
+/// on attend qu'elle soit finie, la liste stable.
+fn attendre_detection(client: &mut openrgb::Client, lance_a: Option<Instant>, etat: &Arc<Mutex<EtatRgb>>, arret: &AtomicBool) -> Result<(), String> {
+    let mut nombre = usize::MAX;
+    let mut stable_depuis = Instant::now();
+    loop {
+        if arret.load(Ordering::Relaxed) || RELANCER.load(Ordering::Relaxed) {
+            return Ok(());
+        }
+        client.relever()?;
+        let n = client.appareils()?.len();
+        if n != nombre {
+            nombre = n;
+            stable_depuis = Instant::now();
+        }
+        let depuis_lancement = lance_a.map(|t| t.elapsed()).unwrap_or(Duration::from_secs(3600));
+        let stable = stable_depuis.elapsed();
+        let fini = (depuis_lancement >= Duration::from_secs(26) && stable >= Duration::from_secs(4))
+            || (depuis_lancement >= Duration::from_secs(60))
+            || (lance_a.is_none() && stable >= Duration::from_secs(2));
+        if fini {
+            return Ok(());
+        }
+        {
+            let mut et = etat.lock().unwrap();
+            et.connecte = false;
+            et.message = format!("Détection des appareils… ({n} trouvé(s))");
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
 fn lancer_openrgb(chemin: &str, port: u16) -> bool {
     let Some(exe) = trouver_openrgb(chemin) else { return false };
     let reglages = crate::config::dossier().join("openrgb");
@@ -358,8 +489,7 @@ fn lancer_openrgb(chemin: &str, port: u16) -> bool {
         Ok(enfant) => {
             #[cfg(windows)]
             lier_a_cryo(&enfant);
-            #[cfg(not(windows))]
-            drop(enfant);
+            *MOTEUR.lock().unwrap() = Some(enfant);
             true
         }
         Err(e) => {
@@ -466,17 +596,93 @@ fn appliquer_tailles(
 /// RGB ne connaît pas) : à partir de NATIF.
 pub const NATIF: u32 = 1_000_000;
 
-/// Appareils pilotés directement par Cryo.
+/// Un appareil piloté directement par Cryo.
 #[cfg(feature = "materiel")]
-pub type Natifs = Vec<cryo_core::corsair_rgb::ClavierCorsair>;
+pub enum Natif {
+    Corsair(cryo_core::corsair_rgb::ClavierCorsair),
+    /// Clavier QMK / VIA (Royal Kludge R75…) : une couleur pour tout le clavier.
+    Via(cryo_core::via::ClavierVia),
+}
+#[cfg(feature = "materiel")]
+pub type Natifs = Vec<Natif>;
 #[cfg(not(feature = "materiel"))]
 pub type Natifs = Vec<()>;
 
 fn detecter_natifs() -> Natifs {
     #[cfg(feature = "materiel")]
-    return cryo_core::corsair_rgb::detecter();
+    {
+        let mut v: Natifs = cryo_core::corsair_rgb::detecter().into_iter().map(Natif::Corsair).collect();
+        v.extend(cryo_core::via::detecter().into_iter().map(Natif::Via));
+        v
+    }
     #[cfg(not(feature = "materiel"))]
     Vec::new()
+}
+
+/// Clavier VIA avec le firmware « couleur par touche » : une matrice.
+#[cfg(feature = "materiel")]
+fn appareil_via_touches(i: usize, nom: &str, chemin: &str, t: &cryo_core::via::TableLed) -> Appareil {
+    let (h, l) = (t.lignes as u32, t.colonnes as u32);
+    let mut cases = vec![u32::MAX; (h * l) as usize];
+    for (k, &(_, c, r)) in t.touches.iter().enumerate() {
+        cases[(r as u32 * l + c as u32) as usize] = k as u32;
+    }
+    let n = t.touches.len() as u32;
+    Appareil {
+        index: NATIF + i as u32,
+        genre: 5,
+        nom: nom.into(),
+        vendeur: "QMK / VIA".into(),
+        emplacement: format!("cryo:{chemin}"),
+        zones: vec![openrgb::Zone { nom: "Touches".into(), genre: 2, leds: n, min: n, max: n, matrice: Some((h, l, cases)) }],
+        leds: n,
+        modes: vec![],
+    }
+}
+
+/// Clavier VIA d'une seule couleur, dessiné avec ses vraies touches
+/// (disposition VIA) : une « LED » par touche, toutes de la même couleur.
+#[cfg_attr(not(feature = "materiel"), allow(dead_code))]
+fn appareil_via_dessin(i: usize, nom: &str, chemin: &str, d: &cryo_core::via::Definition) -> Appareil {
+    // Grille au demi-pas de touche, pour garder les décalages des rangées
+    let largeur = d.touches.iter().map(|t| t.x + t.l).fold(1.0f32, f32::max);
+    let hauteur = d.touches.iter().map(|t| t.y + t.h).fold(1.0f32, f32::max);
+    let (l, h) = ((largeur * 2.0).ceil() as u32, hauteur.ceil() as u32);
+    let mut cases = vec![u32::MAX; (l * h) as usize];
+    for (k, t) in d.touches.iter().enumerate() {
+        let r = ((t.y + t.h / 2.0) as u32).min(h - 1);
+        let mut c = (((t.x + t.l / 2.0) * 2.0) as u32).min(l - 1);
+        while cases[(r * l + c) as usize] != u32::MAX && c + 1 < l {
+            c += 1;
+        }
+        cases[(r * l + c) as usize] = k as u32;
+    }
+    let n = d.touches.len() as u32;
+    Appareil {
+        index: NATIF + i as u32,
+        genre: 5,
+        nom: nom.into(),
+        vendeur: "QMK / VIA".into(),
+        emplacement: format!("cryo:{chemin}"),
+        zones: vec![openrgb::Zone { nom: "Touches".into(), genre: 2, leds: n, min: n, max: n, matrice: Some((h, l, cases)) }],
+        leds: n,
+        modes: vec![],
+    }
+}
+
+/// Un clavier VIA vu comme un appareil à une seule LED (tout le clavier).
+#[cfg_attr(not(feature = "materiel"), allow(dead_code))]
+fn appareil_via(i: usize, nom: &str, chemin: &str) -> Appareil {
+    Appareil {
+        index: NATIF + i as u32,
+        genre: 5,
+        nom: nom.into(),
+        vendeur: "QMK / VIA".into(),
+        emplacement: format!("cryo:{chemin}"),
+        zones: vec![openrgb::Zone { nom: "Clavier".into(), genre: 0, leds: 1, min: 1, max: 1, matrice: None }],
+        leds: 1,
+        modes: vec![],
+    }
 }
 
 /// Un clavier piloté par Cryo, décrit comme un appareil OpenRGB (grille
@@ -504,13 +710,24 @@ fn appareil_natif(i: usize, nom: &str, chemin: &str) -> Appareil {
         emplacement: format!("cryo:{chemin}"),
         zones: vec![openrgb::Zone { nom: "Touches".into(), genre: 2, leds: n, min: n, max: n, matrice: Some((rangs, COLONNES, cases)) }],
         leds: n,
+        modes: vec![],
     }
 }
 
 fn ajouter_natifs(appareils: &mut Vec<Appareil>, natifs: &Natifs) {
     #[cfg(feature = "materiel")]
-    for (i, k) in natifs.iter().enumerate() {
-        appareils.push(appareil_natif(i, &k.nom, &k.chemin));
+    for (i, n) in natifs.iter().enumerate() {
+        appareils.push(match n {
+            Natif::Corsair(k) => appareil_natif(i, &k.nom, &k.chemin),
+            Natif::Via(k) => match &k.par_touche {
+                Some(t) => appareil_via_touches(i, &k.nom, &k.chemin, t),
+                None => match crate::clavier::definition(k.vid, k.pid) {
+                    // Disposition connue : dessiné touche par touche (une seule couleur)
+                    Some(d) => appareil_via_dessin(i, &k.nom, &k.chemin, &d),
+                    None => appareil_via(i, &k.nom, &k.chemin),
+                },
+            },
+        });
     }
     #[cfg(not(feature = "materiel"))]
     let _ = (appareils, natifs);
@@ -520,11 +737,27 @@ fn ajouter_natifs(appareils: &mut Vec<Appareil>, natifs: &Natifs) {
 fn envoyer(client: &mut openrgb::Client, natifs: &mut Natifs, a: &Appareil, cols: &[[u8; 3]]) -> Result<(), String> {
     if a.index >= NATIF {
         #[cfg(feature = "materiel")]
-        if let Some(k) = natifs.get_mut((a.index - NATIF) as usize) {
-            // Une erreur du clavier ne coupe pas le reste du RGB
-            if let Err(e) = k.envoyer(cols) {
-                log::debug!("{} : {e}", k.nom);
+        // Une erreur du clavier ne coupe pas le reste du RGB
+        match natifs.get_mut((a.index - NATIF) as usize) {
+            Some(Natif::Corsair(k)) => {
+                if let Err(e) = k.envoyer(cols) {
+                    log::debug!("{} : {e}", k.nom);
+                }
             }
+            Some(Natif::Via(k)) => {
+                let r = if k.par_touche.is_some() {
+                    k.envoyer_touches(cols)
+                } else {
+                    // Une seule couleur : la moyenne des touches
+                    let n = cols.len().max(1) as u32;
+                    let s = cols.iter().fold([0u32; 3], |s, c| [s[0] + c[0] as u32, s[1] + c[1] as u32, s[2] + c[2] as u32]);
+                    k.envoyer([(s[0] / n) as u8, (s[1] / n) as u8, (s[2] / n) as u8])
+                };
+                if let Err(e) = r {
+                    log::debug!("{} : {e}", k.nom);
+                }
+            }
+            None => {}
         }
         #[cfg(not(feature = "materiel"))]
         let _ = natifs;
@@ -558,8 +791,77 @@ fn charger(
     et.message = format!("RGB actif : {} appareil(s)", els.len());
     et.appareils = appareils.clone();
     et.elements = els.clone();
-    log::info!("RGB : {} appareil(s) OpenRGB, {} élément(s)", appareils.len(), els.len());
+    let noms: Vec<&str> = appareils.iter().map(|a| a.nom.as_str()).collect();
+    log::info!("RGB : {} appareil(s), {} élément(s) : {}", appareils.len(), els.len(), noms.join(", "));
     Ok((appareils, els))
+}
+
+/// Met chaque appareil sur une couleur fixe avec son mode intégré, que
+/// l'appareil garde sans Cryo. `enregistrer` : l'écrit aussi dans sa
+/// mémoire (gardé au démarrage du PC). Renvoie un résumé lisible.
+fn couleur_fixe(client: &mut openrgb::Client, natifs: &mut Natifs, appareils: &[Appareil], c: [u8; 3], enregistrer: bool) -> String {
+    let (mut gardes, mut sans_memoire, mut impossibles) = (Vec::new(), Vec::new(), Vec::new());
+    for a in appareils.iter().filter(|a| a.index < NATIF) {
+        match openrgb::mode_fixe(a, c) {
+            Some((i, m, par_led)) => {
+                let manuel = m.drapeaux & openrgb::MODE_ENREGISTREMENT_MANUEL != 0;
+                let mut ok = client.changer_mode(a.index, i, &m, enregistrer && manuel).is_ok();
+                if ok && par_led {
+                    ok = client.couleurs(a.index, &vec![c; a.leds as usize]).is_ok();
+                }
+                if !ok {
+                    impossibles.push(a.nom.clone());
+                } else if manuel || m.drapeaux & openrgb::MODE_ENREGISTREMENT_AUTO != 0 {
+                    gardes.push(a.nom.clone());
+                } else {
+                    sans_memoire.push(a.nom.clone());
+                }
+            }
+            None => impossibles.push(a.nom.clone()),
+        }
+    }
+    #[cfg(feature = "materiel")]
+    for n in natifs.iter_mut() {
+        match n {
+            Natif::Via(k) => match k.enregistrer_couleur(c) {
+                Ok(()) => gardes.push(k.nom.clone()),
+                Err(e) => {
+                    log::warn!("{} : couleur de démarrage : {e}", k.nom);
+                    impossibles.push(k.nom.clone())
+                }
+            },
+            Natif::Corsair(k) => impossibles.push(k.nom.clone()),
+        }
+    }
+    #[cfg(not(feature = "materiel"))]
+    let _ = natifs;
+    for v in [&mut gardes, &mut sans_memoire, &mut impossibles] {
+        let mut vus = std::collections::HashSet::new();
+        v.retain(|n| vus.insert(n.clone()));
+    }
+    let mut r = Vec::new();
+    if !gardes.is_empty() {
+        r.push(format!("Gardée au démarrage : {}", gardes.join(", ")));
+    }
+    if !sans_memoire.is_empty() {
+        r.push(format!("Appliquée (sans mémoire, perdue si le courant est coupé) : {}", sans_memoire.join(", ")));
+    }
+    if !impossibles.is_empty() {
+        r.push(format!("Pas de couleur fixe possible : {}", impossibles.join(", ")));
+    }
+    if r.is_empty() {
+        r.push("Aucun appareil trouvé".into());
+    }
+    log::info!("couleur de démarrage {c:?} : {}", r.join(" ; "));
+    r.join("\n")
+}
+
+/// Même chose quand le RGB n'est pas piloté (connexion le temps de le faire).
+fn couleur_fixe_hors_ligne(cfg: &ConfigRgb, natifs: &mut Natifs, enregistrer: bool) -> Result<String, String> {
+    let mut client = openrgb::Client::connecter(&cfg.hote, cfg.port)?;
+    let mut appareils = client.appareils()?;
+    ajouter_natifs(&mut appareils, natifs);
+    Ok(couleur_fixe(&mut client, natifs, &appareils, couleur_hex(&cfg.couleur_demarrage()), enregistrer))
 }
 
 /// Couleurs de chaque appareil OpenRGB pour cette image, et celles de
@@ -602,17 +904,39 @@ pub fn couleurs_image(
 
 /// Fil du RGB : se connecte à OpenRGB, calcule et envoie les couleurs.
 /// `config` est relue à chaque image (les réglages s'appliquent en direct).
-pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret: Arc<AtomicBool>) {
+pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret: Arc<AtomicBool>) -> std::thread::JoinHandle<()> {
     std::thread::Builder::new().name("rgb".into()).spawn(move || {
         let mut sources = Sources::new();
         let mut natifs = detecter_natifs();
         let mut lance = false;
+        let mut lance_a: Option<Instant> = None;
+        let mut detection_faite = false;
+        let mut derniere_verif = Instant::now();
+        // Couleur de démarrage : écrite seulement quand elle ne bouge plus
+        // depuis 3 s (pas à chaque mouvement du sélecteur : la mémoire s'use)
+        let mut voulue_vue = String::new();
+        let mut voulue_depuis = Instant::now();
         let mut publie = false;
         let mut effet_publie = String::from("?");
         etat.lock().unwrap().avertissement = avertissement();
         while !arret.load(Ordering::Relaxed) {
             let cfg = config.lock().unwrap().clone();
             publier_effet(&cfg, &mut effet_publie);
+            if derniere_verif.elapsed() > Duration::from_secs(10) {
+                derniere_verif = Instant::now();
+                etat.lock().unwrap().avertissement = avertissement();
+            }
+            if RELANCER.swap(false, Ordering::Relaxed) {
+                if arreter_moteur() {
+                    log::info!("détection RGB relancée (moteur RGB redémarré)");
+                    lance = false;
+                    lance_a = None;
+                    detection_faite = false;
+                    std::thread::sleep(Duration::from_millis(800));
+                } else {
+                    etat.lock().unwrap().message = "OpenRGB n'a pas été lancé par Cryo : ferme-le, Cryo le relancera".into();
+                }
+            }
             if !cfg.actif {
                 {
                     let mut e = etat.lock().unwrap();
@@ -620,6 +944,16 @@ pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret:
                     e.message = "RGB piloté par Cryo : désactivé".into();
                     e.toile.clear();
                     e.couleurs.clear();
+                }
+                if DEMANDE_DEMARRAGE.swap(false, Ordering::Relaxed) {
+                    if cfg.lancer_openrgb && !lance && openrgb::Client::connecter(&cfg.hote, cfg.port).is_err() {
+                        lance = lancer_openrgb(&cfg.chemin_openrgb, cfg.port);
+                        lance_a = lance.then(Instant::now);
+                        std::thread::sleep(Duration::from_secs(4));
+                    }
+                    let m = couleur_fixe_hors_ligne(&cfg, &mut natifs, true).unwrap_or_else(|e| format!("Moteur RGB injoignable : {e}"));
+                    config.lock().unwrap().demarrage_enregistre = cfg.couleur_demarrage();
+                    etat.lock().unwrap().demarrage_message = m;
                 }
                 if publie {
                     publier_toile(None);
@@ -633,6 +967,7 @@ pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret:
                 Err(e) => {
                     if cfg.lancer_openrgb && !lance {
                         lance = lancer_openrgb(&cfg.chemin_openrgb, cfg.port);
+                        lance_a = lance.then(Instant::now);
                     }
                     {
                         let mut et = etat.lock().unwrap();
@@ -660,6 +995,18 @@ pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret:
                     continue;
                 }
             };
+            // Première connexion : laisser OpenRGB finir sa détection
+            if !detection_faite {
+                if let Err(e) = attendre_detection(&mut client, lance_a, &etat, &arret) {
+                    etat.lock().unwrap().message = e;
+                    std::thread::sleep(Duration::from_secs(1));
+                    continue;
+                }
+                if RELANCER.load(Ordering::Relaxed) || arret.load(Ordering::Relaxed) {
+                    continue;
+                }
+                detection_faite = true;
+            }
             let mut demandees = HashMap::new();
             let (mut appareils, mut els) = match charger(&mut client, &natifs, &config, &etat, &mut demandees) {
                 Ok(v) => v,
@@ -671,17 +1018,45 @@ pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret:
             };
             // Boucle d'images (30 par seconde)
             loop {
+                let cfg = config.lock().unwrap().clone();
+                if RELANCER.load(Ordering::Relaxed) {
+                    break;
+                }
                 if arret.load(Ordering::Relaxed) {
+                    // Cryo se ferme : les appareils reprennent la couleur choisie
+                    if cfg.demarrage_auto {
+                        couleur_fixe(&mut client, &mut natifs, &appareils, couleur_hex(&cfg.couleur_demarrage()), false);
+                    }
                     return;
                 }
                 let image_debut = Instant::now();
-                let cfg = config.lock().unwrap().clone();
                 if !cfg.actif {
-                    // Rend la main : LED éteintes plutôt que figées
-                    for a in &appareils {
-                        let _ = envoyer(&mut client, &mut natifs, a, &vec![[0, 0, 0]; a.leds as usize]);
+                    if cfg.demarrage_auto {
+                        couleur_fixe(&mut client, &mut natifs, &appareils, couleur_hex(&cfg.couleur_demarrage()), false);
+                    } else {
+                        // Rend la main : LED éteintes plutôt que figées
+                        for a in &appareils {
+                            let _ = envoyer(&mut client, &mut natifs, a, &vec![[0, 0, 0]; a.leds as usize]);
+                        }
                     }
                     break;
+                }
+                let voulue = cfg.couleur_demarrage();
+                if voulue != voulue_vue {
+                    voulue_vue = voulue.clone();
+                    voulue_depuis = Instant::now();
+                }
+                let demandee = DEMANDE_DEMARRAGE.swap(false, Ordering::Relaxed);
+                let auto = cfg.demarrage_auto && cfg.demarrage_enregistre != voulue && voulue_depuis.elapsed() >= Duration::from_secs(3);
+                if demandee || auto {
+                    let m = couleur_fixe(&mut client, &mut natifs, &appareils, couleur_hex(&voulue), true);
+                    config.lock().unwrap().demarrage_enregistre = voulue;
+                    etat.lock().unwrap().demarrage_message = m;
+                    // Retour au mode direct pour les effets en direct
+                    for a in appareils.iter().filter(|a| a.index < NATIF) {
+                        let _ = client.mode_personnalise(a.index);
+                    }
+                    continue;
                 }
                 if let Err(e) = client.relever() {
                     etat.lock().unwrap().message = e;
@@ -731,7 +1106,7 @@ pub fn demarrer(config: Arc<Mutex<ConfigRgb>>, etat: Arc<Mutex<EtatRgb>>, arret:
             etat.lock().unwrap().connecte = false;
             std::thread::sleep(Duration::from_secs(1));
         }
-    }).expect("fil rgb");
+    }).expect("fil rgb")
 }
 
 #[cfg(test)]
@@ -764,6 +1139,31 @@ mod tests {
     }
 
     #[test]
+    fn boite_tournee() {
+        let mut p = Placement { cle: "a".into(), actif: true, x: 0.1, y: 0.1, l: 0.3, h: 0.1, forme: String::new(), nombre: 1, angle: 90.0 };
+        let (bx, by, bl, bh) = p.boite();
+        assert!((bl - 0.1 / RAPPORT).abs() < 1e-4 && (bh - 0.3 * RAPPORT).abs() < 1e-4, "{bl} {bh}");
+        // même centre
+        assert!((bx + bl / 2.0 - 0.25).abs() < 1e-4 && (by + bh / 2.0 - 0.15).abs() < 1e-4);
+        p.redimensionner_boite(bl * 2.0, bh);
+        assert!((p.h - 0.2).abs() < 1e-4 && (p.l - 0.3).abs() < 1e-4, "{} {}", p.l, p.h);
+        assert!((p.boite().0 - bx).abs() < 1e-4, "coin haut-gauche fixe");
+    }
+
+    #[test]
+    fn clavier_via_dessine() {
+        let d = crate::clavier::definition(0x342D, 0xE483).unwrap();
+        let a = appareil_via_dessin(0, "R75 QMK", "x", &d);
+        let (h, l, cases) = a.zones[0].matrice.clone().unwrap();
+        assert!(h >= 6);
+        assert_eq!(cases.iter().filter(|&&c| c != u32::MAX).count(), d.touches.len(), "{l} colonnes");
+        let els = elements::elements(std::slice::from_ref(&a));
+        let mut cfg = ConfigRgb::default();
+        elements::placer_nouveaux(&els, &mut cfg.placements);
+        assert_eq!(elements::forme(&els[0], &cfg.placements[0]), "clavier");
+    }
+
+    #[test]
     fn clavier_natif() {
         let a = appareil_natif(0, "Corsair K65 RGB MINI", "x");
         assert_eq!(a.leds, 61);
@@ -781,8 +1181,8 @@ mod tests {
         use openrgb::Zone;
         let z = |n: &str, leds| Zone { nom: n.into(), genre: 1, leds, min: leds, max: leds, matrice: None };
         let appareils = vec![
-            Appareil { index: 0, genre: 2, nom: "GPU".into(), vendeur: String::new(), emplacement: "a".into(), zones: vec![z("Logo", 4)], leds: 4 },
-            Appareil { index: 1, genre: 1, nom: "RAM".into(), vendeur: String::new(), emplacement: "b".into(), zones: vec![z("Barre", 5)], leds: 5 },
+            Appareil { index: 0, genre: 2, nom: "GPU".into(), vendeur: String::new(), emplacement: "a".into(), zones: vec![z("Logo", 4)], leds: 4, modes: vec![] },
+            Appareil { index: 1, genre: 1, nom: "RAM".into(), vendeur: String::new(), emplacement: "b".into(), zones: vec![z("Barre", 5)], leds: 5, modes: vec![] },
         ];
         let els = elements::elements(&appareils);
         let mut cfg = ConfigRgb { effet: "unie".into(), couleur1: "#ffffff".into(), ..Default::default() };

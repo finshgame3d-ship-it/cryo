@@ -19,6 +19,7 @@ pub mod lianli;
 pub mod turing;
 pub mod corsair;
 pub mod corsair_rgb;
+pub mod via;
 pub mod encodage;
 pub mod erreur;
 pub mod hid_type2;

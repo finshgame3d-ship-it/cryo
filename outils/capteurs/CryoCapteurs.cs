@@ -11,8 +11,18 @@
 //
 // Températures CPU et ventilateurs : il faut lancer en administrateur ET avoir
 // installé le pilote PawnIO (https://pawnio.eu). Le GPU se lit sans.
+//
+// Pilotage des ventilateurs : Cryo écrit des commandes sur l'entrée standard,
+// une par ligne :
+//   fixer|<identifiant du capteur Control>|<pourcentage>
+//   auto|<identifiant>        rend le ventilateur à la carte mère / au GPU
+//   vivant                    Cryo est toujours là
+//   quitter
+// Sécurité : sans nouvelle de Cryo pendant 30 s, ou quand il se ferme, tous
+// les ventilateurs repassent en automatique.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Security.Principal;
@@ -88,8 +98,9 @@ static class Programme
               .Append(",\"materiel\":").Append(Json(hw.Name))
               .Append(",\"type_materiel\":").Append(Json(hw.HardwareType.ToString()))
               .Append(",\"nom\":").Append(Json(s.Name))
-              .Append(",\"type\":").Append(Json(s.SensorType.ToString()))
-              .Append(",\"valeur\":");
+              .Append(",\"type\":").Append(Json(s.SensorType.ToString()));
+            if (s.Control != null) sb.Append(",\"controle\":true");
+            sb.Append(",\"valeur\":");
             if (s.Value.HasValue && !float.IsNaN(s.Value.Value) && !float.IsInfinity(s.Value.Value))
                 sb.Append(s.Value.Value.ToString("0.###", CultureInfo.InvariantCulture));
             else
@@ -97,6 +108,105 @@ static class Programme
             sb.Append('}');
         }
         foreach (IHardware sous in hw.SubHardware) Ecrire(sb, sous, ref premier);
+    }
+
+    // ---- Pilotage des ventilateurs
+    static readonly object verrou = new object();
+    static readonly Queue<string> commandes = new Queue<string>();
+    static readonly AutoResetEvent reveil = new AutoResetEvent(false);
+    static readonly Dictionary<string, ISensor> pilotes = new Dictionary<string, ISensor>();
+    static DateTime derniereNouvelle = DateTime.Now;
+    static bool finDemandee = false;
+
+    static void LireEntree()
+    {
+        try
+        {
+            string ligne;
+            while ((ligne = Console.In.ReadLine()) != null)
+            {
+                lock (verrou) { commandes.Enqueue(ligne.Trim()); }
+                reveil.Set();
+            }
+        }
+        catch { }
+        // Entrée fermée (Cryo parti) : tout en automatique
+        lock (verrou) { commandes.Enqueue("tout_auto"); }
+        reveil.Set();
+    }
+
+    static ISensor Trouver(IHardware hw, string id)
+    {
+        foreach (ISensor s in hw.Sensors)
+            if (s.Identifier.ToString() == id) return s;
+        foreach (IHardware sous in hw.SubHardware)
+        {
+            var r = Trouver(sous, id);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    static ISensor Trouver(Computer pc, string id)
+    {
+        foreach (IHardware hw in pc.Hardware)
+        {
+            var r = Trouver(hw, id);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    static void ToutAuto()
+    {
+        foreach (var s in pilotes.Values)
+        {
+            try { s.Control.SetDefault(); } catch { }
+        }
+        pilotes.Clear();
+    }
+
+    static void Appliquer(Computer pc, TextWriter sortie)
+    {
+        while (true)
+        {
+            string c;
+            lock (verrou)
+            {
+                if (commandes.Count == 0) break;
+                c = commandes.Dequeue();
+            }
+            if (c.Length == 0) continue;
+            derniereNouvelle = DateTime.Now;
+            string[] p = c.Split('|');
+            try
+            {
+                if (p[0] == "quitter") { finDemandee = true; }
+                else if (p[0] == "tout_auto") { ToutAuto(); }
+                else if (p[0] == "fixer" && p.Length == 3)
+                {
+                    var s = Trouver(pc, p[1]);
+                    float v;
+                    if (s == null || s.Control == null) { sortie.WriteLine("{\"erreur\":" + Json("ventilateur introuvable : " + p[1]) + "}"); continue; }
+                    if (!float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) continue;
+                    v = Math.Max(s.Control.MinSoftwareValue, Math.Min(s.Control.MaxSoftwareValue, v));
+                    s.Control.SetSoftware(v);
+                    pilotes[p[1]] = s;
+                }
+                else if (p[0] == "auto" && p.Length == 2)
+                {
+                    var s = Trouver(pc, p[1]);
+                    if (s != null && s.Control != null) s.Control.SetDefault();
+                    pilotes.Remove(p[1]);
+                }
+            }
+            catch (Exception e)
+            {
+                sortie.WriteLine("{\"erreur\":" + Json("ventilateur : " + e.Message) + "}");
+            }
+        }
+        // Plus de nouvelles de Cryo : on rend la main
+        if (pilotes.Count > 0 && (DateTime.Now - derniereNouvelle).TotalSeconds > 30) ToutAuto();
     }
 
     static int Main(string[] args)
@@ -136,8 +246,16 @@ static class Programme
             sortie.WriteLine("{\"info\":{\"admin\":" + (EstAdmin() ? "true" : "false")
                              + ",\"pawnio\":" + Json(PawnIo()) + ",\"lhm\":" + Json(version) + "}}");
             sortie.Flush();
+            if (!uneFois)
+            {
+                var lecteur = new Thread(LireEntree);
+                lecteur.IsBackground = true;
+                lecteur.Start();
+            }
             while (true)
             {
+                Appliquer(pc, sortie);
+                if (finDemandee) break;
                 pc.Accept(actualiseur);
                 var sb = new StringBuilder("{\"capteurs\":[");
                 bool premier = true;
@@ -146,7 +264,7 @@ static class Programme
                 sortie.WriteLine(sb.ToString());
                 sortie.Flush();
                 if (uneFois) break;
-                Thread.Sleep(periode);
+                reveil.WaitOne(periode);
             }
         }
         catch (IOException)
@@ -155,6 +273,7 @@ static class Programme
         }
         finally
         {
+            ToutAuto();
             try { pc.Close(); } catch { }
         }
         return 0;

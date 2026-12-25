@@ -6,10 +6,11 @@
 //! `gpu.charge`, `pompe`…), et chaque capteur reste aussi accessible tel quel
 //! sous `lhm:<identifiant>`.
 
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
@@ -25,6 +26,28 @@ pub struct CapteurLhm {
     #[serde(rename = "type")]
     pub genre: String,
     pub valeur: Option<f32>,
+    /// Capteur « Control » réglable (vitesse d'un ventilateur, en %).
+    #[serde(default)]
+    pub controle: bool,
+}
+
+/// Commandes en attente pour l'auxiliaire (pilotage des ventilateurs).
+static COMMANDES: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// Dernière lecture complète (pour la page Ventilateurs).
+static DERNIERS: Mutex<Vec<CapteurLhm>> = Mutex::new(Vec::new());
+
+/// Envoie une commande à l'auxiliaire (« fixer|id|pct », « auto|id »,
+/// « vivant ») ; elle part à la prochaine lecture des capteurs.
+pub fn commander(ligne: impl Into<String>) {
+    let mut c = COMMANDES.lock().unwrap();
+    if c.len() < 256 {
+        c.push(ligne.into());
+    }
+}
+
+/// Derniers capteurs lus par l'auxiliaire.
+pub fn derniers() -> Vec<CapteurLhm> {
+    DERNIERS.lock().unwrap().clone()
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -220,6 +243,7 @@ pub fn trouver_auxiliaire() -> Option<PathBuf> {
 /// Auxiliaire lancé en arrière-plan.
 pub struct SourceLhm {
     enfant: Child,
+    entree: Option<ChildStdin>,
     rx: Receiver<Message>,
     pub info: Option<InfoLhm>,
     pub derniere: Option<Vec<CapteurLhm>>,
@@ -230,7 +254,7 @@ impl SourceLhm {
     pub fn demarrer(auxiliaire: &Path, periode_ms: u32) -> std::io::Result<Self> {
         let mut cmd = Command::new(auxiliaire);
         cmd.args(["--periode", &periode_ms.to_string()])
-            .stdin(Stdio::null())
+            .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
         #[cfg(windows)]
@@ -240,6 +264,7 @@ impl SourceLhm {
         }
         let mut enfant = cmd.spawn()?;
         let sortie = enfant.stdout.take().expect("sortie redirigée");
+        let entree = enfant.stdin.take();
         let (tx, rx) = mpsc::channel();
         std::thread::Builder::new().name("capteurs-lhm".into()).spawn(move || {
             for ligne in BufReader::new(sortie).lines() {
@@ -251,7 +276,7 @@ impl SourceLhm {
                 }
             }
         })?;
-        Ok(Self { enfant, rx, info: None, derniere: None, erreur: None })
+        Ok(Self { enfant, entree, rx, info: None, derniere: None, erreur: None })
     }
 
     /// Récupère les messages arrivés depuis le dernier appel (non bloquant).
@@ -259,9 +284,24 @@ impl SourceLhm {
         while let Ok(m) = self.rx.try_recv() {
             match m {
                 Message::Info(i) => self.info = Some(i),
-                Message::Lecture(l) => self.derniere = Some(l),
-                Message::Erreur(e) => self.erreur = Some(e),
+                Message::Lecture(l) => {
+                    *DERNIERS.lock().unwrap() = l.clone();
+                    self.derniere = Some(l);
+                }
+                Message::Erreur(e) => {
+                    log::warn!("auxiliaire capteurs : {e}");
+                    self.erreur = Some(e)
+                }
             }
+        }
+        let commandes = std::mem::take(&mut *COMMANDES.lock().unwrap());
+        if let Some(e) = self.entree.as_mut() {
+            for c in commandes {
+                if writeln!(e, "{c}").is_err() {
+                    break;
+                }
+            }
+            let _ = e.flush();
         }
     }
 
@@ -292,6 +332,19 @@ impl SourceLhm {
 
 impl Drop for SourceLhm {
     fn drop(&mut self) {
+        // Laisse l'auxiliaire rendre les ventilateurs à la carte mère
+        if let Some(mut e) = self.entree.take() {
+            let _ = writeln!(e, "quitter");
+            let _ = e.flush();
+            drop(e);
+            let fin = Instant::now() + Duration::from_millis(1500);
+            while Instant::now() < fin {
+                if !matches!(self.enfant.try_wait(), Ok(None)) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
         let _ = self.enfant.kill();
         let _ = self.enfant.wait();
     }

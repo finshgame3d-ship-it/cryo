@@ -32,7 +32,10 @@ Etape 'Compilation de Cryo'
 cargo build --release -p cryo
 if ($LASTEXITCODE -ne 0) { throw 'cargo build a échoué' }
 
-if (-not (Test-Path 'outils\lhm\cryo-capteurs.exe')) {
+# Reconstruit l'auxiliaire s'il manque ou si sa source a changé
+$aux = 'outils\lhm\cryo-capteurs.exe'
+$perime = (-not (Test-Path $aux)) -or ((Get-Item 'outils\capteurs\CryoCapteurs.cs').LastWriteTime -gt (Get-Item $aux).LastWriteTime)
+if ($perime) {
     Etape 'Auxiliaire des capteurs'
     & powershell -ExecutionPolicy Bypass -File 'outils\capteurs\construire.ps1'
     if ($LASTEXITCODE -ne 0) { Write-Warning "Auxiliaire non construit : l'installateur sera fait sans les températures." }

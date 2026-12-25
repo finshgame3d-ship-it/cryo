@@ -19,6 +19,9 @@ use as few resources as possible. A replacement for TRCC. Interface in English o
   <img src="assets/captures/editeur-en.png" width="32%" alt="Theme editor">
   <img src="assets/captures/themes-rgb-en.png" width="32%" alt="Screen themes that follow the PC lighting">
 </p>
+<p align="center">
+  <img src="assets/captures/ventilateurs-en.png" width="49%" alt="Fans page: temperature curve editor">
+</p>
 
 ## What it shows
 
@@ -61,7 +64,19 @@ LED count (the AIO and case fans plugged on the motherboard show up this way). A
 twice (wired + wireless dongle) is merged into one device. Turn any device off, or keep only
 one lit with **Solo**. The **RGB** screen themes reuse the live effect on the AIO screen.
 
-Some devices the RGB engine does not know are driven by Cryo itself: the Corsair K65 RGB MINI (every revision, including 1B1C:1BBD; protocol from OpenLinkHub, GPL-3; "Testing").
+Some devices the RGB engine does not know are driven by Cryo itself: the Corsair K65 RGB MINI (every revision, including 1B1C:1BBD; protocol from OpenLinkHub, GPL-3; "Testing") and QMK / VIA keyboards plugged in by cable, such as the Royal Kludge R75 (one colour for the whole keyboard; "Testing").
+
+**Startup colour.** In the colour panel, the **Startup** tab picks the colour devices keep when Cryo is not running. **Save to devices** writes it into the devices that have onboard memory (motherboard and its ARGB headers when supported, VIA keyboards…), so the PC lights up in that colour as soon as it is powered on. With **Automatic**, Cryo saves it again whenever it changes and puts every device back on it when Cryo closes. Cryo tells you which devices kept it and which can't.
+
+## Fans
+
+The **Fans** page works like Fan Control: **curves** (graph with draggable points, linear, fixed, mix of several curves with max/min/average/sum, sync with another fan) turn a temperature into a speed, with hysteresis and response time; each **control** (a fan LibreHardwareMonitor can drive: motherboard headers, GPU fan…) follows a curve with its own step up/down rate, minimum speed (or stop), start speed and offset. Cryo checks the hardware really applies the speed and tells you when it doesn't (BIOS header mode, AMD GPU fans). Safety: above 90 °C (CPU or GPU) every controlled fan goes to 100 %, a pump never goes below 60 %, and when Cryo closes or stops answering for 30 s the motherboard takes over again. Needs Cryo running as administrator with the PawnIO driver. Fan Control itself isn't open source: nothing is copied from it.
+
+## Keyboard (QMK / VIA)
+
+The **Keyboard** page remaps the keys of a QMK / VIA keyboard plugged in by cable (Royal Kludge R75…), on every layer. The Royal Kludge R75 layouts (ISO 342D:E483, ANSI 342D:E484, Pro 342D:E485) ship with Cryo, so it works right away; for other keyboards, load their VIA file (.json, from the maker's website) once. Changes are written straight into the keyboard and work on any PC. "Testing".
+
+With the community "VIA + SignalRGB/OpenRGB" firmware for the R75, Cryo drives every key's colour separately instead of one colour for the whole keyboard; it detects it by itself. R75 layouts and LED table: [snakkarike/Royal-Kludge-R75](https://github.com/snakkarike/Royal-Kludge-R75) (GPL-3).
 
 Cryo talks to OpenRGB only through its documented network protocol; none of its code is copied into Cryo. OpenRGB keeps its own GPL-2 licence and source link in the `openrgb` folder.
 

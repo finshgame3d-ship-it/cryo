@@ -209,6 +209,20 @@ pub fn ventilateurs(p: &Placement) -> (Vec<(f32, f32)>, f32) {
 
 /// Position de chaque LED d'une partie, selon la forme de l'élément.
 pub fn positions(a: &Appareil, partie: &Partie, forme: &str, p: &Placement) -> Vec<(f32, f32)> {
+    let v = positions_droites(a, partie, forme, p);
+    if p.angle.rem_euclid(360.0) == 0.0 {
+        return v;
+    }
+    // Rotation autour du centre, dans le repère de l'écran (16:9)
+    let (cx, cy) = (p.x + p.l / 2.0, p.y + p.h / 2.0);
+    let (s, c) = p.angle.to_radians().sin_cos();
+    v.into_iter().map(|(x, y)| {
+        let (dx, dy) = ((x - cx) * super::RAPPORT, y - cy);
+        (cx + (dx * c - dy * s) / super::RAPPORT, cy + dx * s + dy * c)
+    }).collect()
+}
+
+fn positions_droites(a: &Appareil, partie: &Partie, forme: &str, p: &Placement) -> Vec<(f32, f32)> {
     let n = partie.leds;
     let centre = (p.x + p.l / 2.0, p.y + p.h / 2.0);
     if n == 0 {
@@ -332,7 +346,7 @@ pub fn placer_nouveaux(elements: &[Element], placements: &mut Vec<Placement>) {
         if placements.iter().any(|p| p.cle == e.cle) {
             continue;
         }
-        let mut p = Placement { cle: e.cle.clone(), actif: true, x: 0.0, y: 0.0, l: 0.2, h: 0.1, forme: String::new(), nombre: 1 };
+        let mut p = Placement { cle: e.cle.clone(), actif: true, x: 0.0, y: 0.0, l: 0.2, h: 0.1, forme: String::new(), nombre: 1, angle: 0.0 };
         let f = forme(e, &p);
         // Un connecteur de ventilateurs avec beaucoup de LED : sans doute plusieurs ventilateurs chaînés
         if f == "ventilateur" && e.leds() >= 24 {
@@ -365,7 +379,7 @@ mod tests {
 
     fn app(genre: i32, nom: &str, zones: Vec<Zone>) -> Appareil {
         let leds = zones.iter().map(|z| z.leds).sum();
-        Appareil { index: 0, genre, nom: nom.into(), vendeur: String::new(), emplacement: format!("loc {nom}"), zones, leds }
+        Appareil { index: 0, genre, nom: nom.into(), vendeur: String::new(), emplacement: format!("loc {nom}"), zones, leds, modes: vec![] }
     }
 
     #[test]
@@ -404,7 +418,7 @@ mod tests {
     fn positions_par_forme() {
         let a = app(3, "AIO", vec![z("Pompe", 8, 8, 8)]);
         let e = &elements(std::slice::from_ref(&a))[0];
-        let p = Placement { cle: e.cle.clone(), actif: true, x: 0.4, y: 0.4, l: 0.1, h: 0.1 * crate::rgb::RAPPORT, forme: String::new(), nombre: 1 };
+        let p = Placement { cle: e.cle.clone(), actif: true, x: 0.4, y: 0.4, l: 0.1, h: 0.1 * crate::rgb::RAPPORT, forme: String::new(), nombre: 1, angle: 0.0 };
         assert_eq!(forme(e, &p), "aio");
         let v = positions(&a, &e.parties[0], "aio", &p);
         assert_eq!(v.len(), 8);

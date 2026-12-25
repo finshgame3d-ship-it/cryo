@@ -1,0 +1,136 @@
+import { ScrollView } from "std-widgets.slint";
+import { Cryo, Bouton, Carte, Segments, TitrePage } from "style.slint";
+import { Etat } from "etat.slint";
+
+// Page Clavier : remappage des touches d'un clavier QMK / VIA.
+export component PageClavier inherits VerticalLayout {
+    spacing: 14px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        TitrePage { nom: @tr("Clavier"); }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: Etat.clavier-message;
+            color: Cryo.texte2;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 3;
+            horizontal-alignment: right;
+        }
+        Bouton { texte: @tr("Actualiser"); actif: !Etat.clavier-occupe; clic => { Etat.clavier-actualiser(); } }
+    }
+
+    if Etat.clavier-liste.length == 0: Carte {
+        marge: 16px;
+        Text { text: @tr("Aucun clavier QMK / VIA branché"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+        Text {
+            text: @tr("Branche le clavier avec son câble USB (le sans-fil et le Bluetooth ne passent pas par VIA). L'éclairage des claviers VIA se règle dans la page RGB.");
+            color: Cryo.texte3; font-size: 12px; wrap: word-wrap;
+        }
+    }
+
+    if Etat.clavier-liste.length > 0: HorizontalLayout {
+        spacing: 8px;
+        for k in Etat.clavier-liste: Rectangle {
+            height: 34px;
+            width: tk.preferred-width + 24px;
+            border-radius: 10px;
+            background: k.chemin == Etat.clavier-choisi ? Cryo.accent : (zk.has-hover ? Cryo.carte-survol : Cryo.carte);
+            tk := Text { text: k.nom + "  ·  " + k.info; color: k.chemin == Etat.clavier-choisi ? Cryo.accent-sur : Cryo.texte; font-size: 12px; vertical-alignment: center; horizontal-alignment: center; }
+            zk := TouchArea { mouse-cursor: pointer; clicked => { Etat.clavier-choisir(k.chemin); } }
+        }
+        Rectangle { horizontal-stretch: 1; }
+    }
+
+    if Etat.clavier-liste.length > 0 && Etat.clavier-touches.length == 0: Carte {
+        marge: 16px;
+        Text { text: @tr("Disposition des touches inconnue"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+        Text {
+            text: @tr("Charge le fichier VIA de ton clavier (.json), donné par le fabricant (pour Royal Kludge : la page de téléchargement du R75, fichier « VIA »). Cryo le garde : c'est à faire une seule fois.");
+            color: Cryo.texte3; font-size: 12px; wrap: word-wrap;
+        }
+        HorizontalLayout {
+            Bouton { texte: @tr("Charger le fichier VIA…"); principal: true; clic => { Etat.clavier-charger-fichier(); } }
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+
+    if Etat.clavier-touches.length > 0: Carte {
+        marge: 14px;
+        HorizontalLayout {
+            spacing: 10px;
+            Text { text: @tr("Couche"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+            Segments {
+                choix: Etat.clavier-noms-couches;
+                courant: Etat.clavier-couche;
+                choisi(i) => { Etat.clavier-couche-choisie(i); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: @tr("Disposition"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+            Segments {
+                choix: ["AZERTY", "QWERTY"];
+                courant: Etat.clavier-azerty ? 0 : 1;
+                choisi(i) => { Etat.clavier-choisir-disposition(i == 0); }
+            }
+            Bouton { texte: @tr("Autre fichier VIA…"); clic => { Etat.clavier-charger-fichier(); } }
+        }
+        dessin := Rectangle {
+            property <length> u: min(self.width / max(1, Etat.clavier-largeur), 58px);
+            height: u * Etat.clavier-hauteur + 4px;
+            for t[i] in Etat.clavier-touches: Rectangle {
+                x: (parent.width - u * Etat.clavier-largeur) / 2 + u * t.x + 2px;
+                y: u * t.y + 2px;
+                width: u * t.l - 4px;
+                height: u * t.h - 4px;
+                border-radius: 7px;
+                drop-shadow-offset-y: 2px;
+                drop-shadow-color: #00000050;
+                background: i == Etat.clavier-sel ? Cryo.accent : (zt.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e3214 : #ffffff14));
+                border-width: 1px;
+                border-color: i == Etat.clavier-sel ? Cryo.accent : (Cryo.clair ? #0f1e3220 : #ffffff18);
+                Text {
+                    width: parent.width - 4px;
+                    text: t.texte;
+                    color: i == Etat.clavier-sel ? Cryo.accent-sur : Cryo.texte;
+                    font-size: t.texte.character-count > 6 ? 10px : (t.texte.character-count > 3 ? 12px : 15px);
+                    font-weight: 600;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                zt := TouchArea { mouse-cursor: pointer; clicked => { Etat.clavier-touche(i); } }
+            }
+        }
+    }
+
+    if Etat.clavier-touches.length > 0: Carte {
+        vertical-stretch: 1;
+        marge: 14px;
+        Text {
+            text: Etat.clavier-sel < 0 ? @tr("Clique une touche du dessin, puis ce qu'elle doit faire.") : @tr("Nouvelle fonction de la touche (enregistrée tout de suite dans le clavier) :");
+            color: Cryo.texte2; font-size: 12px;
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            enabled: Etat.clavier-sel >= 0 && !Etat.clavier-occupe;
+            Rectangle {
+                property <int> par-ligne: max(1, floor(self.width / 112px));
+                height: ceil(Etat.clavier-codes.length / par-ligne) * 34px;
+                for c[i] in Etat.clavier-codes: Rectangle {
+                    x: mod(i, par-ligne) * (parent.width / par-ligne);
+                    y: floor(i / par-ligne) * 34px;
+                    width: parent.width / par-ligne - 4px;
+                    height: 30px;
+                    border-radius: 7px;
+                    opacity: Etat.clavier-sel >= 0 ? 1 : 0.45;
+                    background: zc.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320d : #ffffff0d);
+                    Text { text: c.nom; color: Cryo.texte; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                    zc := TouchArea { mouse-cursor: pointer; clicked => { if Etat.clavier-sel >= 0 { Etat.clavier-code(c.code); } } }
+                }
+            }
+        }
+    }
+    if Etat.clavier-touches.length == 0: Rectangle { vertical-stretch: 1; }
+}

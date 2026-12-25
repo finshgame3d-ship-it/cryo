@@ -1,5 +1,5 @@
 import { ScrollView } from "std-widgets.slint";
-import { Cryo, Icones, Icone, Bouton, Carte, Titre, Segments, Glissiere, TitrePage, Interrupteur, Pastille } from "style.slint";
+import { Cryo, Icones, Icone, Bouton, Carte, Titre, Segments, Glissiere, TitrePage, Interrupteur, } from "style.slint";
 import { SelecteurCouleur } from "selecteur.slint";
 import { Etat, EffetRgb, AppareilRgb, BlocRgb } from "etat.slint";
 
@@ -104,6 +104,7 @@ export component PageRgb inherits VerticalLayout {
                         image-fit: fill;
                     }
                     for b in Etat.rgb-blocs: Rectangle {
+                        visible: b.visible;
                         x: parent.width * b.x;
                         y: parent.height * b.y;
                         width: parent.width * b.l;
@@ -128,16 +129,48 @@ export component PageRgb inherits VerticalLayout {
                                 overflow: elide;
                             }
                         }
-                        // poignée de taille
+                        // cadre de la zone (forme tournée comprise)
                         if b.choisi: Rectangle {
-                            x: parent.width - 6px;
-                            y: parent.height - 6px;
-                            width: 12px;
-                            height: 12px;
-                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Cryo.accent.with-alpha(0.55);
+                            border-radius: 4px;
+                        }
+                        // poignée de taille, coin bas-droit
+                        if b.choisi: Rectangle {
+                            x: parent.width - 7px;
+                            y: parent.height - 7px;
+                            width: 14px;
+                            height: 14px;
+                            border-radius: 3px;
                             background: Cryo.accent;
                             border-width: 2px;
                             border-color: #07090d;
+                        }
+                        // poignée de rotation, au-dessus du coin haut-droit (en dessous si pas de place)
+                        if b.choisi: Rectangle {
+                            x: parent.width - 11px;
+                            y: parent.y > 36px ? -34px : parent.height + 12px;
+                            width: 22px;
+                            height: 22px;
+                            border-radius: 11px;
+                            background: Cryo.accent;
+                            border-width: 2px;
+                            border-color: #07090d;
+                            Path {
+                                width: 14px; height: 14px;
+                                viewbox-width: 24; viewbox-height: 24;
+                                commands: "M 19 12 A 7 7 0 1 1 15.5 5.9 M 15.5 2.5 L 15.5 6.5 L 19.5 6.5";
+                                stroke: #07090d;
+                                stroke-width: 2.2px;
+                                fill: transparent;
+                            }
+                        }
+                        if b.choisi: Rectangle {
+                            x: parent.width - 1px;
+                            y: parent.y > 36px ? -12px : parent.height;
+                            width: 2px;
+                            height: 12px;
+                            background: Cryo.accent;
                         }
                     }
                     if Etat.rgb-blocs.length == 0: Text {
@@ -152,7 +185,7 @@ export component PageRgb inherits VerticalLayout {
                         mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.default;
                         pointer-event(ev) => {
                             if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
-                                Etat.rgb-appui(self.mouse-x / self.width, self.mouse-y / self.height);
+                                Etat.rgb-appui(self.mouse-x / self.width, self.mouse-y / self.height, self.width / 1px, self.height / 1px);
                             } else if ev.kind == PointerEventKind.up {
                                 Etat.rgb-relache();
                             }
@@ -182,6 +215,12 @@ export component PageRgb inherits VerticalLayout {
                             discret: true;
                             min-height: 24px;
                             clic => { Etat.rgb-basculer-solo(Etat.rgb-solo); }
+                        }
+                        Bouton {
+                            texte: @tr("Redétecter");
+                            discret: true;
+                            min-height: 24px;
+                            clic => { Etat.rgb-redetecter(); }
                         }
                     }
                     ScrollView {
@@ -254,6 +293,20 @@ export component PageRgb inherits VerticalLayout {
                                     Text { text: f.nom; color: f.id == Etat.rgb-sel-forme ? Cryo.accent-sur : Cryo.texte; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
                                     zf := TouchArea { mouse-cursor: pointer; clicked => { Etat.rgb-forme(f.id); } }
                                 }
+                            }
+                            // Rotation sur la toile
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text { text: @tr("Rotation"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                                Bouton { texte: "-90°"; clic => { Etat.rgb-rotation(mod(Etat.rgb-sel-angle + 270, 360)); } }
+                                Bouton { texte: "+90°"; clic => { Etat.rgb-rotation(mod(Etat.rgb-sel-angle + 90, 360)); } }
+                                Rectangle { horizontal-stretch: 1; }
+                                Text { text: round(Etat.rgb-sel-angle) + "°"; color: Cryo.texte; font-size: 12px; vertical-alignment: center; }
+                            }
+                            Glissiere {
+                                height: 26px;
+                                minimum: 0; maximum: 360; valeur: Etat.rgb-sel-angle;
+                                change(v) => { Etat.rgb-rotation(round(v / 5) * 5); }
                             }
                             if Etat.rgb-sel-forme == "ventilateur": HorizontalLayout {
                                 spacing: 10px;
@@ -332,34 +385,60 @@ export component PageRgb inherits VerticalLayout {
                 espace: 8px;
                 HorizontalLayout {
                     spacing: 8px;
-                    Segments {
-                        choix: [@tr("Couleur 1"), @tr("Couleur 2")];
+                    // « Couleur 2 » seulement pour les effets qui en utilisent deux
+                    if Etat.rgb-deux-couleurs: Segments {
+                        choix: [@tr("Couleur"), @tr("Couleur 2"), @tr("Démarrage")];
                         courant: emplacement;
-                        choisi(i) => { emplacement = i; selecteur.charger(i == 0 ? Etat.rgb-couleur1 : Etat.rgb-couleur2); }
+                        choisi(i) => { emplacement = i; selecteur.charger(i == 0 ? Etat.rgb-couleur1 : (i == 1 ? Etat.rgb-couleur2 : Etat.rgb-couleur-demarrage)); }
+                    }
+                    if !Etat.rgb-deux-couleurs: Segments {
+                        choix: [@tr("Couleur"), @tr("Démarrage")];
+                        courant: emplacement == 2 ? 1 : 0;
+                        choisi(i) => { emplacement = i == 1 ? 2 : 0; selecteur.charger(i == 0 ? Etat.rgb-couleur1 : Etat.rgb-couleur-demarrage); }
                     }
                     Rectangle { horizontal-stretch: 1; }
-                    Pastille { couleur: Etat.rgb-couleur1; taille: 22px; choisie: emplacement == 0; y: (parent.height - self.height) / 2; clic => { emplacement = 0; selecteur.charger(Etat.rgb-couleur1); } }
-                    Pastille { couleur: Etat.rgb-couleur2; taille: 22px; choisie: emplacement == 1; y: (parent.height - self.height) / 2; clic => { emplacement = 1; selecteur.charger(Etat.rgb-couleur2); } }
                 }
                 selecteur := SelecteurCouleur {
                     depart: Etat.rgb-couleur1;
                     change(c) => { Etat.rgb-couleur(emplacement, c); }
                     valide(c) => { Etat.rgb-couleur(emplacement, c); }
                 }
-                Text { text: @tr("Vitesse"); color: Cryo.texte2; font-size: 12px; }
-                Glissiere {
-                    minimum: 0.1; maximum: 5; valeur: Etat.rgb-vitesse;
-                    change(v) => { Etat.rgb-reglage("vitesse", v); }
+                if emplacement != 2: VerticalLayout {
+                    spacing: 8px;
+                    Text { text: @tr("Vitesse"); color: Cryo.texte2; font-size: 12px; }
+                    Glissiere {
+                        minimum: 0.1; maximum: 5; valeur: Etat.rgb-vitesse;
+                        change(v) => { Etat.rgb-reglage("vitesse", v); }
+                    }
+                    Text { text: @tr("Luminosité"); color: Cryo.texte2; font-size: 12px; }
+                    Glissiere {
+                        minimum: 0; maximum: 100; valeur: Etat.rgb-luminosite;
+                        change(v) => { Etat.rgb-reglage("luminosite", v); }
+                    }
+                    Text { text: @tr("Direction"); color: Cryo.texte2; font-size: 12px; }
+                    Glissiere {
+                        minimum: 0; maximum: 360; valeur: Etat.rgb-angle;
+                        change(v) => { Etat.rgb-reglage("angle", v); }
+                    }
                 }
-                Text { text: @tr("Luminosité"); color: Cryo.texte2; font-size: 12px; }
-                Glissiere {
-                    minimum: 0; maximum: 100; valeur: Etat.rgb-luminosite;
-                    change(v) => { Etat.rgb-reglage("luminosite", v); }
-                }
-                Text { text: @tr("Direction"); color: Cryo.texte2; font-size: 12px; }
-                Glissiere {
-                    minimum: 0; maximum: 360; valeur: Etat.rgb-angle;
-                    change(v) => { Etat.rgb-reglage("angle", v); }
+                // Couleur que les appareils gardent quand Cryo ne tourne pas
+                if emplacement == 2: VerticalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: @tr("Les appareils qui ont une mémoire gardent cette couleur au démarrage du PC, avant même que Cryo se lance.");
+                        color: Cryo.texte3; font-size: 11px; wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: @tr("Automatique"); color: Cryo.texte; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                        Interrupteur { active: Etat.rgb-demarrage-auto; y: (parent.height - self.height) / 2; bascule => { Etat.rgb-basculer-demarrage-auto(); } }
+                    }
+                    Text {
+                        text: @tr("Enregistre la couleur quand elle change, et la remet quand Cryo se ferme.");
+                        color: Cryo.texte3; font-size: 11px; wrap: word-wrap;
+                    }
+                    Bouton { texte: @tr("Enregistrer dans les appareils"); principal: true; clic => { Etat.rgb-enregistrer-demarrage(); } }
+                    if Etat.rgb-demarrage-message != "": Text { text: Etat.rgb-demarrage-message; color: Cryo.texte2; font-size: 11px; wrap: word-wrap; }
                 }
                 Rectangle { vertical-stretch: 1; }
             }

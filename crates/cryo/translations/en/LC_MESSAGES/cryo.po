@@ -1721,3 +1721,462 @@ msgstr "GB"
 
 msgid "tr/min"
 msgstr "RPM"
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Attention : en dessous de 20 % certains ventilateurs s'arrêtent."
+msgstr "Careful: below 20% some fans stop."
+
+msgid "Aucun clavier"
+msgstr "No keyboard"
+
+msgid "Aucun clavier QMK / VIA branché"
+msgstr "No QMK / VIA keyboard plugged in"
+
+msgid "Aucun pour l'instant. Il faut lancer Cryo en administrateur, avec le pilote PawnIO installé (Paramètres)."
+msgstr "None yet. Cryo must run as administrator, with the PawnIO driver installed (Settings)."
+
+msgid "Automatique"
+msgstr "Automatic"
+
+msgid "Autre fichier VIA…"
+msgstr "Other VIA file…"
+
+msgid "Branche le clavier avec son câble USB (le sans-fil et le Bluetooth ne passent pas par VIA). L'éclairage des claviers VIA se règle dans la page RGB."
+msgstr "Plug the keyboard in with its USB cable (wireless and Bluetooth don't go through VIA). VIA keyboard lighting is set in the RGB page."
+
+msgid "Charge le fichier VIA de ton clavier (.json), donné par le fabricant (pour Royal Kludge : la page de téléchargement du R75, fichier « VIA »). Cryo le garde : c'est à faire une seule fois."
+msgstr "Load your keyboard's VIA file (.json) from the maker (for Royal Kludge: the R75 download page, \"VIA\" file). Cryo keeps it: you only do this once."
+
+msgid "Charger le fichier VIA…"
+msgstr "Load VIA file…"
+
+msgid "Choisis un ventilateur à gauche."
+msgstr "Pick a fan on the left."
+
+msgid "Clique une touche du dessin, puis ce qu'elle doit faire."
+msgstr "Click a key in the drawing, then what it should do."
+
+msgid "Couche"
+msgstr "Layer"
+
+msgid "Courbe"
+msgstr "Curve"
+
+msgid "Fixe"
+msgstr "Fixed"
+
+msgid "Disposition des touches inconnue"
+msgstr "Unknown key layout"
+
+msgid "Démarrage"
+msgstr "Startup"
+
+msgid "Enregistre la couleur quand elle change, et la remet quand Cryo se ferme."
+msgstr "Saves the colour when it changes, and puts it back when Cryo closes."
+
+msgid "Enregistrer dans les appareils"
+msgstr "Save to devices"
+
+msgid "Glisse les points. Au-delà de 90 °C (processeur ou GPU), Cryo met tout à 100 %. Quand Cryo se ferme, la carte mère reprend la main."
+msgstr "Drag the points. Above 90 °C (CPU or GPU), Cryo sets everything to 100%. When Cryo closes, the motherboard takes over again."
+
+msgid "La carte mère (ou la carte graphique) décide de la vitesse, comme sans Cryo."
+msgstr "The motherboard (or graphics card) decides the speed, as without Cryo."
+
+msgid "Lecture du clavier…"
+msgstr "Reading the keyboard…"
+
+msgid "Lecture impossible"
+msgstr "Cannot read"
+
+msgid "Les appareils qui ont une mémoire gardent cette couleur au démarrage du PC, avant même que Cryo se lance."
+msgstr "Devices with onboard memory keep this colour when the PC starts, even before Cryo launches."
+
+msgid "Nouvelle fonction de la touche (enregistrée tout de suite dans le clavier) :"
+msgstr "New key function (saved right away in the keyboard):"
+
+msgid "Performance"
+msgstr "Performance"
+
+msgid "Processeur"
+msgstr "CPU"
+
+msgid "Profils"
+msgstr "Presets"
+
+msgid "Silencieux"
+msgstr "Quiet"
+
+msgid "Température suivie"
+msgstr "Temperature source"
+
+msgid "Touche changée"
+msgstr "Key changed"
+
+msgid "Ventilateurs réglables"
+msgstr "Controllable fans"
+
+msgid "couche(s)"
+msgstr "layer(s)"
+
+msgid "touches"
+msgstr "keys"
+
+msgid "Équilibré"
+msgstr "Balanced"
+
+msgid "Pas de capteurs : l'auxiliaire LibreHardwareMonitor n'a encore rien envoyé"
+msgstr "No sensors: the LibreHardwareMonitor helper hasn't sent anything yet"
+
+msgid "Aucun ventilateur réglable trouvé : lance Cryo en administrateur avec le pilote PawnIO installé"
+msgstr "No controllable fan found: run Cryo as administrator with the PawnIO driver installed"
+
+msgid "Pilotage désactivé : la carte mère garde la main"
+msgstr "Control off: the motherboard stays in charge"
+
+msgid "Gardée au démarrage"
+msgstr "Kept at startup"
+
+msgid "Appliquée (sans mémoire, perdue si le courant est coupé)"
+msgstr "Applied (no memory, lost when power is cut)"
+
+msgid "Pas de couleur fixe possible"
+msgstr "No fixed colour possible"
+
+msgid "Aucun appareil trouvé"
+msgstr "No device found"
+
+msgid "Enregistrement en cours…"
+msgstr "Saving…"
+
+msgid "Moteur RGB injoignable"
+msgstr "RGB engine unreachable"
+
+msgid "Chipset"
+msgstr "Chipset"
+
+msgid "Aucune"
+msgstr "None"
+
+msgid "Transparente"
+msgstr "Transparent"
+
+msgid "Entrée"
+msgstr "Enter"
+
+msgid "Échap"
+msgstr "Esc"
+
+msgid "Retour arrière"
+msgstr "Backspace"
+
+msgid "Espace"
+msgstr "Space"
+
+msgid "Verr. maj"
+msgstr "Caps Lock"
+
+msgid "Impr. écran"
+msgstr "Print Screen"
+
+msgid "Arrêt défil."
+msgstr "Scroll Lock"
+
+msgid "Inser"
+msgstr "Insert"
+
+msgid "Début"
+msgstr "Home"
+
+msgid "Page préc."
+msgstr "Page Up"
+
+msgid "Suppr"
+msgstr "Delete"
+
+msgid "Fin"
+msgstr "End"
+
+msgid "Page suiv."
+msgstr "Page Down"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Ctrl gauche"
+msgstr "Left Ctrl"
+
+msgid "Maj gauche"
+msgstr "Left Shift"
+
+msgid "Alt gauche"
+msgstr "Left Alt"
+
+msgid "Windows gauche"
+msgstr "Left Win"
+
+msgid "Ctrl droit"
+msgstr "Right Ctrl"
+
+msgid "Maj droite"
+msgstr "Right Shift"
+
+msgid "Alt Gr"
+msgstr "AltGr"
+
+msgid "Windows droit"
+msgstr "Right Win"
+
+msgid "Muet"
+msgstr "Mute"
+
+msgid "Volume +"
+msgstr "Volume +"
+
+msgid "Volume -"
+msgstr "Volume -"
+
+msgid "Piste suivante"
+msgstr "Next track"
+
+msgid "Piste précédente"
+msgstr "Previous track"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Couche 1 (maintenue)"
+msgstr "Layer 1 (hold)"
+
+msgid "Couche 2 (maintenue)"
+msgstr "Layer 2 (hold)"
+
+msgid "Couche 3 (maintenue)"
+msgstr "Layer 3 (hold)"
+
+msgid "Température élevée : ventilateurs à 100 %"
+msgstr "High temperature: fans at 100%"
+
+msgid "ventilateur(s) réglable(s)"
+msgstr "controllable fan(s)"
+
+msgid "Pompe : Cryo ne la descend jamais sous 60 %."
+msgstr "Pump: Cryo never sets it below 60%."
+
+msgid "Blanc"
+msgstr "White"
+
+msgid "Branchés sur (RGB)"
+msgstr "Plugged into (RGB)"
+
+msgid "Choisis ton boîtier :"
+msgstr "Pick your case:"
+
+msgid "Choisis ton boîtier dans la liste à droite : il apparaîtra ici en 3D."
+msgstr "Pick your case in the list on the right: it will show up here in 3D."
+
+msgid "Choisis ton boîtier à droite"
+msgstr "Pick your case on the right"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Glisse pour tourner · clique un ventilateur pour le régler"
+msgstr "Drag to rotate · click a fan to set it up"
+
+msgid "Modifier la courbe…"
+msgstr "Edit the curve…"
+
+msgid "Nombre"
+msgstr "Count"
+
+msgid "PC 3D"
+msgstr "3D PC"
+
+msgid "Qu'est-ce qui est monté ?"
+msgstr "What's installed?"
+
+msgid "Radiateur"
+msgstr "Radiator"
+
+msgid "Rotation"
+msgstr "Rotation"
+
+msgid "Taille"
+msgstr "Size"
+
+msgid "Vide"
+msgstr "Empty"
+
+msgid "Vitesse pilotée par"
+msgstr "Speed controlled by"
+
+msgid "Vue 3D (dimensions approximatives)"
+msgstr "3D view (approximate dimensions)"
+
+msgid "radiateur"
+msgstr "radiator"
+
+msgid "vide"
+msgstr "empty"
+
+msgid "Avant"
+msgstr "Front"
+
+msgid "Haut"
+msgstr "Top"
+
+msgid "Arrière"
+msgstr "Rear"
+
+msgid "Bas"
+msgstr "Bottom"
+
+msgid "Côté"
+msgstr "Side"
+
+msgid "Côté droit"
+msgstr "Right side"
+
+msgid "Côté (derrière la carte mère)"
+msgstr "Side (behind the motherboard)"
+
+msgid "Bas (vers la carte graphique)"
+msgstr "Bottom (towards the GPU)"
+
+msgid "< >"
+msgstr "< >"
+
+msgid "# ~ (ISO)"
+msgstr "# ~ (ISO)"
+
+msgid "0 : immédiat"
+msgstr "0: instant"
+
+msgid "Ajouter :"
+msgstr "Add:"
+
+msgid "Arrêt permis sous le minimum (0 %)"
+msgstr "Allow stop below minimum (0%)"
+
+msgid "Auto (carte mère)"
+msgstr "Auto (motherboard)"
+
+msgid "Choisis un contrôle (un ventilateur) ou une courbe. Un contrôle suit une courbe ; une courbe calcule une vitesse à partir d'une température."
+msgstr "Pick a control (a fan) or a curve. A control follows a curve; a curve turns a temperature into a speed."
+
+msgid "Contrôles"
+msgstr "Controls"
+
+msgid "Courbes"
+msgstr "Curves"
+
+msgid "Courbes mélangées"
+msgstr "Mixed curves"
+
+msgid "Dans le BIOS, mets ce connecteur en mode manuel (PWM ou DC, pas « Smart Fan »), puis réessaie."
+msgstr "In the BIOS, set this header to manual mode (PWM or DC, not \"Smart Fan\"), then try again."
+
+msgid "De la température"
+msgstr "From temperature"
+
+msgid "Descente au plus de"
+msgstr "Step down at most"
+
+msgid "Donnée 2 s quand le ventilateur repart de l'arrêt"
+msgstr "Applied for 2 s when the fan starts from a stop"
+
+msgid "Décalage"
+msgstr "Offset"
+
+msgid "Fonction"
+msgstr "Function"
+
+msgid "Graphique"
+msgstr "Graph"
+
+msgid "Hystérésis"
+msgstr "Hysteresis"
+
+msgid "La température doit bouger d'autant…"
+msgstr "Temperature must move by this much…"
+
+msgid "Le matériel n'applique pas la vitesse demandée"
+msgstr "The hardware doesn't apply the requested speed"
+
+msgid "Le ventilateur de cette carte graphique AMD ne se pilote pas par LibreHardwareMonitor : règle-le dans AMD Adrenalin (Performance → Réglage)."
+msgstr "This AMD graphics card's fan can't be driven through LibreHardwareMonitor: set it in AMD Adrenalin (Performance → Tuning)."
+
+msgid "Linéaire"
+msgstr "Linear"
+
+msgid "Montée au plus de"
+msgstr "Step up at most"
+
+msgid "Moyenne"
+msgstr "Average"
+
+msgid "Mélange"
+msgstr "Mix"
+
+msgid "Même vitesse que"
+msgstr "Same speed as"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Redétecter"
+msgstr "Re-detect"
+
+msgid "Somme"
+msgstr "Sum"
+
+msgid "Suit la courbe"
+msgstr "Follows curve"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Synchro"
+msgstr "Sync"
+
+msgid "Sécurité : au-delà de 90 °C (processeur ou GPU), tout ce que Cryo pilote passe à 100 %. Quand Cryo se ferme, la carte mère reprend la main."
+msgstr "Safety: above 90 °C (CPU or GPU), every fan Cryo drives goes to 100%. When Cryo closes, the motherboard takes over again."
+
+msgid "Temps de réponse"
+msgstr "Response time"
+
+msgid "Vitesse de démarrage"
+msgstr "Start speed"
+
+msgid "Vitesse en bas"
+msgstr "Speed at the bottom"
+
+msgid "Vitesse en haut"
+msgstr "Speed at the top"
+
+msgid "Vitesse minimale"
+msgstr "Minimum speed"
+
+msgid "demandé"
+msgstr "requested"
+
+msgid "lu"
+msgstr "read"
+
+msgid "À la température"
+msgstr "To temperature"
+
+msgid "Évite que le ventilateur fasse le yoyo"
+msgstr "Keeps the fan from yo-yoing"
+
+msgid "…pendant autant de secondes pour que la vitesse change"
+msgstr "…for this many seconds before the speed changes"
+
+msgid "Détection des appareils relancée (environ 30 s)"
+msgstr "Device detection restarted (about 30 s)"
+
+msgid "OpenRGB n'a pas été lancé par Cryo : ferme-le, Cryo le relancera"
+msgstr "OpenRGB wasn't started by Cryo: close it and Cryo will restart it"

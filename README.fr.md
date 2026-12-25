@@ -8,6 +8,7 @@ minimum de ressources. Remplace TRCC. Interface en français ou en anglais.
 <p align="center">
   <img src="assets/captures/accueil-fr.png" width="49%" alt="Accueil : aperçu en direct de l'écran de l'AIO et capteurs">
   <img src="assets/captures/rgb-fr.png" width="49%" alt="Page RGB : la toile avec tous les appareils et leurs LED">
+  <img src="assets/captures/ventilateurs-fr.png" width="49%" alt="Page Ventilateurs : éditeur de courbe">
 </p>
 <p align="center">
   <img src="assets/captures/bibliotheque-fr.png" width="32%" alt="Bibliothèque de thèmes">
@@ -231,7 +232,19 @@ l'AIO et les ventilateurs du boîtier branchés sur la carte mère). Une souris 
 seul allumé avec **Seul**. Les thèmes d'écran **RGB** reprennent l'effet en direct sur l'écran
 de l'AIO.
 
-Quelques appareils que le moteur RGB ne connaît pas sont pilotés par Cryo lui-même : le clavier Corsair K65 RGB MINI (toutes révisions, dont 1B1C:1BBD ; protocole repris d'OpenLinkHub, GPL-3 ; « À l'essai »).
+Quelques appareils que le moteur RGB ne connaît pas sont pilotés par Cryo lui-même : le clavier Corsair K65 RGB MINI (toutes révisions, dont 1B1C:1BBD ; protocole repris d'OpenLinkHub, GPL-3 ; « À l'essai ») et les claviers QMK / VIA branchés en câble, comme le Royal Kludge R75 (une couleur pour tout le clavier ; « À l'essai »).
+
+**Couleur au démarrage.** Dans le panneau des couleurs, l'onglet **Démarrage** choisit la couleur que gardent les appareils quand Cryo ne tourne pas. **Enregistrer dans les appareils** l'écrit dans ceux qui ont une mémoire (carte mère et ses connecteurs ARGB quand c'est possible, claviers VIA…) : le PC s'allume de cette couleur dès la mise sous tension. Avec **Automatique**, Cryo l'enregistre à chaque changement et remet tous les appareils dessus quand il se ferme. Cryo indique quels appareils l'ont gardée et lesquels ne peuvent pas.
+
+## Ventilateurs
+
+La page **Ventilateurs** marche comme Fan Control : des **courbes** (graphique à points, linéaire, fixe, mélange de plusieurs courbes en max / min / moyenne / somme, synchro sur un autre ventilateur) donnent une vitesse selon une température, avec hystérésis et temps de réponse ; chaque **contrôle** (un ventilateur que LibreHardwareMonitor sait régler : connecteurs de la carte mère, ventilateur du GPU…) suit une courbe avec sa propre montée / descente progressive, sa vitesse minimale (ou l'arrêt), sa vitesse de démarrage et son décalage. Cryo vérifie que le matériel applique vraiment la vitesse et prévient sinon (mode du connecteur dans le BIOS, ventilateur des cartes AMD). Sécurité : au-delà de 90 °C (processeur ou GPU), tout ce que Cryo pilote passe à 100 %, une pompe ne descend jamais sous 60 %, et quand Cryo se ferme ou ne répond plus pendant 30 s, la carte mère reprend la main. Il faut lancer Cryo en administrateur avec le pilote PawnIO. Fan Control n'est pas open source : rien n'en est repris.
+
+## Clavier (QMK / VIA)
+
+La page **Clavier** remappe les touches d'un clavier QMK / VIA branché en câble (Royal Kludge R75…), sur chaque couche. Les dispositions du Royal Kludge R75 (ISO 342D:E483, ANSI 342D:E484, Pro 342D:E485) sont fournies avec Cryo : ça marche tout de suite. Pour un autre clavier, charge une fois son fichier VIA (.json, sur le site du fabricant). Les changements sont écrits directement dans le clavier et marchent sur n'importe quel PC. « À l'essai ».
+
+Avec le firmware communautaire « VIA + SignalRGB/OpenRGB » du R75, Cryo règle la couleur de chaque touche séparément au lieu d'une seule couleur pour tout le clavier ; il le détecte tout seul. Dispositions et table des LED du R75 : [snakkarike/Royal-Kludge-R75](https://github.com/snakkarike/Royal-Kludge-R75) (GPL-3).
 
 Cryo parle à OpenRGB seulement par son protocole réseau documenté, sans reprendre son code. OpenRGB garde sa licence GPL-2 et le lien vers son code source dans le dossier `openrgb`.
 

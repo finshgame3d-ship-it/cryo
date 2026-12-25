@@ -45,12 +45,16 @@ pub struct Config {
     pub rappel_don_vu: bool,
     /// RGB (OpenRGB) : effet, couleurs, disposition des appareils.
     pub rgb: crate::rgb::ConfigRgb,
+    /// Ventilateurs : courbes de vitesse (LibreHardwareMonitor).
+    pub ventilos: crate::ventilos::ConfigVentilos,
     /// « windows » (suit la couleur d'accent de Windows) ou « perso ».
     pub accent_mode: String,
     /// Couleur d'accent personnalisée, en #rrggbb.
     pub accent: String,
     /// Langue de l'interface (fr, en).
     pub langue: String,
+    /// Page Clavier : touches affichées en AZERTY (sinon QWERTY).
+    pub clavier_azerty: bool,
     /// Chercher et installer les mises à jour automatiquement.
     pub maj_auto: bool,
     /// Prévenir quand un autre programme (TRCC, Vitral…) prend l'écran.
@@ -63,8 +67,8 @@ impl Default for Config {
     fn default() -> Self {
         Self { theme: "givre".into(), orientation: 0, luminosite: 100, pause: false,
                ips_anime: 12, ips_fixe: 4, periode_capteurs_ms: 1000,
-               apparence: "acrylique".into(), opacite_fond: 45, niveau_flou: 1, source_flou: "fenetres".into(), barre_reduite: false, discord_actif: false, premier_lancement: 0, rappel_don_vu: false, rgb: Default::default(), accent_mode: "windows".into(), accent: "#7fd8ff".into(),
-               langue: langue_systeme().into(), maj_auto: true, alerte_conflit: true,
+               apparence: "acrylique".into(), opacite_fond: 45, niveau_flou: 1, source_flou: "fenetres".into(), barre_reduite: false, discord_actif: false, premier_lancement: 0, rappel_don_vu: false, rgb: Default::default(), ventilos: Default::default(), accent_mode: "windows".into(), accent: "#7fd8ff".into(),
+               langue: langue_systeme().into(), clavier_azerty: langue_systeme() == "fr", maj_auto: true, alerte_conflit: true,
                id_klipy: String::new() }
     }
 }

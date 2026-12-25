@@ -1026,6 +1026,7 @@ dependencies = [
  "jpeg-encoder",
  "log",
  "rusb",
+ "serde_json",
  "serialport",
  "sha2",
  "sysinfo",

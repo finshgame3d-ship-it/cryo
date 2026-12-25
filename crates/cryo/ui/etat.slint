@@ -68,6 +68,58 @@ export struct EffetRgb {
     description: string,
 }
 
+export struct ControleVue {
+    id: string,
+    nom: string,
+    materiel: string,
+    vitesse: string,
+    courbe: string,
+    refuse: bool,
+}
+
+export struct CourbeVue {
+    id: string,
+    nom: string,
+    genre: string,
+    valeur: string,
+}
+
+export struct PuceVue {
+    id: string,
+    nom: string,
+    actif: bool,
+}
+
+export struct SourceVue {
+    id: string,
+    nom: string,
+    valeur: string,
+}
+
+export struct PointCourbe {
+    t: float,
+    p: float,
+}
+
+export struct ClavierVue {
+    chemin: string,
+    nom: string,
+    info: string,
+}
+
+export struct ToucheVue {
+    x: float,
+    y: float,
+    l: float,
+    h: float,
+    texte: string,
+}
+
+export struct CodeVue {
+    code: int,
+    nom: string,
+}
+
 export struct AppareilRgb {
     cle: string,
     nom: string,
@@ -86,6 +138,8 @@ export struct BlocRgb {
     nom: string,
     choisi: bool,
     actif: bool,
+    // Décoché et pas choisi : pas affiché sur la toile
+    visible: bool,
 }
 
 export struct EcranCompatible {
@@ -294,7 +348,8 @@ export global Etat {
     callback rgb-reglage(string, float);
     callback rgb-basculer-appareil(string);
     callback rgb-choisir-appareil(string);
-    callback rgb-appui(float, float);
+    // x, y en 0..1, puis taille de la toile en pixels
+    callback rgb-appui(float, float, float, float);
     callback rgb-glisser(float, float);
     callback rgb-relache();
     in property <string> rgb-avertissement;
@@ -311,6 +366,90 @@ export global Etat {
     callback rgb-forme(string);
     callback rgb-nombre(int);
     callback rgb-leds(int);
+    in property <float> rgb-sel-angle;
+    callback rgb-rotation(float);
+    callback rgb-redetecter();
+    in property <bool> rgb-deux-couleurs;
+    // Couleur gardée par les appareils sans Cryo (démarrage du PC)
+    in property <color> rgb-couleur-demarrage: #ffffff;
+    in property <bool> rgb-demarrage-auto;
+    in property <string> rgb-demarrage-message;
+    callback rgb-basculer-demarrage-auto();
+    callback rgb-enregistrer-demarrage();
+
+    // ---- Ventilateurs (façon Fan Control)
+    in property <bool> ventilos-actif;
+    in property <bool> ventilos-alerte;
+    in property <string> ventilos-message;
+    in property <[ControleVue]> ventilos-controles;
+    in property <[CourbeVue]> ventilos-courbes;
+    in property <[SourceVue]> ventilos-sources-rapides;
+    // Sélection : "controle" ou "courbe"
+    in property <string> vsel-genre;
+    in property <string> vsel-id;
+    in property <string> vsel-nom;
+    in property <[PuceVue]> vctl-choix-courbes;
+    in property <float> vctl-montee;
+    in property <float> vctl-descente;
+    in property <float> vctl-minimum;
+    in property <float> vctl-demarrage;
+    in property <float> vctl-decalage;
+    in property <bool> vctl-arret;
+    in property <bool> vctl-pompe;
+    in property <string> vctl-diagnostic;
+    in property <string> vcb-genre;
+    in property <string> vcb-genre-nom;
+    in property <string> vcb-valeur;
+    in property <string> vcb-source;
+    in property <float> vcb-temp: -1;
+    in property <[PointCourbe]> ventilo-sel-points;
+    in property <float> vcb-fixe;
+    in property <float> vcb-tmin;
+    in property <float> vcb-tmax;
+    in property <float> vcb-pmin;
+    in property <float> vcb-pmax;
+    in property <string> vcb-fonction;
+    in property <[PuceVue]> vcb-melange;
+    in property <[PuceVue]> vcb-controles;
+    in property <float> vcb-decalage;
+    in property <float> vcb-hysteresis;
+    in property <float> vcb-reponse;
+    callback ventilos-basculer();
+    callback ventilos-choisir(string, string);
+    callback ventilos-ajouter-courbe(string);
+    callback ventilos-supprimer-courbe();
+    callback ventilos-renommer(string);
+    callback ventilos-valeur(string, float);
+    callback vctl-courbe(string);
+    callback vctl-basculer-arret();
+    callback vcb-choisir-source(string);
+    callback vcb-profil(string);
+    callback ventilo-point(int, float, float);
+    callback ventilo-point-fin();
+    callback vcb-choisir-fonction(string);
+    callback vcb-basculer-melange(string);
+    callback vcb-choisir-controle(string);
+
+    // ---- Clavier (QMK / VIA)
+    in property <[ClavierVue]> clavier-liste;
+    in property <string> clavier-choisi;
+    in property <string> clavier-message;
+    in property <bool> clavier-occupe;
+    in property <[ToucheVue]> clavier-touches;
+    in property <float> clavier-largeur: 1;
+    in property <float> clavier-hauteur: 1;
+    in property <[string]> clavier-noms-couches;
+    in property <int> clavier-couche;
+    in property <int> clavier-sel: -1;
+    in property <[CodeVue]> clavier-codes;
+    callback clavier-actualiser();
+    callback clavier-choisir(string);
+    callback clavier-charger-fichier();
+    callback clavier-couche-choisie(int);
+    callback clavier-touche(int);
+    callback clavier-code(int);
+    in property <bool> clavier-azerty;
+    callback clavier-choisir-disposition(bool);
     // Dons
     in property <bool> don-configure;
     in property <string> don-kofi;

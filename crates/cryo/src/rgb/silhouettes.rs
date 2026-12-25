@@ -39,19 +39,21 @@ struct Pinceau<'a> {
     pm: &'a mut Pixmap,
     /// Opacité de la silhouette (appareil désactivé : plus transparent).
     alpha: u8,
+    /// Rotation de l'élément.
+    t: Transform,
 }
 
 impl Pinceau<'_> {
     fn remplir(&mut self, chemin: Option<tiny_skia::Path>, c: [u8; 3]) {
         if let Some(p) = chemin {
-            self.pm.fill_path(&p, &peinture(c[0], c[1], c[2], self.alpha), FillRule::Winding, Transform::identity(), None);
+            self.pm.fill_path(&p, &peinture(c[0], c[1], c[2], self.alpha), FillRule::Winding, self.t, None);
         }
     }
 
     fn contour(&mut self, chemin: Option<tiny_skia::Path>, c: [u8; 4], epaisseur: f32) {
         if let Some(p) = chemin {
             let s = Stroke { width: epaisseur, ..Stroke::default() };
-            self.pm.stroke_path(&p, &peinture(c[0], c[1], c[2], c[3]), &s, Transform::identity(), None);
+            self.pm.stroke_path(&p, &peinture(c[0], c[1], c[2], c[3]), &s, self.t, None);
         }
     }
 }
@@ -195,6 +197,10 @@ pub fn dessiner(cfg: &ConfigRgb, etat: &EtatRgb, selection: &str, l: u32, h: u32
     let (lf, hf) = (l as f32, h as f32);
     for e in &etat.elements {
         let Some(p) = cfg.placements.iter().find(|p| p.cle == e.cle) else { continue };
+        // Un élément décoché n'est pas dessiné (seulement entouré s'il est choisi)
+        if !p.actif && selection != e.cle {
+            continue;
+        }
         dessiner_element(&mut pm, cfg, etat, e, p, selection == e.cle, lf, hf);
     }
     pm.take()
@@ -204,7 +210,8 @@ pub fn dessiner(cfg: &ConfigRgb, etat: &EtatRgb, selection: &str, l: u32, h: u32
 fn dessiner_element(pm: &mut Pixmap, cfg: &ConfigRgb, etat: &EtatRgb, e: &Element, p: &Placement, choisi: bool, l: f32, h: f32) {
     let allume = p.actif && (cfg.solo.is_empty() || cfg.solo == e.cle);
     let f = elements::forme(e, p);
-    let mut pi = Pinceau { pm, alpha: if allume { 240 } else { 150 } };
+    let t = Transform::from_rotate_at(p.angle, (p.x + p.l / 2.0) * l, (p.y + p.h / 2.0) * h);
+    let mut pi = Pinceau { pm, alpha: if allume { 240 } else { 150 }, t };
     silhouette(&mut pi, f, p, l, h);
     let Some(partie) = e.parties.first() else { return };
     let Some(a) = etat.appareils.get(partie.appareil) else { return };
@@ -220,9 +227,13 @@ fn dessiner_element(pm: &mut Pixmap, cfg: &ConfigRgb, etat: &EtatRgb, e: &Elemen
     // Touches du clavier sous les LED
     if f == "clavier" {
         let s = ((w * hh / n).sqrt() * 0.78).clamp(3.0, 40.0);
+        let t = pi.t;
         for &(x, y) in &pos {
+            // Touche tournée comme le clavier, autour de son centre
+            pi.t = Transform::from_rotate_at(p.angle, x * l, y * h);
             pi.remplir(arrondi(x * l - s / 2.0, y * h - s / 2.0, s, s, s * 0.18), [27, 31, 40]);
         }
+        pi.t = t;
     }
     for (i, &(x, y)) in pos.iter().enumerate() {
         let c = match (allume, couleurs.and_then(|c| c.get(i))) {
@@ -254,8 +265,8 @@ mod tests {
     fn apercu_sans_planter() {
         let z = |n: &str, leds| Zone { nom: n.into(), genre: 1, leds, min: leds, max: leds, matrice: None };
         let appareils = vec![
-            Appareil { index: 0, genre: 6, nom: "Souris".into(), vendeur: String::new(), emplacement: "a".into(), zones: vec![z("Logo", 3)], leds: 3 },
-            Appareil { index: 1, genre: 5, nom: "Clavier".into(), vendeur: String::new(), emplacement: "b".into(), zones: vec![z("Touches", 90)], leds: 90 },
+            Appareil { index: 0, genre: 6, nom: "Souris".into(), vendeur: String::new(), emplacement: "a".into(), zones: vec![z("Logo", 3)], leds: 3, modes: vec![] },
+            Appareil { index: 1, genre: 5, nom: "Clavier".into(), vendeur: String::new(), emplacement: "b".into(), zones: vec![z("Touches", 90)], leds: 90, modes: vec![] },
         ];
         let els = elements::elements(&appareils);
         let mut cfg = ConfigRgb::default();

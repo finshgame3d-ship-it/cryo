@@ -106,7 +106,7 @@ fn performance_traduction() {
 fn zeros_sans_droits_admin_ecartes() {
     use cryo_rendu::capteurs::lhm::CapteurLhm;
     let c = |id: &str, mat: &str, tm: &str, nom: &str, genre: &str, x: Option<f32>| CapteurLhm {
-        id: id.into(), materiel: mat.into(), type_materiel: tm.into(), nom: nom.into(), genre: genre.into(), valeur: x };
+        id: id.into(), materiel: mat.into(), type_materiel: tm.into(), nom: nom.into(), genre: genre.into(), valeur: x, controle: false };
     let cpu = "AMD Ryzen 5 8400F";
     let gpu = "AMD Radeon RX 6600 XT";
     let l = vec![
@@ -136,7 +136,7 @@ fn zeros_sans_droits_admin_ecartes() {
 fn frequence_cpu_moyenne_des_coeurs_reels() {
     use cryo_rendu::capteurs::lhm::CapteurLhm;
     let c = |nom: &str, x: f32| CapteurLhm { id: nom.into(), materiel: "cpu".into(), type_materiel: "Cpu".into(),
-                                             nom: nom.into(), genre: "Clock".into(), valeur: Some(x) };
+                                             nom: nom.into(), genre: "Clock".into(), valeur: Some(x), controle: false };
     let v = associer(&[c("Core #1", 4800.0), c("Core #1 (Effective)", 900.0), c("Core #2", 5000.0)]);
     assert_eq!(v.valeur("cpu.frequence"), Some(4900.0));
     let v = associer(&[c("Cores (Average)", 4321.0), c("Core #1 (Effective)", 0.0)]);

@@ -1,0 +1,335 @@
+import { ScrollView, LineEdit } from "std-widgets.slint";
+import { Cryo, Bouton, Carte, Segments, Glissiere, TitrePage, Interrupteur } from "style.slint";
+import { Etat, PointCourbe, PuceVue } from "etat.slint";
+
+// Puces cliquables (sélection simple ou multiple selon « actif »).
+component Puces inherits Rectangle {
+    in property <[PuceVue]> choix;
+    in property <int> par-ligne: 3;
+    callback choisi(string);
+    height: 30px * ceil(choix.length / par-ligne);
+    for c[i] in choix: Rectangle {
+        x: mod(i, par-ligne) * (parent.width / par-ligne);
+        y: floor(i / par-ligne) * 30px;
+        width: parent.width / par-ligne - 4px;
+        height: 26px;
+        border-radius: 7px;
+        background: c.actif ? Cryo.accent : (z.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320d : #ffffff0d));
+        Text {
+            x: 6px; width: parent.width - 12px;
+            text: c.nom; color: c.actif ? Cryo.accent-sur : Cryo.texte;
+            font-size: 11px; horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+        }
+        z := TouchArea { mouse-cursor: pointer; clicked => { root.choisi(c.id); } }
+    }
+}
+
+// Réglage : nom, valeur et curseur.
+component Reglage inherits VerticalLayout {
+    in property <string> nom;
+    in property <string> unite: "%";
+    in property <float> valeur;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <string> aide;
+    callback change(float);
+    spacing: 2px;
+    HorizontalLayout {
+        Text { text: nom; color: Cryo.texte2; font-size: 12px; horizontal-stretch: 1; }
+        Text { text: round(valeur) + " " + unite; color: Cryo.texte; font-size: 12px; font-weight: 700; }
+    }
+    Glissiere { height: 24px; minimum: root.minimum; maximum: root.maximum; valeur: root.valeur; change(v) => { root.change(round(v)); } }
+    if aide != "": Text { text: aide; color: Cryo.texte3; font-size: 10px; wrap: word-wrap; }
+}
+
+// Éditeur de courbe graphique : x = 20..100 °C, y = 0..100 %.
+component Graphe inherits Rectangle {
+    min-height: 200px;
+    border-radius: 10px;
+    background: Cryo.clair ? #0f1e3208 : #00000040;
+    property <length> g: 34px;
+    property <length> b: 22px;
+    property <length> zl: self.width - g - 10px;
+    property <length> zh: self.height - b - 10px;
+    property <[PointCourbe]> pts: Etat.ventilo-sel-points;
+    property <float> lx: zl / 1px;
+    property <float> hy: zh / 1px;
+    for k in [0, 25, 50, 75, 100]: Rectangle {
+        x: g; y: 10px + zh * (1 - k / 100); width: zl; height: 1px;
+        background: Cryo.clair ? #0f1e3214 : #ffffff12;
+    }
+    for k in [0, 25, 50, 75, 100]: Text {
+        x: 4px; y: 10px + zh * (1 - k / 100) - 7px; width: g - 8px;
+        text: k + "%"; color: Cryo.texte3; font-size: 9px; horizontal-alignment: right;
+    }
+    for k in [20, 40, 60, 80, 100]: Text {
+        x: g + zl * (k - 20) / 80 - 15px; y: parent.height - b + 4px; width: 30px;
+        text: k + "°"; color: Cryo.texte3; font-size: 9px; horizontal-alignment: center;
+    }
+    if Etat.vcb-temp > 0: Rectangle {
+        x: g + zl * max(0, min(1, (Etat.vcb-temp - 20) / 80));
+        y: 10px; width: 1px; height: zh;
+        background: #ff8a7a;
+    }
+    if pts.length == 5: Path {
+        x: g; y: 10px; width: zl; height: zh;
+        viewbox-x: 0; viewbox-y: 0;
+        viewbox-width: lx; viewbox-height: hy;
+        commands: "M 0 " + (hy * (1 - pts[0].p / 100))
+            + " L " + (lx * (pts[0].t - 20) / 80) + " " + (hy * (1 - pts[0].p / 100))
+            + " L " + (lx * (pts[1].t - 20) / 80) + " " + (hy * (1 - pts[1].p / 100))
+            + " L " + (lx * (pts[2].t - 20) / 80) + " " + (hy * (1 - pts[2].p / 100))
+            + " L " + (lx * (pts[3].t - 20) / 80) + " " + (hy * (1 - pts[3].p / 100))
+            + " L " + (lx * (pts[4].t - 20) / 80) + " " + (hy * (1 - pts[4].p / 100))
+            + " L " + lx + " " + (hy * (1 - pts[4].p / 100));
+        stroke: Cryo.accent;
+        stroke-width: 2.5px;
+    }
+    for p[i] in pts: Rectangle {
+        width: 14px; height: 14px; border-radius: 7px;
+        x: g + zl * (p.t - 20) / 80 - 7px;
+        y: 10px + zh * (1 - p.p / 100) - 7px;
+        background: zp.pressed || zp.has-hover ? Cryo.accent : Cryo.carte;
+        border-width: 2px;
+        border-color: Cryo.accent;
+        zp := TouchArea {
+            mouse-cursor: move;
+            moved => {
+                if self.pressed {
+                    Etat.ventilo-point(i,
+                        max(20, min(100, (parent.x + self.mouse-x - g) / zl * 80 + 20)),
+                        max(0, min(100, (1 - (parent.y + self.mouse-y - 10px) / zh) * 100)));
+                }
+            }
+            pointer-event(e) => { if e.kind == PointerEventKind.up { Etat.ventilo-point-fin(); } }
+        }
+    }
+}
+
+// Page Ventilateurs, façon Fan Control : des contrôles qui suivent des courbes.
+export component PageVentilos inherits VerticalLayout {
+    spacing: 14px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        TitrePage { nom: @tr("Ventilateurs"); }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: Etat.ventilos-message;
+            color: Etat.ventilos-alerte ? #ff8a7a : Cryo.texte2;
+            font-size: 12px; vertical-alignment: center; overflow: elide;
+            horizontal-stretch: 3; horizontal-alignment: right;
+        }
+        Interrupteur { active: Etat.ventilos-actif; y: (parent.height - self.height) / 2; bascule => { Etat.ventilos-basculer(); } }
+    }
+
+    HorizontalLayout {
+        spacing: 14px;
+        vertical-stretch: 1;
+
+        // ---- Contrôles
+        Carte {
+            width: 270px;
+            marge: 12px;
+            Text { text: @tr("Contrôles"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+            if Etat.ventilos-controles.length == 0: Text {
+                text: @tr("Aucun pour l'instant. Il faut lancer Cryo en administrateur, avec le pilote PawnIO installé (Paramètres).");
+                color: Cryo.texte3; font-size: 12px; wrap: word-wrap;
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 6px;
+                    for v in Etat.ventilos-controles: Rectangle {
+                        height: 62px;
+                        border-radius: 10px;
+                        property <bool> choisi: Etat.vsel-genre == "controle" && v.id == Etat.vsel-id;
+                        background: choisi ? Cryo.accent.with-alpha(0.16) : (zv.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e3208 : #ffffff08));
+                        border-width: choisi ? 1px : (v.refuse ? 1px : 0px);
+                        border-color: v.refuse ? #ff8a7a : Cryo.accent.with-alpha(0.5);
+                        zv := TouchArea { mouse-cursor: pointer; clicked => { Etat.ventilos-choisir("controle", v.id); } }
+                        VerticalLayout {
+                            padding-left: 12px; padding-right: 12px; alignment: center; spacing: 2px;
+                            HorizontalLayout {
+                                Text { text: v.nom; color: Cryo.texte; font-size: 13px; font-weight: 700; overflow: elide; horizontal-stretch: 1; }
+                                Text { text: v.vitesse; color: Cryo.accent; font-size: 12px; font-weight: 700; }
+                            }
+                            Text { text: v.materiel; color: Cryo.texte3; font-size: 10px; overflow: elide; }
+                            Text { text: (v.refuse ? "⚠ " : "") + v.courbe; color: v.refuse ? #ff8a7a : Cryo.texte2; font-size: 11px; overflow: elide; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- Courbes
+        Carte {
+            width: 250px;
+            marge: 12px;
+            Text { text: @tr("Courbes"); color: Cryo.texte; font-size: 15px; font-weight: 700; }
+            Text { text: @tr("Ajouter :"); color: Cryo.texte3; font-size: 11px; }
+            Puces {
+                par-ligne: 3;
+                choix: [
+                    { id: "graphique", nom: @tr("Graphique") }, { id: "lineaire", nom: @tr("Linéaire") }, { id: "fixe", nom: @tr("Fixe") },
+                    { id: "melange", nom: @tr("Mélange") }, { id: "synchro", nom: @tr("Synchro") },
+                ];
+                choisi(g) => { Etat.ventilos-ajouter-courbe(g); }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 6px;
+                    for c in Etat.ventilos-courbes: Rectangle {
+                        height: 46px;
+                        border-radius: 10px;
+                        property <bool> choisi: Etat.vsel-genre == "courbe" && c.id == Etat.vsel-id;
+                        background: choisi ? Cryo.accent.with-alpha(0.16) : (zc.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e3208 : #ffffff08));
+                        border-width: choisi ? 1px : 0px;
+                        border-color: Cryo.accent.with-alpha(0.5);
+                        zc := TouchArea { mouse-cursor: pointer; clicked => { Etat.ventilos-choisir("courbe", c.id); } }
+                        VerticalLayout {
+                            padding-left: 12px; padding-right: 12px; alignment: center; spacing: 2px;
+                            HorizontalLayout {
+                                Text { text: c.nom; color: Cryo.texte; font-size: 13px; font-weight: 700; overflow: elide; horizontal-stretch: 1; }
+                                Text { text: c.valeur; color: Cryo.accent; font-size: 12px; font-weight: 700; }
+                            }
+                            Text { text: c.genre; color: Cryo.texte3; font-size: 10px; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- Réglages de ce qui est choisi
+        Carte {
+            horizontal-stretch: 1;
+            marge: 14px;
+            espace: 10px;
+            if Etat.vsel-genre == "": Text {
+                text: @tr("Choisis un contrôle (un ventilateur) ou une courbe. Un contrôle suit une courbe ; une courbe calcule une vitesse à partir d'une température.");
+                color: Cryo.texte3; font-size: 13px; wrap: word-wrap;
+            }
+            if Etat.vsel-genre != "": HorizontalLayout {
+                spacing: 8px;
+                Text { text: Etat.vsel-nom; color: Cryo.texte; font-size: 17px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                if Etat.vsel-genre == "courbe": Text { text: Etat.vcb-genre-nom + " · " + Etat.vcb-valeur; color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                if Etat.vsel-genre == "courbe": Bouton { texte: @tr("Supprimer"); discret: true; clic => { Etat.ventilos-supprimer-courbe(); } }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 10px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: @tr("Nom"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                        LineEdit {
+                            horizontal-stretch: 1;
+                            text: Etat.vsel-nom;
+                            accepted(t) => { Etat.ventilos-renommer(t); }
+                            edited(t) => { Etat.ventilos-renommer(t); }
+                        }
+                    }
+
+                    // ---- Contrôle
+                    if Etat.vsel-genre == "controle": VerticalLayout {
+                        spacing: 10px;
+                        if Etat.vctl-diagnostic != "": Rectangle {
+                            border-radius: 8px;
+                            background: #ff8a7a1f;
+                            border-width: 1px;
+                            border-color: #ff8a7a66;
+                            height: diag.preferred-height + 16px;
+                            diag := Text { x: 10px; width: parent.width - 20px; text: Etat.vctl-diagnostic; color: #ffb4a8; font-size: 11px; wrap: word-wrap; vertical-alignment: center; }
+                        }
+                        Text { text: @tr("Suit la courbe"); color: Cryo.texte2; font-size: 12px; }
+                        Puces { par-ligne: 3; choix: Etat.vctl-choix-courbes; choisi(id) => { Etat.vctl-courbe(id); } }
+                        Reglage { nom: @tr("Montée au plus de"); unite: "%/s"; maximum: 50; valeur: Etat.vctl-montee; aide: @tr("0 : immédiat"); change(v) => { Etat.ventilos-valeur("montee", v); } }
+                        Reglage { nom: @tr("Descente au plus de"); unite: "%/s"; maximum: 50; valeur: Etat.vctl-descente; aide: @tr("Évite que le ventilateur fasse le yoyo"); change(v) => { Etat.ventilos-valeur("descente", v); } }
+                        Reglage { nom: @tr("Vitesse minimale"); maximum: 60; valeur: Etat.vctl-minimum; change(v) => { Etat.ventilos-valeur("minimum", v); } }
+                        HorizontalLayout {
+                            Text { text: @tr("Arrêt permis sous le minimum (0 %)"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+                            Interrupteur { active: Etat.vctl-arret; bascule => { Etat.vctl-basculer-arret(); } }
+                        }
+                        Reglage { nom: @tr("Vitesse de démarrage"); valeur: Etat.vctl-demarrage; aide: @tr("Donnée 2 s quand le ventilateur repart de l'arrêt"); change(v) => { Etat.ventilos-valeur("demarrage", v); } }
+                        Reglage { nom: @tr("Décalage"); minimum: -30; maximum: 30; valeur: Etat.vctl-decalage; change(v) => { Etat.ventilos-valeur("decalage", v); } }
+                        if Etat.vctl-pompe: Text { text: @tr("Pompe : Cryo ne la descend jamais sous 60 %."); color: Cryo.texte3; font-size: 11px; wrap: word-wrap; }
+                    }
+
+                    // ---- Courbe
+                    if Etat.vsel-genre == "courbe" && (Etat.vcb-genre == "graphique" || Etat.vcb-genre == "lineaire"): VerticalLayout {
+                        spacing: 6px;
+                        Text { text: @tr("Température suivie"); color: Cryo.texte2; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            for s in Etat.ventilos-sources-rapides: Rectangle {
+                                height: 28px;
+                                horizontal-stretch: 1;
+                                border-radius: 8px;
+                                background: s.id == Etat.vcb-source ? Cryo.accent : (zs.has-hover ? Cryo.carte-survol : (Cryo.clair ? #0f1e320d : #ffffff0d));
+                                Text {
+                                    text: s.nom + " · " + s.valeur;
+                                    color: s.id == Etat.vcb-source ? Cryo.accent-sur : Cryo.texte;
+                                    font-size: 11px; horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+                                }
+                                zs := TouchArea { mouse-cursor: pointer; clicked => { Etat.vcb-choisir-source(s.id); } }
+                            }
+                        }
+                    }
+                    if Etat.vsel-genre == "courbe" && Etat.vcb-genre == "graphique": VerticalLayout {
+                        spacing: 8px;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Text { text: @tr("Profils"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; }
+                            Bouton { texte: @tr("Silencieux"); clic => { Etat.vcb-profil("silence"); } }
+                            Bouton { texte: @tr("Équilibré"); clic => { Etat.vcb-profil("equilibre"); } }
+                            Bouton { texte: @tr("Performance"); clic => { Etat.vcb-profil("performance"); } }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Graphe { height: 250px; }
+                    }
+                    if Etat.vsel-genre == "courbe" && Etat.vcb-genre == "lineaire": VerticalLayout {
+                        spacing: 8px;
+                        Reglage { nom: @tr("De la température"); unite: "°C"; minimum: 20; maximum: 100; valeur: Etat.vcb-tmin; change(v) => { Etat.ventilos-valeur("t_min", v); } }
+                        Reglage { nom: @tr("À la température"); unite: "°C"; minimum: 20; maximum: 100; valeur: Etat.vcb-tmax; change(v) => { Etat.ventilos-valeur("t_max", v); } }
+                        Reglage { nom: @tr("Vitesse en bas"); valeur: Etat.vcb-pmin; change(v) => { Etat.ventilos-valeur("p_min", v); } }
+                        Reglage { nom: @tr("Vitesse en haut"); valeur: Etat.vcb-pmax; change(v) => { Etat.ventilos-valeur("p_max", v); } }
+                    }
+                    if Etat.vsel-genre == "courbe" && (Etat.vcb-genre == "graphique" || Etat.vcb-genre == "lineaire"): VerticalLayout {
+                        spacing: 8px;
+                        Reglage { nom: @tr("Hystérésis"); unite: "°C"; maximum: 10; valeur: Etat.vcb-hysteresis; aide: @tr("La température doit bouger d'autant…"); change(v) => { Etat.ventilos-valeur("hysteresis", v); } }
+                        Reglage { nom: @tr("Temps de réponse"); unite: "s"; maximum: 30; valeur: Etat.vcb-reponse; aide: @tr("…pendant autant de secondes pour que la vitesse change"); change(v) => { Etat.ventilos-valeur("reponse", v); } }
+                    }
+                    if Etat.vsel-genre == "courbe" && Etat.vcb-genre == "fixe": Reglage {
+                        nom: @tr("Vitesse"); valeur: Etat.vcb-fixe; change(v) => { Etat.ventilos-valeur("fixe", v); }
+                    }
+                    if Etat.vsel-genre == "courbe" && Etat.vcb-genre == "melange": VerticalLayout {
+                        spacing: 8px;
+                        HorizontalLayout {
+                            Text { text: @tr("Fonction"); color: Cryo.texte2; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+                            Segments {
+                                choix: [@tr("Maximum"), @tr("Minimum"), @tr("Moyenne"), @tr("Somme")];
+                                courant: Etat.vcb-fonction == "min" ? 1 : (Etat.vcb-fonction == "moyenne" ? 2 : (Etat.vcb-fonction == "somme" ? 3 : 0));
+                                choisi(i) => { Etat.vcb-choisir-fonction(i == 1 ? "min" : (i == 2 ? "moyenne" : (i == 3 ? "somme" : "max"))); }
+                            }
+                        }
+                        Text { text: @tr("Courbes mélangées"); color: Cryo.texte2; font-size: 12px; }
+                        Puces { par-ligne: 2; choix: Etat.vcb-melange; choisi(id) => { Etat.vcb-basculer-melange(id); } }
+                    }
+                    if Etat.vsel-genre == "courbe" && Etat.vcb-genre == "synchro": VerticalLayout {
+                        spacing: 8px;
+                        Text { text: @tr("Même vitesse que"); color: Cryo.texte2; font-size: 12px; }
+                        Puces { par-ligne: 2; choix: Etat.vcb-controles; choisi(id) => { Etat.vcb-choisir-controle(id); } }
+                        Reglage { nom: @tr("Décalage"); minimum: -50; maximum: 50; valeur: Etat.vcb-decalage; change(v) => { Etat.ventilos-valeur("decalage_courbe", v); } }
+                    }
+                    if Etat.vsel-genre != "": Text {
+                        text: @tr("Sécurité : au-delà de 90 °C (processeur ou GPU), tout ce que Cryo pilote passe à 100 %. Quand Cryo se ferme, la carte mère reprend la main.");
+                        color: Cryo.texte3; font-size: 11px; wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}

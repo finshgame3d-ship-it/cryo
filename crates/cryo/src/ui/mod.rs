@@ -13,6 +13,16 @@ pub mod bibliotheque;
 pub mod editeur;
 mod klipy;
 mod partage;
+mod pages_materiel;
+mod page_ventilos;
+
+/// Geste en cours sur la toile RGB.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Geste {
+    Deplacer,
+    Taille,
+    Tourner,
+}
 
 /// Met un modèle à jour ligne par ligne, sans le recréer (les composants
 /// affichés, et les clics en cours, restent en place).
@@ -256,12 +266,17 @@ pub struct Appli {
     rgb_etat: Arc<Mutex<cryo::rgb::EtatRgb>>,
     rgb_selection: String,
     /// Glissement en cours : (clé, redimensionner, décalage x, décalage y)
-    rgb_glisse: Option<(String, bool, f32, f32)>,
+    /// Glissement sur la toile : (clé, geste, décalage x, décalage y)
+    rgb_glisse: Option<(String, Geste, f32, f32)>,
     minuterie_rgb: Timer,
     /// Modèles gardés d'une image à l'autre : les remplacer sans cesse
     /// casserait les clics en cours (interrupteurs des appareils).
     rgb_m_appareils: Rc<VecModel<AppareilRgb>>,
     rgb_m_blocs: Rc<VecModel<BlocRgb>>,
+    /// Pages Ventilateurs et Clavier
+    pages: pages_materiel::Pages,
+    page_vue: i32,
+    tics_pages: u32,
     minuterie_gif: Timer,
 
     conv_active: bool,
@@ -318,7 +333,9 @@ pub fn lancer(service: Service, infos: Arc<Mutex<InfosCapteurs>>, ouvrir: bool) 
     appli.charger_css();
     // RGB : le fil tourne tout le temps (il ne fait rien tant que c'est désactivé)
     *appli.rgb_config.lock().unwrap() = appli.cfg().rgb.clone();
-    cryo::rgb::demarrer(appli.rgb_config.clone(), appli.rgb_etat.clone(), Arc::new(std::sync::atomic::AtomicBool::new(false)));
+    let rgb_arret = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let fil_rgb = cryo::rgb::demarrer(appli.rgb_config.clone(), appli.rgb_etat.clone(), rgb_arret.clone());
+    appli.demarrer_ventilos();
     let discord = appli.cfg().discord_actif;
     appliquer_langue(&appli.cfg().langue);
     if appli.cfg().premier_lancement == 0 {
@@ -346,6 +363,12 @@ pub fn lancer(service: Service, infos: Arc<Mutex<InfosCapteurs>>, ouvrir: bool) 
     }
     if let Err(e) = slint::run_event_loop_until_quit() {
         log::error!("boucle de l'interface : {e}");
+    }
+    // Le RGB remet la couleur de démarrage (si demandé) avant de quitter
+    rgb_arret.store(true, std::sync::atomic::Ordering::Relaxed);
+    let fin = Instant::now() + Duration::from_secs(3);
+    while !fil_rgb.is_finished() && Instant::now() < fin {
+        std::thread::sleep(Duration::from_millis(50));
     }
     let appli = APPLI.with(|c| c.borrow_mut().take());
     if let Some(mut a) = appli {
@@ -382,6 +405,7 @@ impl Appli {
             rgb_config: Arc::new(Mutex::new(Default::default())), rgb_etat: Arc::new(Mutex::new(Default::default())),
             rgb_selection: String::new(), rgb_glisse: None, minuterie_rgb: Timer::default(),
             rgb_m_appareils: Rc::new(VecModel::default()), rgb_m_blocs: Rc::new(VecModel::default()),
+            pages: Default::default(), page_vue: -1, tics_pages: 0,
             conv_active: false, message_fin: None, pipette: None, conflit_signale: false,
             rendu_transparent: true, flou_maison: Arc::new(Mutex::new(None)), flou_exclu: false,
             loupe_ko: false, acrylique_systeme: None, veut_acrylique_systeme: false, enregistrement: false,
@@ -496,10 +520,17 @@ impl Appli {
         self.fenetre = Some(w);
         self.remplir();
         // Aperçu de la page RGB, rafraîchi seulement quand elle est affichée
+        self.page_vue = -1;
         self.minuterie_rgb.start(TimerMode::Repeated, Duration::from_millis(66), || avec(|a| {
-            if a.fenetre.as_ref().map(|w| w.global::<Etat>().get_page() == 4).unwrap_or(false) {
-                a.maj_rgb();
+            let page = a.fenetre.as_ref().map(|w| w.global::<Etat>().get_page()).unwrap_or(-1);
+            a.tics_pages = a.tics_pages.wrapping_add(1);
+            match page {
+                4 => a.maj_rgb(),
+                5 => a.maj_ventilos(),
+                6 if a.page_vue != 6 => a.entrer_clavier(),
+                _ => {}
             }
+            a.page_vue = page;
         }));
         self.choisir_mise_en_page(self.mise_en_page);
         if let Some(w) = &self.fenetre {
@@ -809,6 +840,7 @@ impl Appli {
 
     /// Brancher les rappels de l'interface.
     fn brancher(&mut self, w: &AppWindow) {
+        self.brancher_pages(w);
         let e = w.global::<Etat>();
         let faible = w.as_weak();
 
@@ -981,7 +1013,17 @@ impl Appli {
         e.on_rgb_choisir_effet(|id| avec(move |a| a.rgb_modifier(|c| c.effet = id.to_string())));
         e.on_rgb_couleur(|i, c| avec(move |a| {
             let hex = apparence::en_hex(c);
-            a.rgb_modifier(|r| if i == 0 { r.couleur1 = hex.clone() } else { r.couleur2 = hex.clone() });
+            a.rgb_modifier(|r| match i {
+                0 => r.couleur1 = hex.clone(),
+                1 => r.couleur2 = hex.clone(),
+                _ => r.couleur_demarrage = hex.clone(),
+            });
+        }));
+        e.on_rgb_basculer_demarrage_auto(|| avec(|a| a.rgb_modifier(|c| c.demarrage_auto = !c.demarrage_auto)));
+        e.on_rgb_enregistrer_demarrage(|| avec(|a| {
+            a.rgb_etat.lock().unwrap().demarrage_message = "Enregistrement en cours…".into();
+            cryo::rgb::demander_enregistrement();
+            a.maj_rgb();
         }));
         e.on_rgb_reglage(|cle, v| avec(move |a| a.rgb_modifier(|c| match cle.as_str() {
             "vitesse" => c.vitesse = v,
@@ -995,11 +1037,21 @@ impl Appli {
             }
         })));
         e.on_rgb_choisir_appareil(|cle| avec(move |a| { a.rgb_selection = cle.to_string(); a.maj_rgb(); }));
-        e.on_rgb_appui(|x, y| avec(move |a| a.rgb_appui(x, y)));
+        e.on_rgb_appui(|x, y, l, h| avec(move |a| a.rgb_appui(x, y, l, h)));
         e.on_rgb_glisser(|x, y| avec(move |a| a.rgb_glisser(x, y)));
         e.on_rgb_basculer_solo(|cle| avec(move |a| a.rgb_modifier(|c| {
             c.solo = if c.solo == cle.as_str() { String::new() } else { cle.to_string() };
         })));
+        e.on_rgb_redetecter(|| avec(|a| {
+            cryo::rgb::relancer_detection();
+            a.message("Détection des appareils relancée (environ 30 s)", false);
+        }));
+        e.on_rgb_rotation(|angle| avec(move |a| {
+            let cle = a.rgb_selection.clone();
+            a.rgb_modifier(|c| if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
+                p.angle = angle.rem_euclid(360.0);
+            });
+        }));
         e.on_rgb_forme(|f| avec(move |a| {
             let cle = a.rgb_selection.clone();
             a.rgb_modifier(|c| if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
@@ -1876,15 +1928,34 @@ impl Appli {
     }
 
     /// Élément sous le pointeur (le dernier dessiné est au-dessus).
-    fn rgb_appui(&mut self, x: f32, y: f32) {
+    fn rgb_appui(&mut self, x: f32, y: f32, l: f32, h: f32) {
         let cfg = self.rgb_config.lock().unwrap().clone();
         let presents: Vec<String> = self.rgb_etat.lock().unwrap().elements.iter().map(|e| e.cle.clone()).collect();
+        let (px, py) = (1.0 / l.max(1.0), 1.0 / h.max(1.0)); // un pixel, en 0..1
+        // Poignées de l'élément choisi d'abord (rotation au-dessus du coin haut-droit, taille en bas à droite)
+        if let Some(p) = cfg.placements.iter().find(|p| p.cle == self.rgb_selection && presents.contains(&p.cle)) {
+            let (bx, by, bl, bh) = p.boite();
+            let ry = if by / py > 36.0 { by - 23.0 * py } else { by + bh + 23.0 * py };
+            let rx = bx + bl;
+            if ((x - rx) / px).powi(2) + ((y - ry) / py).powi(2) <= 15.0f32.powi(2) {
+                self.rgb_glisse = Some((p.cle.clone(), Geste::Tourner, 0.0, 0.0));
+                return self.maj_rgb();
+            }
+            if (x - (bx + bl)).abs() <= 10.0 * px && (y - (by + bh)).abs() <= 10.0 * py {
+                self.rgb_glisse = Some((p.cle.clone(), Geste::Taille, 0.0, 0.0));
+                return self.maj_rgb();
+            }
+        }
+        // Sinon l'élément sous le pointeur, dans sa forme tournée (le dernier dessiné est au-dessus)
         let touche = cfg.placements.iter().rev()
-            .filter(|p| presents.contains(&p.cle))
-            .find(|p| x >= p.x - 0.01 && x <= p.x + p.l + 0.015 && y >= p.y - 0.015 && y <= p.y + p.h + 0.025);
+            .filter(|p| presents.contains(&p.cle) && (p.actif || p.cle == self.rgb_selection))
+            .find(|p| {
+                let (bx, by, bl, bh) = p.boite();
+                x >= bx - 4.0 * px && x <= bx + bl + 4.0 * px && y >= by - 4.0 * py && y <= by + bh + 4.0 * py
+            });
         self.rgb_glisse = touche.map(|p| {
-            let coin = x >= p.x + p.l - 0.02 && y >= p.y + p.h - 0.035;
-            (p.cle.clone(), coin, if coin { p.x + p.l - x } else { x - p.x }, if coin { p.y + p.h - y } else { y - p.y })
+            let (bx, by, ..) = p.boite();
+            (p.cle.clone(), Geste::Deplacer, x - bx, y - by)
         });
         if let Some((cle, ..)) = &self.rgb_glisse {
             self.rgb_selection = cle.clone();
@@ -1893,16 +1964,28 @@ impl Appli {
     }
 
     fn rgb_glisser(&mut self, x: f32, y: f32) {
-        let Some((cle, coin, dx, dy)) = self.rgb_glisse.clone() else { return };
+        let Some((cle, geste, dx, dy)) = self.rgb_glisse.clone() else { return };
         {
             let mut c = self.rgb_config.lock().unwrap();
             if let Some(p) = c.placements.iter_mut().find(|p| p.cle == cle) {
-                if coin {
-                    p.l = (x + dx - p.x).clamp(0.02, 1.0 - p.x);
-                    p.h = (y + dy - p.y).clamp(0.03, 1.0 - p.y);
-                } else {
-                    p.x = (x - dx).clamp(0.0, 1.0 - p.l);
-                    p.y = (y - dy).clamp(0.0, 1.0 - p.h);
+                let (bx, by, bl, bh) = p.boite();
+                match geste {
+                    Geste::Taille => {
+                        p.redimensionner_boite((x - bx).clamp(0.02, 1.0 - bx), (y - by).clamp(0.03, 1.0 - by));
+                    }
+                    Geste::Deplacer => {
+                        let nx = (x - dx).clamp(0.0, (1.0 - bl).max(0.0));
+                        let ny = (y - dy).clamp(0.0, (1.0 - bh).max(0.0));
+                        p.x += nx - bx;
+                        p.y += ny - by;
+                    }
+                    Geste::Tourner => {
+                        // Angle du pointeur autour du centre (dans le repère 16:9), 0° = vers le haut
+                        let (cx, cy) = (p.x + p.l / 2.0, p.y + p.h / 2.0);
+                        let a = ((x - cx) * cryo::rgb::RAPPORT).atan2(cy - y).to_degrees();
+                        // Aimanté tous les 15°
+                        p.angle = ((a / 15.0).round() * 15.0).rem_euclid(360.0);
+                    }
                 }
             }
         }
@@ -1911,10 +1994,21 @@ impl Appli {
 
     /// Page RGB : état, listes, et aperçu de la toile (effet + silhouettes).
     fn maj_rgb(&mut self) {
+        // Le fil RGB a enregistré une couleur de démarrage : on la retient
+        let enregistree = self.rgb_config.lock().unwrap().demarrage_enregistre.clone();
+        if enregistree != self.cfg().rgb.demarrage_enregistre {
+            self.service.modifier_interface(|c| c.rgb.demarrage_enregistre = enregistree);
+        }
         let Some(w) = &self.fenetre else { return };
         let e = w.global::<Etat>();
         let cfg = self.rgb_config.lock().unwrap().clone();
         let etat = self.rgb_etat.lock().unwrap().clone();
+        // « Préfixe : noms » ligne par ligne (le préfixe est traduit)
+        let msg: Vec<String> = etat.demarrage_message.lines().map(|l| match l.split_once(" : ") {
+            Some((a, b)) => format!("{} : {b}", cryo::langue::t(a)),
+            None => cryo::langue::t(l),
+        }).collect();
+        e.set_rgb_demarrage_message(msg.join("\n").into());
         e.set_rgb_actif(cfg.actif);
         e.set_rgb_connecte(etat.connecte);
         e.set_rgb_message(cryo::langue::t(&etat.message).into());
@@ -1924,6 +2018,9 @@ impl Appli {
         e.set_rgb_effet_description(desc.into());
         e.set_rgb_couleur1(apparence::depuis_hex(&cfg.couleur1).unwrap_or(slint::Color::from_rgb_u8(127, 216, 255)));
         e.set_rgb_couleur2(apparence::depuis_hex(&cfg.couleur2).unwrap_or(slint::Color::from_rgb_u8(255, 79, 216)));
+        e.set_rgb_couleur_demarrage(apparence::depuis_hex(&cfg.couleur_demarrage()).unwrap_or(slint::Color::from_rgb_u8(255, 255, 255)));
+        e.set_rgb_demarrage_auto(cfg.demarrage_auto);
+        e.set_rgb_deux_couleurs(cryo::rgb::DEUX_COULEURS.contains(&cfg.effet.as_str()));
         e.set_rgb_vitesse(cfg.vitesse);
         e.set_rgb_luminosite(cfg.luminosite);
         e.set_rgb_angle(cfg.angle);
@@ -1960,14 +2057,17 @@ impl Appli {
                 solo: cfg.solo == el.cle,
                 couleur: if allume { slint::Color::from_rgb_u8(c[0], c[1], c[2]) } else { slint::Color::from_rgb_u8(40, 44, 52) },
             });
+            let (bx, by, bl, bh) = p.boite();
             blocs.push(BlocRgb {
-                x: p.x, y: p.y, l: p.l, h: p.h, nom: nom.into(),
+                x: bx, y: by, l: bl, h: bh, nom: nom.into(),
                 choisi: p.cle == self.rgb_selection, actif: allume,
+                visible: p.actif || p.cle == self.rgb_selection,
             });
             if p.cle == self.rgb_selection {
                 e.set_rgb_sel_nom(el.nom.clone().into());
                 e.set_rgb_sel_forme(if p.forme.is_empty() { "auto".into() } else { p.forme.clone().into() });
                 e.set_rgb_sel_nombre(p.nombre.max(1) as i32);
+                e.set_rgb_sel_angle(p.angle.rem_euclid(360.0));
                 e.set_rgb_sel_leds(el.leds() as i32);
                 e.set_rgb_sel_reglable(el.reglable.is_some());
                 e.set_rgb_sel_max(el.reglable.as_ref().map(|r| r.2.min(300) as i32).unwrap_or(0));
